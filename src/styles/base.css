@@ -76,7 +76,7 @@ h1, h2, h3, p, li, dd, blockquote { text-wrap: pretty; overflow-wrap: anywhere; 
   text-wrap: balance;
 }
 .t-hero {
-  font-size: min((100vw - 32px) / 7.75, 6.75rem); /* sur téléphone, « la peinture reste » tient sur une ligne */
+  font-size: min((100cqw - 32px) / 7.75, 6.75rem); /* sur téléphone, « la peinture reste » tient sur une ligne */
   line-height: 1;
   line-height: round(up, 1em, 4px);
   letter-spacing: -0.035em;
