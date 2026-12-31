@@ -1,0 +1,71 @@
+---
+import { CircleLetterP, Clock, Coffee, TrainFront } from '@lucide/astro';
+import StreetMap from './StreetMap.astro';
+import { site } from '../data/site';
+interface Props { as?: 'h1' | 'h2' }
+const { as: Title = 'h2' } = Astro.props;
+---
+<section class="access section" id="venir" aria-labelledby="venir-titre">
+  <div class:list={['grid', Title === 'h1' && 'grid--page']}>
+    <Title class="access__title t-display" id="venir-titre">57 rue Thiers, Boulogne</Title>
+    <div class="access__text">
+      <ul>
+        <li><Clock size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium" data-status>{site.hoursLabel}</span><br /><span class="muted">{site.hoursLabel}, sans pause à midi. Fermé le week-end.</span></p></li>
+        <li><TrainFront size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">Marcel Sembat, ligne 9</span><br /><span class="muted">8 minutes à pied</span></p></li>
+        <li><CircleLetterP size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">Parking sur place</span><br /><span class="muted">Déposez la voiture devant l’atelier</span></p></li>
+        <li><Coffee size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">Café et Wi-Fi</span><br /><span class="muted">Si vous attendez votre voiture</span></p></li>
+      </ul>
+      <div class="access__cta">
+        <a class="btn" href={site.directions} rel="noopener">Voir l’itinéraire</a>
+        <a class="btn btn--quiet" href={site.phone.href}>{site.phone.label}</a>
+      </div>
+    </div>
+    <div class="map" role="img" aria-label="Plan du quartier. L’atelier est rue Thiers, au nord de l’avenue Édouard Vaillant, entre les stations Marcel Sembat et Porte de Saint-Cloud">
+      <div class="map__plane" aria-hidden="true">
+        <StreetMap />
+        <span class="map__road t-small" style="left:30%;top:64.200%;rotate:-26deg">Avenue Édouard Vaillant</span>
+        <span class="map__road map__road--here t-small" style="left:41.600%;top:24.800%;rotate:64deg">Rue Thiers</span>
+        <span class="map__stop" style="left:14%;top:77.500%"><i>9</i><b class="t-small">Marcel Sembat</b></span>
+        <span class="map__stop map__stop--left" style="left:93.700%;top:12%"><i>9</i><b class="t-small">Porte de Saint-Cloud</b></span>
+        <span class="map__here" style="left:45.700%;top:37.200%"><b class="medium">Paris Car</b></span>
+      </div>
+      <p class="map__credit t-small">Plan IGN</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .access__title, .access__text { grid-column: 1 / -1; }
+  .access__text ul { display: grid; gap: 20px; margin-block: 24px 32px; }
+  .access__text li { display: grid; grid-template-columns: 16px 1fr; gap: 16px; }
+  .access__text li :global(svg) { margin-top: 4px; color: var(--muted); }
+  .access__cta { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .map { container-type: size; grid-column: 1 / -1; position: relative; height: 380px; margin-top: 40px; border-radius: var(--radius); background: var(--light); box-shadow: var(--ring); overflow: hidden; }
+  .map__plane { position: absolute; left: -68px; top: -24px; width: max(720px, calc(100% + 68px)); aspect-ratio: 880 / 520; }
+  .map__road { position: absolute; translate: -50% -50%; color: var(--muted); background: var(--light); padding-inline: 6px; line-height: 1rem; white-space: nowrap; }
+  .map__road--here { color: var(--paint); font-weight: 500; }
+  .map__stop { position: absolute; display: flex; align-items: center; gap: 8px; translate: -10px -50%; white-space: nowrap; }
+  .map__stop i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--steel); color: var(--light); font-style: normal; font-size: 0.75rem; line-height: 1.25rem; font-weight: 600; box-shadow: 0 0 0 3px var(--light); }
+  .map__stop b { font-weight: 500; background: var(--light); padding-inline: 4px; border-radius: 4px; }
+  .map__stop--left { flex-direction: row-reverse; translate: calc(-100% + 10px) -50%; }
+  /* La seconde station ne s'affiche que si son nom tient en entier */
+  @container (max-width: 819px) { .map__stop--left { display: none; } }
+  .map__here { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--paint); box-shadow: 0 0 0 5px var(--light), 0 4px 16px 4px rgb(10 30 60 / 0.25); }
+  .map__here b { position: absolute; right: 32px; top: 50%; translate: 0 -50%; padding: 6px 12px; border-radius: var(--radius-in); background: var(--paint); color: var(--light); white-space: nowrap; }
+  .map__credit { position: absolute; right: 12px; bottom: 8px; color: var(--muted); background: var(--light); padding-inline: 4px; border-radius: 4px; }
+
+  @media (min-width: 900px) {
+    .grid { grid-template-rows: auto 1fr; }
+    .access__title, .access__text { grid-column: 1 / span 4; }
+    .grid:not(.grid--page) .access__title { font-size: clamp(2.25rem, 1rem + 2.3vw, 3.375rem); }
+    .access__text ul { margin-top: 32px; }
+    .map { grid-column: 5 / -1; grid-row: 1 / span 2; margin-top: 0; height: auto; min-height: 480px; }
+    .grid--page .access__title { grid-column: 1 / -1; margin-bottom: 40px; }
+    .grid--page .access__text ul { margin-top: 0; }
+    .grid--page .map { grid-row: 2; height: 560px; }
+    /* Assez large pour couvrir tout le cadre. Centré tant que Marcel Sembat y reste, calé sur elle ensuite. */
+    .map__plane { --plan: max(880px, 100cqw, 100cqh * 880 / 520); left: clamp(var(--plan) * -0.11, 50cqw - var(--plan) / 2, 0px); top: 50%; translate: 0 -50%; width: var(--plan); }
+    .map__here b { left: 32px; right: auto; }
+  }
+</style>

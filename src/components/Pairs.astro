@@ -1,0 +1,164 @@
+---
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
+import PairPhotos from './PairPhotos.astro';
+import { pairs, type Pair } from '../data/pairs';
+interface Props { items?: Pair[] }
+const { items = pairs } = Astro.props;
+const words = ['', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix', 'Onze', 'Douze'];
+const heading = `${words[items.length] ?? items.length} ${items.length > 1 ? 'bosses' : 'bosse'}, avant et\u00a0après`;
+---
+
+{items.length > 0 && (
+<section class="pairs section" id="avant-apres" aria-labelledby="pairs-titre" data-pairs>
+  <div class="grid pairs__grid">
+    <div class="pairs__head">
+      <h2 class="t-display" id="pairs-titre">{heading}</h2>
+      <p class="t-prose muted">{items.length > 1 ? 'Des voitures passées' : 'Une voiture passée'} par l’atelier. Dans le premier cercle, la ligne se tord sur la bosse. Dans le second, au même endroit, elle coule sans accroc.</p>
+      {items.length > 1 && (
+      <ol class="pairs__index" aria-label="Choisir une réparation">
+        {items.map((p, i) => (
+          <li><button type="button" data-go={i} aria-current={i === 0 ? 'true' : undefined}><span>{p.part}</span></button></li>
+        ))}
+      </ol>
+      )}
+      {items.length > 1 && (
+      <div class="pairs__arrows">
+        <button type="button" aria-label="Réparation précédente" data-move="-1"><ChevronLeft size={20} stroke-width={1.5} aria-hidden="true" /></button>
+        <button type="button" aria-label="Réparation suivante" data-move="1"><ChevronRight size={20} stroke-width={1.5} aria-hidden="true" /></button>
+        <span class="muted tabular" data-count aria-hidden="true">1 sur {items.length}</span>
+      </div>
+      )}
+    </div>
+
+    <ul class="pairs__track" tabindex="0" aria-label="Photos avant et après, à faire défiler" data-track>
+      {items.map((p, i) => (
+        <li class="pair" data-pair={i}>
+          <PairPhotos pair={p} sizes="(min-width: 900px) 30vw, (min-width: 600px) 42vw, 78vw" />
+          <p class="pair__note"><span class="medium">{p.part}.</span> <span class="muted">{p.note}</span></p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+)}
+
+<style>
+  .pairs { overflow: clip; }
+  .pairs__head { grid-column: 1 / -1; display: grid; gap: 16px; justify-items: start; }
+  .pairs__index { display: none; }
+  .pairs__arrows { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .pairs__arrows button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-in);
+    background: var(--light);
+    box-shadow: var(--ring);
+    transition: scale 160ms var(--ease-out), opacity 150ms ease;
+  }
+  .pairs__arrows button:active { scale: 0.97; }
+  .pairs__arrows button[aria-disabled='true'] { opacity: 0.4; }
+  .pairs__arrows span { margin-left: 8px; }
+
+  .pairs__track {
+    grid-column: 1 / -1;
+    align-self: start;
+    display: flex;
+    gap: 16px;
+    margin: 24px calc(var(--margin) * -1) 0;
+    padding: 4px var(--margin) 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--margin);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .pairs__track::-webkit-scrollbar { display: none; }
+  .pair {
+    flex: 0 0 88%;
+    scroll-snap-align: start;
+    padding: 8px;
+    border-radius: var(--radius);
+    background: var(--light);
+    box-shadow: var(--lift);
+  }
+  .pair__note { padding: 4px 8px 8px; }
+
+  /* Sur téléphone, une photo sous l'autre, centrée sur la bosse. Côte à côte, on ne verrait plus rien. */
+  @media (max-width: 599px) {
+    .pair { --photos-columns: minmax(0, 1fr); --photos-ratio: 4 / 3; --photos-to-y: 0.5; }
+  }
+
+  @media (min-width: 900px) {
+    .pairs__head { grid-column: 1 / span 4; align-content: start; gap: 24px; }
+    .pairs__head .t-display { font-size: clamp(2.25rem, 1rem + 2.3vw, 3.375rem); }
+    .pairs__track { grid-column: 5 / -1; gap: 24px; margin: 0 calc(var(--margin) * -1) 0 -4px; padding: 4px var(--margin) 40px 4px; scroll-padding-inline: 4px var(--margin); }
+    .pair { flex-basis: min(86%, 880px); }
+    .pairs__index { display: grid; margin-top: 24px; justify-items: start; }
+    .pairs__index { isolation: isolate; }
+    .pairs__index button { position: relative; display: flex; align-items: center; min-height: 40px; text-align: left; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.015em; font-weight: 500; color: var(--muted); transition: color 150ms ease; }
+    .pairs__index button::after { content: ''; position: absolute; inset: 0 -12px; z-index: -1; border-radius: var(--radius-in); background: linear-gradient(90deg, transparent 12%, rgb(10 58 120 / 0.13) 50%, transparent 88%) 0 0 / 44px 100%; clip-path: inset(0 100% 0 0 round var(--radius-in)); transition: clip-path 250ms var(--ease-out); }
+    .pairs__index button::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 1px; background: var(--paint); transform: scaleY(0); transition: transform 250ms var(--ease-out); }
+    .pairs__index span { transition: translate 250ms var(--ease-out); }
+    .pairs__index button[aria-current] { color: var(--steel); }
+    .pairs__index button[aria-current]::before { transform: scaleY(1); }
+    .pairs__index button[aria-current] span { translate: 16px 0; }
+    .pairs__arrows { display: none; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pairs__index button:hover { color: var(--steel); }
+    .pairs__index button:hover::after { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 450ms; }
+    .pairs__index button:not([aria-current]):hover span { translate: 8px 0; }
+    .pairs__index button[aria-current]:hover span { translate: 20px 0; }
+    .pairs__arrows button:hover { box-shadow: 0 0 0 1px var(--paint); }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-pairs]');
+  if (root) {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-pair]')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const arrows = [...root.querySelectorAll<HTMLButtonElement>('[data-move]')];
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const calm = !document.documentElement.classList.contains('motion');
+    let current = 0;
+
+    const go = (i: number) => {
+      const item = items[Math.max(0, Math.min(items.length - 1, i))];
+      const pad = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+      track.scrollTo({ left: item.offsetLeft - track.offsetLeft - pad, behavior: calm ? 'auto' : 'smooth' });
+    };
+    const mark = (i: number) => {
+      current = i;
+      buttons.forEach((b, n) => (n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      arrows.forEach((a) => a.setAttribute('aria-disabled', String(items[i + Number(a.dataset.move)] === undefined)));
+      if (count) count.textContent = `${i + 1} sur ${items.length}`;
+    };
+
+    buttons.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
+    arrows.forEach((a) => a.addEventListener('click', () => go(current + Number(a.dataset.move))));
+
+    // La fiche la plus proche du bord gauche est la fiche en cours, la dernière en bout de course
+    let queued = false;
+    track.addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+        const x = track.scrollLeft + track.offsetLeft;
+        const near = items.reduce((best, el, i) => (Math.abs(el.offsetLeft - x) < Math.abs(items[best].offsetLeft - x) ? i : best), 0);
+        mark(end ? items.length - 1 : near);
+      });
+    }, { passive: true });
+
+    const seen = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { (e.target as HTMLElement).dataset.seen = ''; seen.unobserve(e.target); } });
+    }, { threshold: 0.45 });
+    items.forEach((el) => seen.observe(el));
+    mark(0);
+  }
+</script>

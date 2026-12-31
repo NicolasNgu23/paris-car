@@ -1,0 +1,30 @@
+---
+import { Camera, Navigation, Phone } from '@lucide/astro';
+import { site } from '../data/site';
+interface Props { photoTarget?: string }
+const { photoTarget } = Astro.props;
+---
+<nav class="bar" aria-label="Contacter l’atelier">
+  {photoTarget
+    ? <Fragment><a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />Appeler</a><a class="btn" href={photoTarget}><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a></Fragment>
+    : <Fragment><a class="btn btn--quiet" href={site.directions} rel="noopener"><Navigation size={16} stroke-width={1.5} aria-hidden="true" />Itinéraire</a><a class="btn" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />Appeler l’atelier</a></Fragment>}
+</nav>
+
+<style>
+  .bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 8px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    background: rgb(255 255 255 / 0.998); /* même raison que l'en-tête */
+    box-shadow: 0 -1px 0 var(--hairline);
+    transition: translate 250ms var(--ease-out);
+  }
+  :global(html.tool-open) .bar:not(:focus-within) { translate: 0 100%; }
+  .btn { padding: 4px 12px; white-space: normal; }
+  @media (max-width: 359px) { .btn :global(svg) { display: none; } } /* le libellé garde une seule ligne */
+  @media (min-width: 900px) { .bar { display: none; } }
+</style>

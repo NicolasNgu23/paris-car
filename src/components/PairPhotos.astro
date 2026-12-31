@@ -1,0 +1,55 @@
+---
+// Une réparation, avant et après. Le même cercle montre la bosse, puis le même endroit redressé.
+// La seconde photo est prise de plus loin. `zoom` la ramène à l'échelle de la première, au même endroit du cadre.
+import { Picture } from 'astro:assets';
+import type { Pair } from '../data/pairs';
+interface Props { pair: Pair; sizes: string; first?: boolean }
+const { pair: p, sizes, first = false } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const photo = (name: string) => files[`../assets/photos/${name}.jpg`].default;
+const views = [
+  { file: 'avant', name: 'Avant', ring: p.ring, zoom: 1, alt: `${p.part}, avant. Les lignes de la lampe se tordent sur la bosse` },
+  { file: 'apres', name: 'Après', ring: p.after, zoom: p.zoom, alt: `${p.part}, après réparation. Les lignes sont régulières` },
+];
+---
+<div class:list={['photos', first && 'photos--first']}>
+  {views.map((view, i) => (
+    <figure>
+      <div class="photos__frame">
+        <div class="photos__image" style={`--zoom:${view.zoom};--x:${view.ring.x / 100};--y:${view.ring.y / 100};--to-x:${p.ring.x / 100};--to-y:${p.ring.y / 100}`}>
+          <Picture src={photo(`${p.id}-${view.file}`)} formats={['avif', 'webp']} widths={[393, 524]} sizes={sizes} alt={view.alt} loading={first ? 'eager' : 'lazy'} />
+          <svg class:list={['ring marker', i && 'ring--after']} viewBox="-8 -8 116 116" preserveAspectRatio="none" aria-hidden="true"
+            style={`left:${view.ring.x - view.ring.rx * 1.16}%;top:${view.ring.y - view.ring.ry * 1.16}%;width:${view.ring.rx * 2.32}%;height:${view.ring.ry * 2.32}%;rotate:${view.ring.turn}deg`}>
+            <path d="M52 3C24 2 2 22 3 51c1 28 22 47 50 46 27-1 45-22 44-48C96 21 75 4 45 7" />
+            <path d="M52 3C24 2 2 22 3 51c1 28 22 47 50 46 27-1 45-22 44-48C96 21 75 4 45 7" />
+          </svg>
+        </div>
+      </div>
+      <figcaption>{view.name}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .photos { display: grid; grid-template-columns: var(--photos-columns, 1fr 1fr); gap: var(--photos-gap, 8px); }
+  .photos__frame { container-type: size; position: relative; overflow: hidden; border-radius: var(--photos-radius, var(--radius-in)); background: var(--paint-deep); aspect-ratio: var(--photos-ratio, 524 / 838); height: var(--photos-height, auto); }
+  /* L'image couvre le cadre, agrandie de `zoom`, et place le centre du cercle au point voulu sans jamais laisser de vide */
+  .photos__image {
+    --w: calc(max(100cqw, 100cqh * 524 / 838) * var(--zoom));
+    --h: calc(var(--w) * 838 / 524);
+    position: absolute;
+    width: var(--w);
+    height: var(--h);
+    left: clamp(100cqw - var(--w), 100cqw * var(--photos-to-x, var(--to-x)) - var(--w) * var(--x), 0px);
+    top: clamp(100cqh - var(--h), 100cqh * var(--photos-to-y, var(--to-y)) - var(--h) * var(--y), 0px);
+  }
+  .photos__image :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  figcaption { padding: 8px 8px 0; font-weight: 500; }
+
+  .ring { position: absolute; }
+  :global(html.motion) .ring { --turn: 0deg; }
+  :global(html.motion [data-seen]) .ring { --turn: 360deg; transition: --turn 700ms var(--ease-in-out) 200ms; }
+  :global(html.motion [data-seen]) .ring--after { transition-delay: 700ms; }
+  :global(html.motion) .photos--first .ring { animation: turn 700ms var(--ease-in-out) 500ms both; }
+  :global(html.motion) .photos--first .ring--after { animation-delay: 1000ms; }
+</style>

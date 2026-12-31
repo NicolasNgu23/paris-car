@@ -1,0 +1,43 @@
+---
+import { site } from '../data/site';
+interface Google {
+  rating: string; count: number; checked: string; url: string;
+  quotes: readonly { text: string; author: string; about: string; date: string }[];
+}
+interface Props { google?: Google }
+const { google = site.google } = Astro.props;
+const number = new Intl.NumberFormat('fr-FR');
+---
+<section class="reviews section" id="avis" aria-labelledby="avis-titre">
+  <div class="grid">
+    <div class="reviews__head">
+      <h2 id="avis-titre">
+        <span class="t-hero">{google.rating}</span>
+        <span class="t-heading">sur 5, d’après {number.format(google.count)} avis Google</span>
+      </h2>
+      <p class="muted">Relevé le {google.checked}. <a class="link" href={google.url} rel="noopener">Lire les avis sur Google</a></p>
+    </div>
+    {google.quotes.map((quote) => (
+      <blockquote>
+        <p class="t-title">«&nbsp;{quote.text}&nbsp;»</p>
+        <footer class="muted">{quote.author}, {quote.about}, {quote.date}</footer>
+      </blockquote>
+    ))}
+  </div>
+</section>
+
+<style>
+  .reviews .grid { row-gap: 40px; }
+  .reviews__head, blockquote { grid-column: 1 / -1; }
+  h2 span { display: block; }
+  h2 .t-hero { font-size: min(6.75rem, 32vw); line-height: 1; margin-left: -4px; }
+  h2 .t-heading { margin-top: 8px; max-width: 12em; }
+  .reviews__head p { margin-top: 16px; }
+  blockquote .t-title { text-wrap: balance; }
+  blockquote footer { margin-top: 16px; }
+  @media (min-width: 900px) {
+    .reviews__head, blockquote { grid-column: span 4; }
+    blockquote { padding-top: 12px; }
+    blockquote .t-title { text-indent: -0.52em; padding-right: 16px; }
+  }
+</style>

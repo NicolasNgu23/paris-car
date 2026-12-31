@@ -1,0 +1,97 @@
+# Identité du site
+
+## Concept
+
+Trois directions étudiées, notées de 1 à 5 (originalité, adéquation, faisabilité, transposable, où moins vaut mieux).
+
+| | Idée | Ancrage | Moment signature | Notes |
+|---|---|---|---|---|
+| A. La lampe | La page est la lampe du débosseleur. Ses bandes de lumière traversent le site et se tordent là où la tôle est enfoncée | La lampe à bandes, l'outil de lecture du métier, visible sur toutes les photos de l'atelier | On appuie sur la bosse, les lignes se redressent | 4 / 5 / 4 / 2 |
+| B. La journée | Le site suit la lumière de l'atelier de 8 h 30 à 19 h 30 | L'ouverture sans pause | La lumière change avec l'heure réelle | 3 / 3 / 4 / 4 |
+| C. Au plaisir de ne pas vous revoir | Un garage qui espère vous voir le moins possible | La façon dont l'atelier répond à ses clients | Le site vous dit au revoir | 4 / 4 / 5 / 3 |
+
+**Retenue, A.** C'est la seule qui montre le savoir-faire. C donne la phrase de fin.
+
+```
+Idée             La lumière montre la bosse, puis montre qu'elle n'est plus là
+Métaphore        La lampe à bandes et son reflet dans la tôle
+Signature        Le panneau de l'accueil, qu'on redresse en appuyant ou en défilant
+Émotion          Curiosité, puis soulagement
+Verbe            Redresser
+Capture          Le panneau bleu et ses lignes tordues sous le titre
+```
+
+## Couleurs
+
+Relevées sur les photos de l'atelier, puis ajustées pour la lecture.
+
+| Rôle | Nom | Valeur |
+|---|---|---|
+| Fond | lampe | `#F1F3F0` |
+| Bandes et surfaces | lumière | `#FFFFFF` |
+| Texte | tôle | `#0D0E12` |
+| Texte secondaire | gris | `#555B64` |
+| Accent unique | bleu carrosserie | `#0A3A78` |
+| Fond sombre | bleu profond | `#02142B` |
+
+L'accent sert aux actions, à la sélection et au focus. Rien d'autre.
+
+## Typographie
+
+Mona Sans variable, une seule famille, deux largeurs. Large (112 à 116 %) pour les titres, comme les lettres chromées d'un modèle sur un coffre. Normale (100 %) pour lire. C'est l'axe de largeur qui a décidé du choix, il n'existe pas dans la plupart des polices courantes. Licence OFL, fichier dans `public/fonts`.
+
+**Base 16 pour tout le site**, et non 14. Le visiteur lit debout, sur un téléphone, souvent dehors et pressé. Une base de 14 convient à une application qu'on utilise assis, pas à une vitrine. Les rapports ne changent pas, on multiplie par 1,5 pour monter et on divise par 1,2 pour descendre. Les tailles sont écrites en `rem`, elles suivent donc le réglage du visiteur, et chaque interligne tombe sur la grille de 4.
+
+| Style | Taille sur interligne | Usage |
+|---|---|---|
+| `t-small` | 13/20 | étiquettes du plan, rien d'autre |
+| corps, `t-prose` | 16/24 | textes, boutons, listes |
+| `t-heading` | 24/32 | chapeaux, questions, étapes, textes sur fond sombre |
+| `t-title` | 36/40 | titres de section, noms des services (de 24 à 36) |
+| `t-display` | 36 à 81 | titres de page et de grande section |
+| `t-hero` | 38 à 192 | accueil sur une ligne d'une marge à l'autre, 404, note Google |
+
+Deux styles par bloc au plus. Une troisième nuance passe par la graisse ou la couleur. Avant le chargement de la police, deux replis calés sur ses mesures coupent les titres aux mêmes endroits, rien ne saute.
+
+## Grille
+
+12 colonnes, marge de 16 px sur téléphone et 40 px au-delà. Le texte ne commence que sur trois lignes, colonnes 1, 5 et 9. Une grille imbriquée garde la gouttière de la page, sinon le texte se décale de quelques pixels. Les bandes de lumière du fond suivent la même grille, deux colonnes par bande, et se prolongent dans le panneau. Tous les espacements sont des multiples de 4.
+
+Entre deux sections, 128 px sur téléphone et 192 px au-delà. Les pages de service sont plus serrées, 96 et 128 px.
+
+## Formes
+
+Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les boutons. Rayon intérieur = extérieur − marge, plancher à la moitié. Les bords sont des ombres d'un pixel, jamais des traits pleins.
+
+## Composants
+
+- **Tôle.** Le bleu, les tubes blancs et leur halo (`--tube`, `--glow`). Sur l'accueil elle porte la bosse, en pied de page elle est redressée. Le site s'ouvre sur un défaut et se ferme sur des lignes droites.
+- **Avant et après** (`PairPhotos`). Deux photos de l'atelier. Le même cercle au marqueur montre la bosse, puis le même endroit redressé. La seconde photo est agrandie jusqu'à l'échelle de la première, les deux cercles ont donc la même taille et la même place. Sur téléphone, une photo passe sous l'autre dans la galerie, sinon la bosse ne se voit plus.
+- **Tôles dessinées.** Aucune photo de l'atelier ne montre la grêle, la peinture fendue ou le polissage. Ces trois pages portent donc une tôle calculée avec le même rendu que l'accueil. La légende dit toujours que c'est un dessin. Une vraie photo la remplacera dès que l'atelier en aura une. Le dessin prend toute la largeur, comme à l'accueil, et le texte passe au-dessus sur les trois lignes de la page.
+  - Grêle. La souris ou le doigt repousse les impacts, le bouton les efface tous. Une fois la tôle droite, un lien demande « Et la vôtre ? » et mène au questionnaire. Puis une autre averse tombe. L'accueil fait pareil avec sa bosse.
+  - Peinture fendue. On déplace la lampe, la ligne se brise toujours au même endroit. Rien ne se redresse, il faut repeindre.
+  - Polissage. On fait glisser la limite entre la tôle ternie et la tôle polie. Les lignes sont droites des deux côtés, seul le voile change.
+  - Page introuvable. La bosse remonte sous le doigt puis revient, comme le texte l'annonce.
+- **Bandes d'étapes.** Une tôle qui change de gauche à droite au-dessus de trois étapes. Bosse puis lignes droites pour le débosselage, peinture fendue puis apprêt puis teinte neuve pour la carrosserie, voile puis brillant pour le nettoyage, roue qui tremble puis qui tourne rond pour les pneus.
+- **Nuit.** Une section bleue sur toute la largeur, une seule par page, pour ce qui presse ou ce qui rassure. L'ordre à suivre après la grêle, l'assurance.
+- **Boutons.** Un seul bouton plein par vue, les autres sont blancs. Icône Lucide de 16 px, trait de 1,5.
+- **Questionnaires.** Une même carte (`Tool`) et un même bloc de résultat (`Result`), deux sujets. Pour une bosse, trois questions et un plan de la voiture. Pour le nettoyage, des cases à cocher. Dans les deux cas, un premier avis et un message prêt à partir. Au téléphone, un bouton ouvre les SMS. À l'ordinateur, un QR code passe le message au téléphone, là où se trouve l'appareil photo. Rien n'est enregistré.
+- **Barre du téléphone.** Appeler et envoyer une photo, toujours sous le pouce. Elle s'efface quand les boutons du questionnaire sont à l'écran. Sur la page des pneus, où une photo ne sert à rien, elle propose d'appeler et l'itinéraire.
+- **Avis.** Une phrase d'un avis Google, mot pour mot, sur la page du service dont elle parle. Prénom, initiale et mois, comme sur Google.
+
+## Mouvement
+
+- Verbe unique, redresser. Au survol, les lignes de la lampe glissent sur le bouton ou la ligne et s'y posent. Un lien retrace son trait.
+- Interface, 150 à 250 ms, `cubic-bezier(0.23, 1, 0.32, 1)`. L'arrivée des lignes sur un bouton prend 450 ms.
+- Une seule séquence liée au défilement, sur l'accueil. Le défilement reste celui du navigateur, la scène lisse elle-même son avancée. Lenis a été essayé puis retiré, il n'apportait rien.
+- À l'arrivée, les lignes sont droites, puis le choc les tord, et l'invitation à appuyer n'apparaît qu'ensuite. Au repos, le reflet respire. Une fois la tôle reprise, plus rien ne bouge. En mouvement réduit, tout est fixe et complet.
+- Sans geste du visiteur pendant cinq secondes, tout ce qui bouge seul s'arrête, et repart au premier geste. C'est la règle d'accessibilité sur les mouvements automatiques, et la batterie y gagne.
+- La lampe passe une fois sur le titre de l'accueil, à l'arrivée. La lumière ne se voit que dans les lettres.
+- D'une page à l'autre, une bande de lumière traverse l'écran, l'ancienne page devant elle, la nouvelle derrière. Les deux ne se superposent jamais.
+- Les tôles dessinées reprennent l'image fixe au pixel près avant de bouger. Au repos la lampe se balance d'un dixième d'intervalle, une image sur deux. Une image identique à la précédente n'est pas redessinée. Tout s'arrête hors de l'écran.
+- Les pages sans tôle vivante restent immobiles au repos. C'est voulu, on vient y lire.
+- Sous 54 images par seconde, la définition du reflet baisse pour garder la fluidité.
+
+## À éviter
+
+Tour Eiffel, drapeau, halo jaune, titres en majuscules, fond noir, promesses de luxe.

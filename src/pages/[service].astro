@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import ServicePage from '../components/ServicePage.astro';
+import { services, type Service } from '../data/services';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { service: service.slug }, props: { service } }));
+}
+interface Props { service: Service }
+const { service } = Astro.props;
+---
+<Base title={service.title} description={service.description} photoTarget={service.photo && '#photo'}>
+  <ServicePage service={service} />
+</Base>

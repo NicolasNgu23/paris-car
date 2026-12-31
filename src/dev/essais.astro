@@ -1,0 +1,28 @@
+---
+// Banc d'essai, servi seulement par `pnpm dev` sur /essais/pire/. Voir astro.config.mjs.
+import Base from '../layouts/Base.astro';
+import Pairs from '../components/Pairs.astro';
+import Reviews from '../components/Reviews.astro';
+import ServiceList from '../components/ServiceList.astro';
+import ServicePage from '../components/ServicePage.astro';
+import { cas, jeux, type Cas } from './pire-cas';
+
+export const prerender = true;
+export function getStaticPaths() { return cas.map(({ id }) => ({ params: { cas: id } })); }
+const id = Astro.params.cas as Cas;
+const jeu = jeux[id];
+---
+<Base title={`Essai ${id}`} description="Banc d'essai" noindex>
+  {jeu.page && <ServicePage service={jeu.page} />}
+  <Pairs items={jeu.pairs} />
+  <ServiceList items={jeu.services} />
+  <Reviews google={jeu.google} />
+  <nav class="essais" aria-label="Jeu de données">
+    {cas.map((c) => <a href={`/essais/${c.id}/`} aria-current={c.id === id ? 'page' : undefined}>{c.label}</a>)}
+  </nav>
+</Base>
+<style>
+  .essais { position: fixed; inset: auto 0 80px; z-index: 90; display: flex; width: max-content; max-width: 100%; margin-inline: auto; padding: 2px; border-radius: 8px; background: #e2e2e2; font: 12px/1 system-ui; overflow-x: auto; }
+  .essais a { padding: 8px 6px; border-radius: 6px; white-space: nowrap; color: #333; }
+  .essais a[aria-current] { background: #fff; color: #000; }
+</style>

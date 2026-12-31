@@ -1,0 +1,18 @@
+---
+// Trois bandes de lumière, celle du milieu tordue par une bosse. Elle se redresse au survol.
+---
+<svg class="mark" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+  <path d="M4 3v18" /><path d="M20 3v18" />
+  <path class="mark__bent" d="M12 3v3.5c0 3 4 3.200 4 5.800s-4 2.600-4 5.200V21" />
+  <path class="mark__straight" d="M12 3v18" />
+</svg>
+
+<style>
+  .mark { flex: none; }
+  .mark__bent, .mark__straight { transition: opacity 200ms ease; }
+  .mark__straight { opacity: 0; }
+  @media (hover: hover) and (pointer: fine) {
+    :global(.brand:hover) .mark__bent { opacity: 0; }
+    :global(.brand:hover) .mark__straight { opacity: 1; }
+  }
+</style>

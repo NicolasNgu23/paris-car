@@ -1,0 +1,54 @@
+---
+// Le questionnaire de la page nettoyage, sur la même carte que celui des bosses.
+import { Check } from '@lucide/astro';
+import Result from './Result.astro';
+import Tool from './Tool.astro';
+import { cleaningAdvice, cleaningMessage, purposes, troubles } from '../data/cleaning';
+interface Props { heading: string; intro: string }
+const { heading, intro } = Astro.props;
+const blank = { troubles: [] };
+---
+
+<Tool heading={heading} intro={intro} data-cleaning>
+  <fieldset class="tool__first" slot="first">
+    <legend class="t-heading">Qu’est‑ce qui vous gêne ?</legend>
+    <p class="muted">Cochez tout ce qui s’applique</p>
+    <div class="rows">
+      {troubles.map((t) => <label class="chip"><input type="checkbox" name="troubles" value={t.id} /><span>{t.label}<Check size={16} stroke-width={1.5} aria-hidden="true" /></span></label>)}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend class="t-heading">C’est pour quoi ?</legend>
+    <div class="chips">
+      {purposes.map((p) => <label class="chip"><input type="radio" name="purpose" value={p.id} /><span>{p.label}</span></label>)}
+    </div>
+  </fieldset>
+
+  <Result {...cleaningAdvice(blank)} body={cleaningMessage(blank)} version={11} attach="vos photos" />
+</Tool>
+
+<style>
+  .rows { display: grid; gap: 8px; margin-top: 16px; }
+  .rows span { justify-content: space-between; }
+  .rows :global(svg) { opacity: 0; scale: 0.6; transition: opacity 150ms ease, scale 200ms var(--ease-out); }
+  .rows input:checked + span :global(svg) { opacity: 1; scale: 1; }
+</style>
+
+<script>
+  import { cleaningAdvice, cleaningMessage } from '../data/cleaning';
+  import { mountResult } from '../scripts/result';
+
+  const form = document.querySelector<HTMLFormElement>('[data-cleaning]');
+  if (form) {
+    const result = mountResult(form);
+    const update = () => {
+      const data = new FormData(form);
+      const wish = { troubles: data.getAll('troubles').map(String), purpose: data.get('purpose')?.toString() };
+      result(cleaningAdvice(wish), cleaningMessage(wish));
+    };
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update();
+  }
+</script>

@@ -1,0 +1,77 @@
+---
+// Le cercle au marqueur posé sur une bosse dessinée. On appuie, la tôle répond.
+// Sa place vient du script, par --x, --y et --r.
+interface Props { label: string; /** Où aller une fois la tôle redressée. */ next?: { href: string; label: string } }
+const { label, next } = Astro.props;
+---
+<button class="push" type="button" data-push hidden>
+  <svg class="marker" viewBox="0 0 120 96" preserveAspectRatio="none" aria-hidden="true"><path d="M61 5C28 3 6 22 7 49c1 26 26 41 56 40 31-1 51-19 50-45C112 20 92 6 54 8" /><path d="M61 5C28 3 6 22 7 49c1 26 26 41 56 40 31-1 51-19 50-45C112 20 92 6 54 8" /></svg>
+  <span class="push__label medium" data-push-label>{label}</span>
+</button>
+{next && <a class="push__next btn btn--quiet btn--small" href={next.href} data-push-next hidden>{next.label}</a>}
+<p class="visually-hidden" role="status" data-push-status></p>
+
+<style>
+  .push {
+    --focus: var(--light);
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    width: calc(var(--r, 136px) * 1.5);
+    height: calc(var(--r, 136px) * 1.3);
+    margin: calc(var(--r, 136px) * -0.65) 0 0 calc(var(--r, 136px) * -0.75);
+    transform: translate(var(--x, 50vw), var(--y, 70svh));
+    border-radius: 50%;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: opacity 200ms ease;
+  }
+  .push[data-hidden] { opacity: 0; pointer-events: none; }
+  .push svg { width: 100%; height: 100%; transition: scale 160ms var(--ease-out); }
+  .push:active svg { scale: 0.95; }
+  .push path { stroke-width: 3; }
+  .push path:first-child { stroke-width: 7; }
+  :global(html.motion) .push .marker { animation: turn 600ms var(--ease-in-out) 200ms both; }
+  .push__label {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    translate: -50% 0;
+    padding: 4px 12px;
+    border-radius: var(--radius-in);
+    background: var(--light);
+    color: var(--steel);
+    white-space: nowrap;
+    opacity: 0;
+    overflow: hidden;
+    transition: opacity 200ms ease;
+  }
+  /* Les lignes de la lampe, comme sur les autres boutons */
+  .push__label::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 12%, rgb(10 58 120 / 0.16) 50%, transparent 88%) 0 0 / 40px 100%;
+    transform: translateX(-101%);
+    transition: transform 250ms var(--ease-out);
+  }
+  .push[data-hit] .push__label { opacity: 1; }
+  .push__next {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    transform: translate(calc(var(--x, 50vw) - 50%), calc(var(--y, 70svh) + var(--r, 136px) * 0.65));
+  }
+  :global(html.motion) .push__next { animation: arrive 300ms var(--ease-out); }
+  @keyframes arrive { from { opacity: 0; translate: 0 8px; } }
+  @keyframes retrace { from { --turn: 0deg; } to { --turn: 360deg; } }
+  @media (hover: hover) and (pointer: fine) {
+    .push:hover .push__label::before { transform: none; transition-duration: 450ms; }
+    .push:hover svg { scale: 0.94; }
+    /* Le marqueur repasse sur son trait. Un autre nom d'animation que l'arrivée, pour qu'elle reparte au survol. */
+    :global(html.motion) .push:hover .marker { animation: retrace 500ms var(--ease-in-out) both; }
+  }
+  .push[data-done] svg { opacity: 0; transition: opacity 300ms ease; }
+</style>

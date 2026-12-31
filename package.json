@@ -1,0 +1,26 @@
+{
+  "name": "carrosserie-paris-car",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Projet de refonte du site de Carrosserie Paris Car, Boulogne-Billancourt",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "@lucide/astro": "1.97.0",
+    "astro": "7.5.5",
+    "gsap": "3.15.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

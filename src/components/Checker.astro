@@ -1,0 +1,139 @@
+---
+// Le questionnaire bosse. Une zone, une cause, l'état de la peinture, et le message est prêt.
+import Result from './Result.astro';
+import Tool from './Tool.astro';
+import { causes, message, paints, subjects, verdict, zones, type Subject } from '../data/checker';
+interface Props { heading?: string; intro?: string; subject?: Subject; cause?: string }
+const {
+  heading = 'Votre bosse part‑elle sans peinture ?',
+  intro = 'Trois réponses, un premier avis et un message prêt pour l’atelier. Vous ajoutez le modèle et la photo.',
+  subject = 'bosse',
+  cause,
+} = Astro.props;
+const start = verdict({ cause });
+const first = message({ cause }, subject);
+const ask = subjects[subject];
+// Les zones de côté sont étroites, leur surface tactile déborde vers l'extérieur
+const sides: Record<string, [number, number]> = {
+  'aile-avant': [52, 88], 'portiere-avant': [140, 78], 'portiere-arriere': [219, 82], 'aile-arriere': [302, 86],
+};
+const reach = zones.flatMap((z) => {
+  const side = z.id.endsWith('-gauche') ? 'gauche' : z.id.endsWith('-droite') ? 'droite' : '';
+  const box = side && sides[z.id.replace(`-${side}`, '')];
+  return box ? [{ id: z.id, x: side === 'gauche' ? 2 : 152, y: box[0], height: box[1] }] : [];
+});
+---
+
+<Tool heading={heading} intro={intro} data-checker data-subject={subject}>
+  <fieldset class="tool__first" slot="first">
+    <legend class="t-heading">{ask.where}</legend>
+    <p class="car__picked" data-picked>Choisissez la zone sur la voiture</p>
+    <div class="car">
+      <span class="car__end car__end--front t-small" aria-hidden="true">Avant</span>
+      <span class="car__end car__end--back t-small" aria-hidden="true">Arrière</span>
+      <svg viewBox="16 0 168 424" aria-hidden="true">
+        <g class="car__wheels"><rect x="20" y="66" width="10" height="44" rx="4" /><rect x="170" y="66" width="10" height="44" rx="4" /><rect x="20" y="318" width="10" height="44" rx="4" /><rect x="170" y="318" width="10" height="44" rx="4" /></g>
+        <path class="car__glass" d="M48 134c14-7 31-10 52-10s38 3 52 10l-9 34c-12-4-26-6-43-6s-31 2-43 6z" />
+        <path class="car__glass" d="M58 292c12 4 26 6 42 6s30-2 42-6l6 38c-13 5-29 7-48 7s-35-2-48-7z" />
+        <path class="car__mirror" d="M27 146l-9 4c-3 4-2 9 2 10l7-2z" /><path class="car__mirror" d="M173 146l9 4c3 4 2 9-2 10l-7-2z" />
+        {reach.map((r) => <rect class="car__reach" x={r.x} y={r.y} width="46" height={r.height} data-reach={r.id} />)}
+        {zones.map((z) => <path class="car__zone" d={z.d} data-zone={z.id} />)}
+      </svg>
+      {zones.map((z) => (
+        <input class="car__radio" type="radio" name="zone" value={z.id} aria-label={z.label} style={`left:${((z.at[0] - 16) / 168) * 100}%;top:${(z.at[1] / 424) * 100}%`} />
+      ))}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend class="t-heading">{ask.origin}</legend>
+    <div class="chips">
+      {causes.map((c) => <label class="chip"><input type="radio" name="cause" value={c.id} checked={c.id === cause} /><span>{c.label}</span></label>)}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend class="t-heading">Et la peinture, sous le doigt ?</legend>
+    <div class="chips">
+      {paints.map((p) => <label class="chip"><input type="radio" name="paint" value={p.id} /><span>{p.label}</span></label>)}
+    </div>
+  </fieldset>
+
+  <Result title={start.title} text={start.text} body={first} />
+</Tool>
+
+<style>
+  .car { position: relative; margin: 40px auto 28px; width: 200px; }
+  .car__end { position: absolute; left: 0; right: 0; text-align: center; color: var(--muted); }
+  .car__end--front { bottom: calc(100% + 4px); }
+  .car__end--back { top: calc(100% + 4px); }
+  .car svg { width: 100%; height: auto; overflow: visible; }
+  .car__wheels rect { fill: var(--steel); }
+  .car__glass { fill: rgb(13 14 18 / 0.78); }
+  .car__mirror { fill: #c3ccd3; }
+  .car__reach { fill: transparent; cursor: pointer; }
+  .car__zone { fill: #edf0f2; stroke: #7b8792; stroke-width: 1.25; stroke-linejoin: round; cursor: pointer; transition: fill 150ms ease; }
+  .car__zone[data-on] { fill: var(--paint); stroke: var(--paint); }
+  .car__zone[data-focus] { stroke: var(--steel); stroke-width: 3; paint-order: stroke; }
+  .car__radio { appearance: none; position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; cursor: pointer; }
+  .car__radio:focus-visible { outline: 2px solid var(--steel); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--light); border-radius: 50%; }
+  .car__picked { color: var(--muted); }
+  .car__picked[data-set] { color: var(--steel); font-weight: 500; }
+
+  @media (min-width: 900px) {
+    .car { width: 184px; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .car__zone:not([data-on]):is(:hover, [data-over]) { fill: #c3d2e4; stroke: var(--paint); }
+  }
+</style>
+
+<script>
+  import { message, verdict, zones, type Answers, type Subject } from '../data/checker';
+  import { mountResult } from '../scripts/result';
+
+  const form = document.querySelector<HTMLFormElement>('[data-checker]');
+  if (form) {
+    const $ = <T extends Element>(s: string) => form.querySelector<T>(s)!;
+    const shapes = [...form.querySelectorAll<SVGPathElement>('[data-zone]')];
+    const picked = $<HTMLElement>('[data-picked]');
+    const subject = form.dataset.subject as Subject;
+    const nameOf = (id?: string) => zones.find((z) => z.id === id)?.label;
+    const hint = picked.textContent!;
+    const say = (id?: string) => { picked.textContent = nameOf(id) ?? hint; picked.toggleAttribute('data-set', !!id); };
+    const result = mountResult(form);
+
+    const read = (): Answers => Object.fromEntries(new FormData(form));
+    const update = () => {
+      const answers = read();
+      result(verdict(answers), message(answers, subject));
+      say(answers.zone);
+      shapes.forEach((s) => s.toggleAttribute('data-on', s.dataset.zone === answers.zone));
+    };
+
+    const pick = (id: string) => {
+      const input = form.querySelector<HTMLInputElement>(`input[value="${id}"][name="zone"]`)!;
+      input.checked = true;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    // Au passage du pointeur, la zone dit son nom avant le clic
+    const over = (id: string) => { shapes.find((s) => s.dataset.zone === id)!.setAttribute('data-over', ''); say(id); };
+    const out = () => { shapes.forEach((s) => s.removeAttribute('data-over')); say(read().zone); };
+    form.querySelectorAll<SVGElement | HTMLInputElement>('[data-zone], [data-reach], input[name="zone"]').forEach((el) => {
+      const id = el instanceof HTMLInputElement ? el.value : (el.dataset.zone ?? el.dataset.reach)!;
+      if (!(el instanceof HTMLInputElement)) el.addEventListener('click', () => pick(id));
+      el.addEventListener('pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') over(id); });
+      el.addEventListener('pointerleave', out);
+    });
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    // Au clavier, la zone active se voit aussi sur la voiture
+    form.querySelectorAll<HTMLInputElement>('input[name="zone"]').forEach((input) => {
+      const shape = shapes.find((s) => s.dataset.zone === input.value)!;
+      input.addEventListener('focus', () => shape.toggleAttribute('data-focus', input.matches(':focus-visible')));
+      input.addEventListener('blur', () => shape.removeAttribute('data-focus'));
+    });
+
+    update();
+  }
+</script>

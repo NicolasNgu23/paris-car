@@ -1,0 +1,307 @@
+---
+import { Picture } from 'astro:assets';
+import { Camera, Phone } from '@lucide/astro';
+import Checker from './Checker.astro';
+import Cleaning from './Cleaning.astro';
+import Compare from './Compare.astro';
+import PairPhotos from './PairPhotos.astro';
+import ServiceList from './ServiceList.astro';
+import { pairById } from '../data/pairs';
+import type { Service } from '../data/services';
+import { site } from '../data/site';
+import equilibrage from '../assets/photos/equilibrage.jpg';
+import pneus from '../assets/photos/pneus.jpg';
+import taille from '../assets/photos/pneu-taille.jpg';
+
+interface Props { service: Service }
+const { service: s } = Astro.props;
+const shop = { equilibrage, pneus };
+// Les tôles dessinées vont par deux, une large et une étroite
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/reflets/*.webp', { eager: true });
+const sheet = (name: string) => ({ wide: files[`../assets/reflets/${name}-large.webp`].default, narrow: files[`../assets/reflets/${name}-etroit.webp`].default });
+const bands = { bosse: 'etapes', peinture: 'peinture', lustrage: 'lustrage', equilibre: 'equilibre' } as const;
+const pair = s.pair ? pairById(s.pair) : undefined;
+const note = s.note ?? (pair && `${pair.part}. ${pair.note}`);
+const live = s.drawing === 'grele' || s.drawing === 'fissure' ? { kind: s.drawing, ...sheet(s.drawing) } : undefined;
+const alts = {
+  grele: 'Tôle bleue criblée de petits creux ronds qui tordent les lignes de la lampe',
+  fissure: 'Tôle bleue rayée, les lignes de la lampe se brisent net sur un trait de métal nu',
+};
+const quote = s.quote === undefined ? undefined : site.google.quotes[s.quote];
+const reviews = `${site.google.rating} sur 5 (${new Intl.NumberFormat('fr-FR').format(site.google.count)} avis Google)`;
+---
+  <section class:list={['top', s.drawing && 'top--stage']} aria-labelledby="titre">
+    <div class="grid">
+      <h1 class="t-display" id="titre">{s.h1} <span class="top__place">à&nbsp;Boulogne-Billancourt</span></h1>
+      <div class="top__side">
+        <p class="top__lead">{s.lead}</p>
+        <div class="top__cta">
+          {s.photo
+            ? <Fragment><a class="btn" href="#photo"><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a><a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a></Fragment>
+            : <Fragment><a class="btn" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a><a class="btn btn--quiet" href={site.directions} rel="noopener">Voir l’itinéraire</a></Fragment>}
+        </div>
+        <p class="top__facts"><span class="status medium" data-status>{site.hoursLabel}</span><br /><a class="link" href="/#avis">{reviews}</a></p>
+      </div>
+      <div class="top__visual">
+        {pair && <PairPhotos pair={pair} sizes="(min-width: 900px) 31vw, 45vw" first />}
+        {s.photos && (
+          <div class="duo">
+            {s.photos.map((item) => (
+              <figure>
+                <Picture src={shop[item.file]} formats={['avif', 'webp']} widths={[262, 480, 860]} sizes="(min-width: 900px) 31vw, 45vw" alt={item.alt} loading="eager" />
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+        {live && (
+          <div class="panel" data-tole={live.kind}>
+            <picture>
+              <source media="(min-width: 900px)" srcset={live.wide.src} width={live.wide.width} height={live.wide.height} />
+              <img src={live.narrow.src} width={live.narrow.width} height={live.narrow.height} alt={alts[live.kind]} />
+            </picture>
+            {live.kind === 'grele' && (
+              <Fragment>
+                <button class="panel__go btn btn--quiet btn--small" type="button" data-panel-go data-label="Redresser la tôle" hidden><span>Redresser la tôle</span></button>
+                <a class="panel__go btn btn--quiet btn--small" href="#photo" data-panel-next hidden>Et la vôtre&nbsp;?</a>
+                <p class="visually-hidden" role="status" data-panel-status></p>
+              </Fragment>
+            )}
+          </div>
+        )}
+        {s.drawing === 'poli' && (
+          <Compare
+            label="Comparer la tôle ternie et la tôle polie"
+            before={{ ...sheet('terni'), alt: 'Tôle ternie, le reflet de la lampe est voilé et rayé' }}
+            after={{ ...sheet('poli'), alt: 'La même tôle polie, le reflet de la lampe est net' }}
+          />
+        )}
+        {note && <p class:list={['top__note muted', s.drawing && 'top__note--alone']}>{note}</p>}
+      </div>
+    </div>
+  </section>
+
+  <div class:list={['order', s.chaptersFirst && 'order--steps']}>
+    <section class="list section section--near" aria-labelledby="liste">
+      <div class="grid">
+        <h2 class="t-title" id="liste">{s.list}</h2>
+        {s.no
+          ? (
+            <div class="list__body list__body--two">
+              <div><h3 class="medium">{s.yes.title}</h3><ul>{s.yes.items.map((item) => <li>{item}</li>)}</ul></div>
+              <div><h3 class="medium">{s.no.title}</h3><ul>{s.no.items.map((item) => <li>{item.text}{item.href && <>{' '}<a class="link" href={item.href}>{item.link}</a></>}</li>)}</ul></div>
+            </div>
+          ) : (
+            <ul class:list={['list__body list__body--flow', s.yes.items.length % 2 && 'list__body--single']}>{s.yes.items.map((item) => <li>{item}</li>)}</ul>
+          )}
+      </div>
+    </section>
+
+    {s.tyre && (
+      <section class="tyre section section--near" aria-labelledby="taille">
+        <div class="grid">
+          <div class="tyre__text">
+            <h2 class="t-title" id="taille">La taille est écrite&nbsp;dessus</h2>
+            <p class="t-prose muted">Elle est moulée sur le flanc du pneu. Dites-la au téléphone, on la vérifie avec vous.</p>
+          </div>
+          <div class="tyre__photo">
+            <Picture src={taille} formats={['avif', 'webp']} widths={[437, 645, 930]} sizes="(min-width: 900px) 31vw, 92vw" alt="Flanc d’un pneu, on y lit 275/40 R 21" loading="lazy" />
+            <svg class="marker" viewBox="-8 -8 116 116" preserveAspectRatio="none" aria-hidden="true"><path d="M52 3C24 2 2 22 3 51c1 28 22 47 50 46 27-1 45-22 44-48C96 21 75 4 45 7" /><path d="M52 3C24 2 2 22 3 51c1 28 22 47 50 46 27-1 45-22 44-48C96 21 75 4 45 7" /></svg>
+          </div>
+          <dl>
+            <div><dt class="t-title">275</dt><dd>La largeur du pneu, en millimètres</dd></div>
+            <div><dt class="t-title">40</dt><dd>La hauteur du flanc, en pourcentage de la largeur</dd></div>
+            <div><dt class="t-title">21</dt><dd>Le diamètre de la jante, en pouces. Le R devant veut dire radial.</dd></div>
+          </dl>
+        </div>
+      </section>
+    )}
+
+    {s.chapters.map((chapter, n) => (
+      <section class:list={['steps section', chapter.night ? 'steps--night' : 'section--near', chapter.night === 'averse' && 'steps--storm']} aria-labelledby={`etapes-${n}`}>
+        {chapter.night === 'averse' && (
+          <picture class="steps__sky">
+            <source media="(min-width: 900px)" srcset={sheet('averse').wide.src} width={sheet('averse').wide.width} height={sheet('averse').wide.height} />
+            <img src={sheet('averse').narrow.src} width={sheet('averse').narrow.width} height={sheet('averse').narrow.height} alt="" loading="lazy" decoding="async" />
+          </picture>
+        )}
+        <div class="grid">
+          <h2 class="t-title" id={`etapes-${n}`}>{chapter.title}</h2>
+          {chapter.band && (
+            <picture class="steps__band">
+              <source media="(min-width: 900px)" srcset={sheet(bands[chapter.band]).wide.src} width={sheet(bands[chapter.band]).wide.width} height={sheet(bands[chapter.band]).wide.height} />
+              <img src={sheet(bands[chapter.band]).narrow.src} width={sheet(bands[chapter.band]).narrow.width} height={sheet(bands[chapter.band]).narrow.height} alt="" loading="lazy" decoding="async" />
+            </picture>
+          )}
+          <ol>
+            {chapter.items.map((step, i) => <li><h3 class="t-heading"><span class="steps__rank">{i + 1}</span>{step.title}</h3><p class="t-prose">{step.text}</p></li>)}
+          </ol>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  {s.photo && (s.photo.kind === 'nettoyage'
+    ? <Cleaning heading={s.photo.heading} intro={s.photo.intro} />
+    : <Checker heading={s.photo.heading} intro={s.photo.intro} subject={s.photo.subject} cause={s.photo.cause} />)}
+
+  {quote && (
+    <section class="quote section section--near" aria-label="Un avis Google">
+      <div class="grid">
+        <blockquote>
+          <p class="t-display">«&nbsp;{quote.text}&nbsp;»</p>
+          <footer class="muted">{quote.author}, {quote.about}, {quote.date}. <a class="link" href="/#avis">Voir la note Google</a></footer>
+        </blockquote>
+      </div>
+    </section>
+  )}
+
+  <section class="questions section section--near" aria-labelledby="questions">
+    <div class="grid">
+      <h2 class="t-title" id="questions">Vos questions</h2>
+      <div class="questions__list">
+        {s.questions.map((item) => (
+          <div><h3 class="t-heading">{item.q}</h3><p class="t-prose muted">{item.a}{item.source && <>{' '}<a class="link" href={item.source.href} rel="noopener">{item.source.label}</a></>}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ServiceList except={s.slug} heading="Nos autres services" />
+
+<style>
+  /* La hauteur de l'image laisse sa légende visible au premier écran */
+  .top { --visual: 300px; padding-block: 16px 24px; }
+  h1, .top__side, .top__visual { grid-column: 1 / -1; }
+  .top__place { display: block; font-size: min(1.5rem, 7.2vw); line-height: 1.34; line-height: round(up, 1.3em, 4px); letter-spacing: -0.015em; font-weight: 500; font-stretch: 100%; white-space: nowrap; }
+  .top__lead { margin-top: 12px; }
+  .top__cta { display: none; }
+  .top__facts { margin-top: 16px; }
+  .top__visual { --photos-ratio: 4 / 5; margin-top: 24px; }
+  .top__visual :global(figcaption) { padding: 8px 0 0; font-weight: 500; }
+  .top__note { max-width: 60ch; }
+  .top__note--alone { margin-top: 12px; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .duo :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-in); background: var(--paint-deep); }
+  .panel { position: relative; height: var(--visual); border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); -webkit-tap-highlight-color: transparent; }
+  .panel :is(picture, img), .panel :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .panel img, .panel :global(canvas) { object-fit: cover; }
+  .panel :global(canvas) { opacity: 0; transition: opacity 400ms ease; }
+  .panel :global(canvas[data-ready]) { opacity: 1; }
+  .panel__go { position: absolute; left: 12px; bottom: 12px; z-index: 1; min-height: 44px; }
+
+  .order { display: flex; flex-direction: column; }
+  .order--steps .steps { order: -1; }
+
+  .list h2, .steps h2, .questions h2, .tyre__text { grid-column: 1 / -1; }
+  .list__body { grid-column: 1 / -1; margin-top: 16px; }
+  .list__body--two { display: grid; gap: 32px; }
+  .list__body li { padding-block: 12px; box-shadow: 0 1px 0 var(--hairline); }
+
+  .tyre .t-prose { margin-top: 8px; }
+  .tyre__photo { position: relative; grid-column: 1 / -1; margin-top: 24px; aspect-ratio: 3 / 2; border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); }
+  .tyre__photo :global(img) { width: 100%; height: 100%; }
+  .tyre__photo svg { position: absolute; left: 6%; top: 12%; width: 86%; height: 54%; rotate: 13deg; }
+  .tyre dl { grid-column: 1 / -1; margin-top: 8px; }
+  .tyre dl > div { padding-block: 12px; box-shadow: 0 1px 0 var(--hairline); }
+
+  .steps__band { grid-column: 1 / -1; height: 144px; margin-top: 24px; border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); }
+  .steps__band img, .steps__sky img { width: 100%; height: 100%; object-fit: cover; }
+  .steps ol { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+  .steps__rank { margin-right: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .steps .t-prose { margin-top: 4px; color: var(--muted); }
+
+  /* La même nuit que la section assurance de l'accueil, sur toute la largeur */
+  .steps--night {
+    --focus: var(--light);
+    position: relative;
+    isolation: isolate;
+    margin-block: 24px;
+    color: var(--light);
+    background:
+      linear-gradient(90deg, transparent 8%, rgb(160 186 212 / 0.10) 40%, rgb(255 255 255 / 0.17) 50%, rgb(160 186 212 / 0.10) 60%, transparent 92%)
+      calc(var(--margin) - var(--gutter) / 2) 0 / var(--pitch) 100% repeat-x,
+      linear-gradient(180deg, #052a5c, var(--paint-deep));
+  }
+  .steps--night .t-prose { color: rgb(255 255 255 / 0.86); }
+  .steps--night .steps__rank { color: rgb(255 255 255 / 0.62); }
+  .steps--storm { padding-top: 176px; background: var(--paint-deep); }
+  .steps__sky { position: absolute; inset: 0 0 auto; z-index: -1; height: 260px; mask-image: linear-gradient(#000 24%, transparent 84%); }
+
+  .quote blockquote { grid-column: 1 / -1; }
+  .quote footer { margin-top: 16px; }
+  .quote .link { white-space: nowrap; }
+
+  .questions__list { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+  .questions__list .t-prose { margin-top: 4px; }
+
+  @media (min-width: 900px) {
+    .top { --visual: clamp(360px, 100svh - 392px, 640px); padding-block: 40px 32px; }
+    h1 { grid-column: 1 / span 11; }
+    .top__place { display: inline; font: inherit; font-stretch: inherit; letter-spacing: inherit; }
+    .top__side { grid-column: 1 / span 4; margin-top: 40px; }
+    .top__lead { margin-top: 0; padding-right: 24px; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.015em; }
+    .top__cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+    .top__facts { margin-top: 24px; }
+    .top__visual { --photos-gap: var(--gutter); --photos-radius: var(--radius); --photos-ratio: auto; --photos-height: var(--visual); grid-column: 5 / -1; margin-top: 40px; }
+    .duo { gap: var(--gutter); }
+    .duo :global(img) { aspect-ratio: auto; height: var(--visual); border-radius: var(--radius); }
+    .panel__go { left: 16px; bottom: 16px; min-height: 40px; }
+
+    /* Une tôle dessinée prend toute la largeur, comme à l'accueil. Le texte passe au-dessus, sur les trois lignes de la page. */
+    .top--stage { --visual: clamp(280px, 100svh - 520px, 520px); }
+    .top--stage .top__side { display: contents; }
+    .top--stage :is(.top__lead, .top__cta, .top__facts) { margin-top: 32px; }
+    .top--stage .top__lead { grid-column: 1 / span 4; }
+    .top--stage .top__cta { grid-column: 5 / span 4; align-content: start; }
+    .top--stage .top__facts { grid-column: 9 / -1; }
+    .top--stage .top__visual { grid-column: 1 / -1; margin-top: 32px; }
+    .top--stage .top__note { max-width: none; }
+    @media (max-width: 1119px) {
+      /* Trop étroit pour trois colonnes, les faits passent sous les boutons */
+      .top--stage .top__lead { grid-column: 1 / span 6; grid-row: span 2; }
+      .top--stage .top__cta { grid-column: 7 / -1; }
+      .top--stage .top__facts { grid-column: 7 / -1; margin-top: 16px; }
+    }
+
+    .list h2, .questions h2 { grid-column: 1 / span 4; padding-right: 24px; }
+    .list__body { grid-column: 5 / -1; margin-top: 0; }
+    .list__body--two, .list__body--flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gutter); align-items: start; }
+    .list__body--two h3 { padding-block: 8px 12px; }
+    .list__body--flow { font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.015em; }
+    .list__body--flow li { align-self: stretch; padding-block: 16px; }
+    .list__body--flow li:nth-child(-n + 2) { padding-top: 4px; }
+    /* Un nombre impair laisserait une case vide, la liste passe sur une colonne */
+    .list__body--single { grid-template-columns: minmax(0, 1fr); }
+    .list__body--single li:nth-child(2) { padding-top: 16px; }
+
+    .tyre .grid { align-items: stretch; }
+    .tyre__text { grid-column: 1 / span 4; padding-right: 24px; }
+    .tyre .t-prose { margin-top: 16px; }
+    .tyre__photo { grid-column: 5 / span 4; margin-top: 0; align-self: start; }
+    .tyre dl { grid-column: 9 / -1; display: grid; align-content: space-between; margin-top: 0; }
+    .tyre dl > div { padding-block: 16px; }
+    .tyre dl > div:first-child { padding-top: 0; }
+
+    .steps__band { height: 240px; margin-top: 32px; }
+    .steps ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px var(--gutter); margin-top: 32px; }
+    .steps ol .t-prose { padding-right: 24px; }
+    .steps--night { margin-block: 32px; }
+    .steps--storm { padding-top: 312px; }
+    .steps__sky { height: 480px; mask-image: linear-gradient(#000 22%, transparent 80%); }
+
+    .quote blockquote { grid-column: 5 / -1; }
+    .quote .t-display { font-size: clamp(2.25rem, 1rem + 2.3vw, 3.375rem); text-indent: -0.52em; }
+
+    .questions__list { grid-column: 5 / -1; gap: 32px; margin-top: 4px; }
+    .questions__list > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .questions__list h3 { padding-right: 24px; }
+    .questions__list .t-prose { margin-top: 4px; }
+  }
+</style>
+
+<script>
+  const tole = document.querySelector<HTMLElement>('[data-tole]');
+  if (tole) import('../scripts/panel').then(({ mountPanel }) => mountPanel(tole));
+</script>

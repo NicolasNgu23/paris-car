@@ -1,0 +1,57 @@
+---
+// La carte des questionnaires. À gauche la première question, à droite les suivantes puis le résultat.
+interface Props { heading: string; intro: string; [data: `data-${string}`]: string | boolean | undefined }
+const { heading, intro, ...data } = Astro.props;
+---
+<section class="tool section" id="photo" aria-labelledby="outil-titre">
+  <div class="grid">
+    <div class="tool__head">
+      <h2 class="t-display" id="outil-titre">{heading}</h2>
+      <p class="t-prose muted">{intro}</p>
+    </div>
+    <form class="tool__card" {...data}>
+      <slot name="first" />
+      <div class="tool__right"><slot /></div>
+    </form>
+  </div>
+</section>
+
+<style is:global>
+  .tool__head { grid-column: 1 / -1; display: grid; gap: 12px; margin-bottom: 32px; }
+  .tool__card { grid-column: 1 / -1; display: grid; gap: 8px; padding: 8px; border-radius: var(--radius); background: var(--light); box-shadow: var(--lift); }
+  .tool legend { float: left; width: 100%; margin-bottom: 16px; }
+  .tool legend + * { clear: both; }
+  .tool__first { padding: 16px 16px 24px; }
+  .tool__first legend { margin-bottom: 4px; }
+  .tool__right { display: grid; gap: 32px; padding: 16px 0 0; }
+  .tool__right > fieldset { padding-inline: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; }
+  .chip input { appearance: none; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; border-radius: var(--radius-in); cursor: pointer; }
+  .chip span {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-in);
+    box-shadow: 0 0 0 1px rgb(13 14 18 / 0.14);
+    font-weight: 500;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, scale 160ms var(--ease-out);
+  }
+  .chip input:active + span { scale: 0.97; }
+  .chip input:checked + span { background: var(--paint); color: var(--light); box-shadow: none; }
+  .chip input:focus-visible { outline: 2px solid var(--paint); outline-offset: 3px; border-radius: var(--radius-in); }
+
+  @media (min-width: 900px) {
+    .tool__head { grid-template-columns: subgrid; column-gap: var(--gutter); align-items: end; margin-bottom: 48px; }
+    .tool__head h2 { grid-column: 1 / span 8; font-size: clamp(2.25rem, 1rem + 2.8vw, 5.0625rem); }
+    .tool__head p { grid-column: 9 / span 4; }
+    .tool__card { grid-template-columns: subgrid; gap: 0 var(--gutter); }
+    .tool__first { grid-column: 1 / span 4; padding: 24px 24px 32px; }
+    .tool__right { grid-column: 5 / -1; padding-top: 24px; gap: 40px; align-content: space-between; }
+    .tool__right > fieldset { padding-inline: 0; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .chip input:not(:checked):hover + span { background: var(--lamp); box-shadow: 0 0 0 1px var(--paint); }
+  }
+</style>

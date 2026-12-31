@@ -1,0 +1,157 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import { ArrowRight } from '@lucide/astro';
+import { services, type Service } from '../data/services';
+import bosse from '../assets/photos/aile-arriere-avant.jpg';
+import equilibrage from '../assets/photos/equilibrage.jpg';
+import grele from '../assets/reflets/grele-portrait.webp';
+import fissure from '../assets/reflets/fissure-portrait.webp';
+import lustrage from '../assets/reflets/lustrage-portrait.webp';
+interface Props { except?: string; heading?: string; items?: Service[] }
+const { except, heading = 'Ce qu’on répare au 57\u00a0rue\u00a0Thiers', items = services } = Astro.props;
+const list = items.filter((s) => s.slug !== except);
+// À la souris, l'image à gauche montre le service pointé. `at` recadre chacune sur son sujet.
+const views: Record<string, { image: ImageMetadata; caption: string; at?: string }> = {
+  grele: { image: grele, caption: 'Tôle grêlée, dessin' },
+  'carrosserie-peinture': { image: fissure, caption: 'Peinture fendue, dessin' },
+  'pneus-entretien': { image: equilibrage, caption: 'Équilibrage à l’atelier', at: '50% 70%' },
+  'nettoyage-restitution': { image: lustrage, caption: 'Tôle ternie puis polie, dessin' },
+};
+const swaps = except ? {} : Object.fromEntries(await Promise.all(Object.entries(views).map(async ([slug, view]) => {
+  const { src } = await getImage({ src: view.image, format: 'webp', width: Math.min(view.image.width, view.image.width > view.image.height ? 1798 : 880) });
+  return [slug, { src, caption: view.caption, at: view.at ?? '50% 50%' }];
+})));
+---
+
+{list.length > 0 && (
+<section class:list={['services section', except && 'section--near']} id="services" aria-labelledby="services-titre">
+  <div class="grid">
+    {!except && (
+      <figure class="services__photo" data-views={JSON.stringify(swaps)}>
+        <Picture src={bosse} formats={['avif', 'webp']} widths={[393, 524]} sizes="(min-width: 900px) 32vw, 92vw" alt="Aile arrière bleue sous la lampe, une petite bosse tord la ligne du bas" loading="lazy" />
+        <figcaption class="medium" data-caption>Aile arrière, avant réparation</figcaption>
+      </figure>
+    )}
+    <div class:list={['services__body', except && 'services__body--wide']}>
+      <h2 class="t-title" id="services-titre">{heading}</h2>
+      <ul>
+        {list.map((s) => (
+          <li>
+            <a class="service" href={`/${s.slug}/`} data-service={s.slug}>
+              <span class="service__name t-title">{s.name}</span>
+              <span class="service__text">{s.summary}</span>
+              <ArrowRight class="service__arrow" size={20} stroke-width={1.5} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+)}
+
+<style>
+  .services__photo { position: relative; isolation: isolate; grid-column: 1 / -1; margin-bottom: 48px; border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); aspect-ratio: 4 / 3; }
+  .services__photo :global(:is(picture, img)) { width: 100%; height: 100%; }
+  .services__photo :global(img) { object-fit: cover; object-position: 50% 46%; }
+  .services__photo figcaption { position: absolute; left: 12px; bottom: 12px; z-index: 3; padding: 4px 12px; border-radius: var(--radius-in); background: var(--light); }
+  /* L'image du service pointé glisse par-dessus, de gauche à droite, comme la ligne qu'on survole */
+  .services__photo :global(.view) { position: absolute; inset: 0; z-index: 1; clip-path: inset(0 100% 0 0); transition: clip-path 0s 450ms; }
+  .services__photo :global(.view[data-on]) { z-index: 2; clip-path: inset(0); transition: clip-path 450ms var(--ease-out); }
+  .services__body { grid-column: 1 / -1; }
+  .services__body h2 { max-width: 12em; margin-bottom: 24px; }
+  .service {
+    --focus: var(--paint);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20px;
+    gap: 4px 16px;
+    align-items: center;
+    padding-block: 20px;
+    transition: color 150ms ease;
+  }
+  .service__name { overflow-wrap: anywhere; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.02em; }
+  .service__text { grid-column: 1; color: var(--muted); text-wrap: pretty; transition: color 150ms ease; }
+  .service :global(.service__arrow) { grid-area: 1 / 2 / span 2; transition: translate 250ms var(--ease-out); }
+  /* La tôle bleue et ses lignes droites arrivent sous le nom du service */
+  .service::before {
+    content: '';
+    position: absolute;
+    inset: 0 -16px;
+    z-index: -1;
+    border-radius: var(--radius-in);
+    background:
+      linear-gradient(90deg, transparent, rgb(190 208 226 / 0.15) 44%, rgb(255 255 255 / 0.25) 50%, rgb(190 208 226 / 0.15) 56%, transparent) 0 0 / calc(var(--pitch) / 2) 100% repeat-x,
+      var(--paint);
+    clip-path: inset(0 100% 0 0 round var(--radius-in));
+    transition: clip-path 250ms var(--ease-out);
+  }
+  .service:active { scale: 0.99; }
+
+  @media (min-width: 900px) {
+    .services__photo { grid-column: 1 / span 4; margin: 0; aspect-ratio: auto; min-height: 640px; }
+    .services__photo :global(picture) { position: absolute; inset: 0; } /* la photo prend la hauteur de la liste */
+    .services__body { grid-column: 5 / -1; }
+    .services__body--wide { grid-column: 1 / -1; }
+    .services__body h2 { margin-bottom: 40px; max-width: none; }
+    .service { grid-template-columns: subgrid; padding-block: 24px; min-height: 100px; }
+    .services__body ul { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .services__body--wide ul { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .services__body li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+    .service { grid-column: 1 / -1; display: grid; column-gap: var(--gutter); }
+    .service__name { grid-column: 1 / span 4; font-size: clamp(1.5rem, 2.2vw, 2.25rem); line-height: 1.2; line-height: round(up, 1.2em, 4px); }
+    .service__text { grid-column: 5 / span 3; }
+    .service :global(.service__arrow) { grid-area: 1 / 8; justify-self: end; }
+    .services__body--wide .service__name { grid-column: 1 / span 4; }
+    .services__body--wide .service__text { grid-column: 5 / span 4; }
+    .services__body--wide .service :global(.service__arrow) { grid-area: 1 / 12; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .service:hover { color: var(--light); }
+    .service:hover .service__text { color: var(--light); }
+    .service:hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); }
+    .service:hover :global(.service__arrow) { translate: 4px 0; }
+  }
+  .service:focus-visible { color: var(--light); outline-offset: 2px; }
+  .service:focus-visible .service__text { color: var(--light); }
+  .service:focus-visible::before { clip-path: inset(0 0 0 0 round var(--radius-in)); }
+</style>
+
+<script>
+  const photo = document.querySelector<HTMLElement>('[data-views]');
+  if (photo && matchMedia('(hover: hover) and (min-width: 900px)').matches) {
+    const views: Record<string, { src: string; caption: string; at: string }> = JSON.parse(photo.dataset.views!);
+    const caption = photo.querySelector<HTMLElement>('[data-caption]')!;
+    const first = caption.textContent!;
+    const images = new Map<string, HTMLImageElement>();
+    // Les images ne se chargent que si la liste arrive à l'écran, et jamais au téléphone
+    new IntersectionObserver((entries, seen) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      const add = (slug: string, src: string, at = '') => {
+        const img = Object.assign(new Image(), { className: 'view', alt: '', src });
+        img.style.objectPosition = at;
+        photo.append(img);
+        images.set(slug, img);
+      };
+      const base = photo.querySelector('img')!;
+      const start = () => add('', base.currentSrc);
+      if (base.complete && base.currentSrc) start(); else base.addEventListener('load', start, { once: true });
+      Object.entries(views).forEach(([slug, view]) => add(slug, view.src, view.at));
+    }, { rootMargin: '200px' }).observe(photo);
+    let shown = '';
+    // Sans image à lui, un service garde la photo de départ
+    const show = (slug: string) => {
+      const next = slug in views ? slug : '';
+      if (next === shown) return;
+      shown = next;
+      images.forEach((img, key) => img.toggleAttribute('data-on', key === next));
+      caption.textContent = views[next]?.caption ?? first;
+    };
+    document.querySelectorAll<HTMLElement>('[data-service]').forEach((row) => {
+      row.addEventListener('pointerenter', () => show(row.dataset.service!));
+      row.addEventListener('focus', () => show(row.dataset.service!));
+    });
+  }
+</script>

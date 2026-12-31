@@ -1,0 +1,27 @@
+# Produit
+
+**Carrosserie Paris Car**, 57 rue Thiers, 92100 Boulogne-Billancourt.
+
+## Rôle du site
+
+Transformer une recherche ou une visite de la fiche Google en photo envoyée ou en appel.
+
+## Public
+
+Des automobilistes qui viennent d'abîmer leur voiture ou de la retrouver abîmée. Le plus souvent sur un téléphone, pressés, sans vocabulaire technique.
+
+## Ce qu'ils doivent comprendre en 3 secondes
+
+1. Ici, une bosse peut partir sans repeindre.
+2. L'atelier est à Boulogne-Billancourt.
+3. Il suffit d'envoyer une photo ou d'appeler.
+
+## Ton
+
+Direct, chaleureux, un peu complice. Phrases courtes, vouvoiement, mots de tous les jours. Pas de superlatif, pas de promesse de luxe, aucun chiffre qui ne soit vérifiable.
+
+## Principes
+
+- La preuve avant le discours. Les vraies photos de l'atelier portent le site.
+- Partir du dégât, pas du catalogue.
+- Aucune donnée collectée. Le message part du téléphone du client.

@@ -1,0 +1,71 @@
+---
+import { site } from '../data/site';
+import { services } from '../data/services';
+const year = 2026;
+---
+<footer class="footer">
+  <div class="grid">
+    <p class="footer__line t-display">On espère vous revoir le&nbsp;moins possible</p>
+    <div class="footer__col">
+      <p class="medium">{site.name}</p>
+      <p class="muted">{site.address.street}<br />{site.address.postalCode} {site.address.city}</p>
+      <p><a class="link" href={site.phone.href}>{site.phone.label}</a></p>
+    </div>
+    <nav class="footer__col" aria-label="Services">
+      <ul>{services.map((s) => <li><a href={`/${s.slug}/`}>{s.name}</a></li>)}</ul>
+    </nav>
+    <nav class="footer__col" aria-label="Informations">
+      <ul>
+        <li><a href="/contact/">Contact et accès</a></li>
+        <li><a href={site.google.url} rel="noopener">Avis Google</a></li>
+        <li><a href={site.instagram} rel="noopener">Instagram</a></li>
+        <li><a href="/mentions-legales/">Mentions légales</a></li>
+      </ul>
+    </nav>
+    <p class="footer__end muted">© {year} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  /* La même tôle qu'à l'accueil, redressée. Les lignes descendent droites puis s'éteignent sous le texte. */
+  .footer {
+    --focus: var(--light);
+    --rule: rgb(255 255 255 / 0.45);
+    --from: calc(var(--margin) - var(--gutter) / 2);
+    position: relative;
+    color: var(--light);
+    padding-block: 176px 32px;
+    background:
+      linear-gradient(180deg, rgb(2 20 43 / 0) 24px, rgb(2 20 43 / 0.72) 136px, var(--paint-deep) 240px),
+      var(--tube) var(--from) 0 / var(--pitch) 100% repeat-x,
+      var(--glow) var(--from) 0 / var(--pitch) 100% repeat-x,
+      #072753;
+  }
+  .footer .muted { color: rgb(255 255 255 / 0.74); }
+  .footer__line { grid-column: 1 / -1; margin-bottom: 48px; max-width: 14em; }
+  .footer__col { grid-column: 1 / -1; margin-bottom: 32px; }
+  .footer__col p + p { margin-top: 4px; }
+  .footer__col li a { display: inline-block; padding-block: 8px; transition: translate 200ms var(--ease-out); }
+  .footer__end { grid-column: 1 / -1; margin-top: 16px; }
+  /* Les liens ont une marge pour le doigt, la liste remonte d'autant pour partir de la même ligne que l'adresse */
+  @media (min-width: 600px) and (max-width: 899px) { .footer__col { grid-column: span 6; } .footer__col ul { margin-top: -8px; } }
+  @media (min-width: 900px) {
+    .footer {
+      padding-block: 136px 40px;
+      background:
+        linear-gradient(180deg, rgb(2 20 43 / 0) 30%, var(--paint-deep) 66%),
+        linear-gradient(90deg, rgb(2 20 43 / 0.96) 34%, rgb(2 20 43 / 0.8) 48%, rgb(2 20 43 / 0.24) 66%, rgb(2 20 43 / 0) 80%),
+        var(--tube) var(--from) 0 / var(--pitch) 100% repeat-x,
+        var(--glow) var(--from) 0 / var(--pitch) 100% repeat-x,
+        #072753;
+    }
+    .footer__line { margin-bottom: 136px; }
+    .footer__col { grid-column: span 4; margin-bottom: 0; }
+    .footer__col ul { margin-top: -4px; }
+    .footer__col li a { padding-block: 4px; }
+    .footer__end { margin-top: 64px; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .footer__col li a:hover { translate: 4px 0; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+  }
+</style>

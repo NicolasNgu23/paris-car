@@ -1,0 +1,171 @@
+---
+import { Camera, Phone } from '@lucide/astro';
+import Push from './Push.astro';
+import { site } from '../data/site';
+const title = 'La bosse part, la\u00a0peinture reste';
+const steps = [
+  { title: 'La lampe montre la bosse', text: 'Devant une tôle saine, les bandes de la lampe se reflètent droites. Là où elles se tordent, le métal est enfoncé.' },
+  { title: 'On repousse de l’intérieur', text: 'Une tige passe derrière la tôle et remonte le métal, point par point. La peinture suit sans casser.' },
+  { title: 'Les lignes repassent droit', text: 'Quand le reflet coule d’un trait, la tôle a repris sa forme. Ni mastic, ni peinture.' },
+];
+---
+
+<section class="scene" aria-labelledby="titre" data-scene>
+  <div class="scene__stage" data-stage>
+    <div class="scene__panel" data-panel>
+      <canvas class="scene__canvas" aria-hidden="true" data-canvas></canvas>
+      <noscript>
+        <picture>
+          <source media="(min-width: 900px)" srcset="/reflet-large.webp" />
+          <img class="scene__poster" src="/reflet-etroit.webp" alt="" width="780" height="1334" />
+        </picture>
+      </noscript>
+      <div class="scene__veil" data-veil></div>
+    </div>
+
+    <div class="scene__intro grid" data-intro>
+      <h1 id="titre">
+        <span class="t-hero glint" data-text={title}>{title}</span>
+        <span class="scene__what t-heading">Débosselage sans peinture et carrosserie à&nbsp;Boulogne-Billancourt</span>
+      </h1>
+      <div class="scene__cta">
+        <a class="btn" href="#photo"><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a>
+        <a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a>
+      </div>
+      <p class="scene__facts">
+        <span class="status medium" data-status>{site.hoursLabel}</span><br />
+        <a class="link" href="#avis">{site.google.rating} sur 5 ({new Intl.NumberFormat('fr-FR').format(site.google.count)} avis Google)</a>
+      </p>
+    </div>
+
+    <Push label="Appuyez sur la bosse" next={{ href: '#photo', label: 'Et la vôtre ?' }} />
+
+    <div class="scene__steps grid">
+      <h2 class="visually-hidden">Comment une bosse s’en va</h2>
+      <ol>
+        {steps.map((s, i) => (
+          <li data-step={i}>
+            <h3 class="t-title">{s.title}</h3>
+            <p class="t-prose">{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  // Avant le premier affichage, le panneau se cale sous le texte.
+  // Si la scène n'a pas démarré au bout de 8 s, la version fixe et complète prend sa place.
+  (() => {
+    const stage = document.querySelector('[data-stage]');
+    const intro = document.querySelector('[data-intro]');
+    if (stage && intro) stage.style.setProperty('--cut', `${intro.offsetTop + intro.offsetHeight}px`);
+    setTimeout(() => { if (stage && !('live' in stage.dataset)) document.documentElement.classList.remove('motion'); }, 8000);
+  })();
+</script>
+
+<style>
+  /* Version complète sans mouvement ni script, le panneau suit le texte puis les trois étapes */
+  .scene { margin-top: calc(var(--header) * -1); }
+  .scene__stage { position: relative; display: flex; flex-direction: column; padding-top: var(--header); }
+  .scene__intro { order: -1; position: relative; z-index: 1; padding-block: 16px 20px; row-gap: 16px; }
+  .scene__intro h1 { grid-column: 1 / -1; grid-row: span 2; display: grid; grid-template: subgrid / subgrid; font-weight: inherit; }
+  .scene__intro .t-hero { grid-column: 1 / -1; }
+  .scene__what { grid-column: 1 / -1; }
+  .scene__cta { display: none; }
+  .scene__facts { grid-column: 1 / -1; }
+  /* En attendant le rendu, la même tôle dessinée en CSS, avec ses lignes encore droites */
+  .scene__panel {
+    --from: calc(var(--gutter) / -2);
+    position: relative;
+    height: 320px;
+    margin-inline: var(--margin);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, transparent 40%, rgb(4 26 58 / 0.5)),
+      var(--tube) var(--from) 0 / var(--pitch) 100% repeat-x,
+      var(--glow) var(--from) 0 / var(--pitch) 100% repeat-x,
+      linear-gradient(180deg, #072753, #061f44);
+  }
+  .scene__poster, .scene__canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .scene__poster { object-position: 50% 38%; }
+  .scene__canvas { opacity: 0; transition: opacity 300ms ease; }
+  .scene__canvas[data-ready] { opacity: 1; }
+  .scene__veil { display: none; }
+  .scene__steps { padding-top: 40px; }
+  .scene__steps ol { grid-column: 1 / -1; display: grid; gap: 32px; }
+  .scene__steps .t-prose { margin-top: 8px; color: var(--muted); }
+
+  @media (max-width: 899px) {
+    .scene__what { font-size: 1rem; line-height: 1.5rem; letter-spacing: 0; }
+    .scene__facts br { display: none; }
+    .scene__facts { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  }
+  @media (min-width: 900px) {
+    .scene__intro { padding-block: 32px 40px; row-gap: 32px; align-items: start; }
+    /* Le titre tient sur une ligne, d'une marge à l'autre. Tout ce qu'il ne prend pas en hauteur revient à la tôle. */
+    .scene__intro .t-hero { font-size: min((100vw - 2 * var(--margin)) / 14.49, 12rem); white-space: nowrap; }
+    .scene__what { grid-column: 1 / span 4; }
+    .scene__cta { grid-area: 2 / 5 / auto / span 4; display: flex; flex-wrap: wrap; gap: 8px; }
+    .scene__facts { grid-area: 2 / 9 / auto / span 4; }
+    .scene__intro h1 { grid-area: 1 / 1 / span 2 / -1; }
+    .scene__panel { height: 480px; }
+    .scene__poster { object-position: 50% 32%; }
+    .scene__steps { padding-top: 64px; }
+    .scene__steps ol { grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+    .scene__steps .t-title { max-width: 9em; }
+  }
+
+  /* La cloche du mouvement, une scène collante que le défilement traverse */
+  :global(html.motion) .scene { height: 340svh; }
+  :global(html.motion) .scene__stage { display: block; position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip; }
+  :global(html.motion) .scene__panel {
+    --from: calc(var(--margin) - var(--gutter) / 2);
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    clip-path: inset(var(--cut, 54svh) var(--margin) 0 var(--margin) round var(--radius) var(--radius) 0 0);
+  }
+  :global(html.motion) .scene__veil {
+    display: block;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: linear-gradient(0deg, rgb(2 20 43 / 0.96) 28%, rgb(2 20 43 / 0.7) 46%, transparent 70%);
+  }
+  :global(html.motion) .scene__steps {
+    position: absolute;
+    inset: auto 0 calc(var(--bar) + 32px);
+    padding-top: 0;
+    color: var(--light);
+    pointer-events: none;
+  }
+  :global(html.motion) .scene__steps ol { display: grid; gap: 0; grid-template-columns: 1fr; }
+  :global(html.motion) .scene__steps li {
+    grid-area: 1 / 1;
+    align-self: end;
+    opacity: 0;
+    translate: 0 12px;
+    transition: opacity 200ms ease, translate 250ms var(--ease-out);
+  }
+  :global(html.motion) .scene__steps li[data-active] { opacity: 1; translate: 0 0; transition-duration: 300ms; }
+  :global(html.motion) .scene__steps .t-prose { color: rgb(255 255 255 / 0.82); }
+  @media (min-width: 900px) {
+    :global(html.motion) .scene__steps { inset: auto 0 64px; }
+    :global(html.motion) .scene__steps ol { grid-column: 1 / span 4; }
+    :global(html.motion) .scene__steps .t-prose { font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.01em; }
+    :global(html.motion) .scene__veil {
+      background: linear-gradient(90deg, rgb(2 20 43 / 0.95) 24%, rgb(2 20 43 / 0.72) 38%, transparent 58%);
+    }
+  }
+</style>
+
+<script>
+  import { mountScene } from '../scripts/scene';
+  const scene = document.querySelector<HTMLElement>('[data-scene]');
+  if (scene) mountScene(scene);
+</script>

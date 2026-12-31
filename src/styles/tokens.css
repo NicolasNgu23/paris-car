@@ -1,0 +1,71 @@
+@font-face {
+  font-family: 'Mona Sans';
+  src: url('/fonts/mona-sans-latin-wdth-normal.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+/* Replis calés sur les mesures de Mona Sans, un pour lire, un pour les titres larges. Rien ne bouge au chargement. */
+@font-face {
+  font-family: 'Mona Repli';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto'), local('Helvetica Neue');
+  size-adjust: 102%;
+  ascent-override: 106.9%;
+  descent-override: 31.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Mona Repli Large';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto'), local('Helvetica Neue');
+  size-adjust: 114.75%;
+  ascent-override: 94.4%;
+  descent-override: 27.7%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light;
+
+  --lamp: #f1f3f0;
+  --light: #ffffff;
+  --steel: #0d0e12;
+  --muted: #555b64;
+  --paint: #0a3a78;
+  --paint-deep: #02142b;
+  --hairline: rgb(13 14 18 / 0.1);
+
+  --ring: 0 0 0 1px rgb(13 14 18 / 0.07);
+  --lift: var(--ring), 0 2px 4px rgb(10 30 60 / 0.03), 0 12px 32px -12px rgb(10 30 60 / 0.12);
+
+  /* Une ligne de la lampe dans la tôle, cœur puis halo. Même calcul que le rendu WebGL. */
+  --tube: linear-gradient(90deg, rgb(251 254 251 / 0) 37.5%, rgb(251 254 251 / 0.25) 40%, rgb(251 254 251 / 0.62) 42%, rgb(251 254 251 / 0.87) 44%, rgb(251 254 251) 47%, rgb(251 254 251) 53%, rgb(251 254 251 / 0.87) 56%, rgb(251 254 251 / 0.62) 58%, rgb(251 254 251 / 0.25) 60%, rgb(251 254 251 / 0) 62.5%);
+  --glow: linear-gradient(90deg, rgb(120 145 173 / 0) 10%, rgb(120 145 173 / 0.06) 20%, rgb(120 145 173 / 0.2) 25%, rgb(120 145 173 / 0.41) 30%, rgb(120 145 173 / 0.62) 35%, rgb(120 145 173 / 0.78) 45%, rgb(120 145 173 / 0.78) 55%, rgb(120 145 173 / 0.62) 65%, rgb(120 145 173 / 0.41) 70%, rgb(120 145 173 / 0.2) 75%, rgb(120 145 173 / 0.06) 80%, rgb(120 145 173 / 0) 90%);
+
+  --radius: 16px;
+  --radius-in: 8px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --font: 'Mona Sans', 'Mona Repli', system-ui, sans-serif;
+  --font-wide: 'Mona Sans', 'Mona Repli Large', system-ui, sans-serif;
+
+  --margin: 16px;
+  --gutter: 16px;
+  --bands: 3;
+  --bar: max(64px, 4rem);
+  --header: 56px;
+  --section: 64px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --margin: 40px;
+    --gutter: 24px;
+    --bands: 6;
+    --bar: 0px;
+    --header: 72px;
+    --section: 96px;
+  }
+}

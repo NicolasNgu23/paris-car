@@ -1,0 +1,239 @@
+// La signature du site. Une seule variable, la profondeur de la bosse, commande tout.
+// Elle vient du doigt (on appuie, la tôle remonte) puis du défilement.
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { calm } from './calm';
+import { createReflection } from './reflection';
+import { swap } from './swap';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const smooth = (a: number, b: number, v: number) => {
+  const t = clamp((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+export function mountScene(scene: HTMLElement) {
+  const $ = <T extends Element>(s: string) => scene.querySelector<T>(s)!;
+  const stage = $<HTMLElement>('[data-stage]');
+  const panel = $<HTMLElement>('[data-panel]');
+  const intro = $<HTMLElement>('[data-intro]');
+  const veil = $<HTMLElement>('[data-veil]');
+  const canvas = $<HTMLCanvasElement>('[data-canvas]');
+  const push = $<HTMLButtonElement>('[data-push]');
+  const label = $<HTMLElement>('[data-push-label]');
+  const status = $<HTMLElement>('[data-push-status]');
+  const next = scene.querySelector<HTMLAnchorElement>('[data-push-next]');
+  const steps = [...scene.querySelectorAll<HTMLElement>('[data-step]')];
+
+  const reflection = createReflection(canvas);
+  if (!reflection) {
+    // Sans WebGL, la page reprend sa version fixe avec une image du reflet
+    document.documentElement.classList.remove('motion');
+    panel.insertAdjacentHTML('beforeend', panel.querySelector('noscript')?.textContent ?? '');
+    return;
+  }
+
+  const live = document.documentElement.classList.contains('motion');
+  stage.dataset.live = '';
+  const css = (name: string) => parseFloat(getComputedStyle(stage).getPropertyValue(name)) || 0;
+
+  const press = { depth: live ? 0 : 1, kick: 0 };
+  // `drive` vaut 1 quand le pointeur bouge et retombe quand il s'arrête. Une main immobile ne pousse pas.
+  const pointer = { x: 0, y: 0, inside: false, drive: 0 };
+  const tip = { x: 0, y: 0, force: 0 };
+  let progress = 0;
+  let shown = 0;
+  let w = 0, h = 0, cut = 0, margin = 0, bar = 0, left = 0, pitch = 1, origin = 0;
+  let visible = true;
+  let time = 0;
+  let quality = 1;
+
+  function measure() {
+    const box = (live ? stage : panel).getBoundingClientRect();
+    w = box.width;
+    h = box.height;
+    left = live ? 0 : box.left;
+    margin = css('--margin');
+    bar = css('--bar');
+    const gutter = css('--gutter');
+    pitch = (stage.clientWidth - 2 * margin + gutter) / css('--bands');
+    origin = margin - gutter / 2 + pitch / 2 - left;
+    cut = live ? intro.offsetTop + intro.offsetHeight : 0;
+    stage.style.setProperty('--cut', `${cut}px`);
+    reflection!.resize(w, h, pitch, origin, quality);
+  }
+
+  /** La bosse est toujours posée sur une ligne de lumière, c'est ce qui la rend visible. */
+  function dent(open: number) {
+    const wide = w >= 860;
+    const x = origin + (wide ? 4 : 1) * pitch + pitch * 0.05;
+    const from = live ? mix(cut, h - bar, wide ? 0.44 : 0.42) : h * 0.45;
+    // Le rayon suit l'écart entre deux lignes, la boucle garde ainsi la même allure à toutes les largeurs
+    const r = Math.min(pitch * mix(wide ? 0.59 : 0.67, wide ? 0.91 : 0.87, open), (live ? mix(h - bar - cut, h, open) : h) * 0.42);
+    return { x, y: mix(from, h * (wide ? 0.45 : 0.33), open), r };
+  }
+
+  function frame(dt: number) {
+    shown += (progress - shown) * (1 - Math.exp(-dt * 9));
+    if (Math.abs(progress - shown) < 0.0004) shown = progress;
+    const p = live ? shown : 0;
+
+    const open = smooth(0.02, 0.2, p);
+    const scrolled = 1 - smooth(0.42, 0.72, p);
+    const d = dent(open);
+    // Au repos, la main qui tient la lampe bouge un peu, le reflet respire
+    const still = calm();
+    const breath = live ? Math.sin(time * 1.1) * still : 0;
+    const depth = mix(press.depth, scrolled, smooth(0.05, 0.18, p)) * (1 + breath * 0.045);
+
+    if (live) {
+      const inset = mix(margin, 0, open), radius = mix(16, 0, open);
+      panel.style.clipPath = `inset(${mix(cut, 0, open)}px ${inset}px 0 round ${radius}px ${radius}px 0 0)`;
+      intro.style.transform = `translate3d(0, ${-open * 80}px, 0)`;
+      intro.style.opacity = String(1 - smooth(0.02, 0.12, p));
+      intro.style.visibility = p > 0.13 ? 'hidden' : '';
+      veil.style.opacity = String(smooth(0.14, 0.24, p));
+      const active = p < 0.2 ? -1 : p < 0.44 ? 0 : p < 0.74 ? 1 : 2; // la dernière étape attend que les lignes soient droites
+      steps.forEach((s, i) => s.toggleAttribute('data-active', i === active));
+    }
+
+    // La pointe de l'outil. Elle suit le pointeur, sinon elle cherche la bosse toute seule.
+    const working = smooth(0.4, 0.46, p) * (1 - smooth(0.72, 0.78, p));
+    const wander = { x: d.x + Math.cos(time * 0.55) * d.r * 0.75, y: d.y + Math.sin(time * 0.83) * d.r * 0.55 };
+    const under = { x: d.x + Math.cos(p * 90) * d.r * 0.3, y: d.y + Math.sin(p * 70) * d.r * 0.3 };
+    const aim = working > 0.01 ? under : pointer.inside ? pointer : wander;
+    const follow = 1 - Math.exp(-dt * (pointer.inside ? 14 : 5));
+    tip.x += (aim.x - tip.x) * follow;
+    tip.y += (aim.y - tip.y) * follow;
+    // Une fois la tôle reprise, plus rien n'y touche, les lignes restent droites
+    pointer.drive *= Math.exp(-dt * 2.2);
+    const force = working > 0.01 ? working : pointer.inside ? pointer.drive : live ? 0.55 * smooth(0.04, 0.3, depth) * still : 0;
+    tip.force += (force - tip.force) * (1 - Math.exp(-dt * 6));
+
+    for (const el of next && !next.hidden ? [push, next] : [push]) {
+      el.style.setProperty('--r', `${d.r}px`);
+      el.style.setProperty('--x', `${d.x + (live ? 0 : left)}px`);
+      el.style.setProperty('--y', `${d.y + (live ? 0 : panel.offsetTop)}px`);
+    }
+    if (next && p > 0.05) next.hidden = true;
+    push.toggleAttribute('data-hidden', p > 0.05);
+    push.tabIndex = p > 0.05 ? -1 : 0;
+
+    reflection!.draw({
+      depth, radius: d.r,
+      x: d.x + (live ? Math.cos(time * 0.7) * d.r * 0.02 * still : 0),
+      y: d.y + breath * d.r * 0.035,
+      tipX: tip.x, tipY: tip.y, tip: tip.force + press.kick,
+      top: live ? mix(cut, 0, open) : 0,
+      height: live ? h - mix(cut, 0, open) : h,
+    });
+  }
+
+  /** Le choc. La tôle s'enfonce d'un coup et les lignes se tordent. */
+  function hit() {
+    gsap.to(press, { depth: 1, duration: 0.55, ease: 'back.out(1.8)', overwrite: true, onComplete: () => { push.dataset.hit = ''; } });
+  }
+
+  let timer = 0;
+  function onPush() {
+    if (press.depth < 0.02) return;
+    const target = press.depth > 0.4 ? press.depth - 0.36 : 0;
+    if (live) {
+      gsap.to(press, { depth: target, duration: 0.7, ease: 'power3.out', overwrite: true });
+      gsap.fromTo(press, { kick: 0.8 }, { kick: 0, duration: 0.5, ease: 'power2.out' });
+    } else {
+      press.depth = target;
+      frame(0);
+    }
+    clearTimeout(timer);
+    if (target > 0) {
+      label.textContent = 'Encore';
+      status.textContent = 'La tôle remonte, encore un appui.';
+      return;
+    }
+    push.dataset.done = '';
+    label.textContent = 'C’est redressé';
+    status.textContent = 'La bosse est partie, les lignes sont droites.';
+    // On laisse voir le résultat, puis on propose de montrer la sienne
+    timer = window.setTimeout(() => {
+      if (next && shown < 0.05) swap(push, next);
+      if (!live) frame(0);
+      timer = window.setTimeout(again, 9000);
+    }, 1800);
+  }
+  /** Une autre voiture arrive, avec sa bosse. */
+  function again() {
+    if (next?.matches(':hover, :focus-visible')) { timer = window.setTimeout(again, 3000); return; }
+    delete push.dataset.done;
+    if (next) swap(next, push);
+    label.textContent = 'Appuyez sur la bosse';
+    if (live) hit();
+    else { press.depth = 1; frame(0); }
+  }
+
+  measure();
+  push.addEventListener('click', onPush);
+  const first = dent(0);
+  Object.assign(tip, first);
+
+  if (!live) {
+    push.hidden = false;
+    push.dataset.hit = '';
+    new ResizeObserver(() => { measure(); frame(0); }).observe(panel);
+    canvas.dataset.ready = '';
+    return;
+  }
+
+  const trigger = ScrollTrigger.create({
+    trigger: scene, start: 'top top', end: 'bottom bottom', invalidateOnRefresh: true,
+    onUpdate: (self) => { progress = self.progress; },
+    onRefresh: (self) => { progress = self.progress; },
+  });
+  shown = progress = trigger.progress;
+
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const box = stage.getBoundingClientRect();
+    pointer.x = e.clientX - box.left;
+    pointer.y = e.clientY - box.top;
+    pointer.drive = 1;
+    pointer.inside = pointer.y > cut * (1 - smooth(0.02, 0.2, shown));
+  }, { passive: true });
+  stage.addEventListener('pointerleave', () => { pointer.inside = false; });
+
+  new ResizeObserver(measure).observe(stage);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(scene);
+  document.fonts?.ready.then(measure);
+
+  // Sous 54 images par seconde, on baisse la définition du reflet plutôt que la fluidité, en trois crans au plus.
+  // Si au bout ça n'a rien changé, c'est l'écran qui bat plus lentement, on rend au reflet toute sa définition.
+  let slow = 0, counted = 0, start = 0, settled = false;
+  function watch(delta: number) {
+    if (settled) return;
+    slow += delta;
+    if (++counted < 40) return;
+    const average = slow / counted;
+    slow = counted = 0;
+    if (average < 18.5) return;
+    start ||= average;
+    if (quality > 0.5) quality *= 0.75;
+    else { settled = true; if (average < start * 0.97) return; quality = 1; }
+    measure();
+  }
+
+  let ready = false;
+  gsap.ticker.add((_, delta) => {
+    if (!visible || document.hidden) return;
+    const dt = Math.min(delta, 64) / 1000;
+    time += dt;
+    frame(dt);
+    if (ready) { if (time > 1.5) watch(delta); return; }
+    ready = true;
+    canvas.dataset.ready = '';
+    // Les lignes arrivent droites, puis la bosse les tord
+    gsap.delayedCall(shown > 0.02 ? 0 : 0.25, () => { push.hidden = false; hit(); });
+  });
+}

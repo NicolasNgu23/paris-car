@@ -1,0 +1,155 @@
+---
+import { Menu, Phone, X } from '@lucide/astro';
+import Mark from './Mark.astro';
+import { nav, site } from '../data/site';
+const path = Astro.url.pathname;
+const current = (href: string) => (path === href ? 'page' : undefined);
+---
+
+<header class="header" data-header>
+  <div class="grid header__grid">
+    <a class="brand" href="/" aria-label="Carrosserie Paris Car, accueil" aria-current={current('/')}>
+      <Mark /><span>Paris Car</span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <ul>
+        {nav.map((item) => <li><a href={item.href} aria-current={current(item.href)}><span>{item.label}</span></a></li>)}
+      </ul>
+    </nav>
+    <a class="btn btn--small btn--quiet header__call" href={site.phone.href}>
+      <Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}
+    </a>
+    <button class="header__menu" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
+      <Menu size={16} stroke-width={1.5} aria-hidden="true" />Menu
+    </button>
+  </div>
+</header>
+
+<dialog class="menu" id="menu" aria-label="Menu" data-menu>
+  <div class="menu__top">
+    <span class="medium">Menu</span>
+    <button class="menu__close" type="button" aria-label="Fermer le menu" data-menu-close>
+      <X size={16} stroke-width={1.5} aria-hidden="true" />
+    </button>
+  </div>
+  <nav aria-label="Navigation du menu">
+    <ul>
+      <li><a class="t-title" href="/" aria-current={current('/')}>Accueil</a></li>
+      {nav.map((item) => <li><a class="t-title" href={item.href} aria-current={current(item.href)}>{item.label}</a></li>)}
+    </ul>
+  </nav>
+  <p class="menu__foot">
+    <a class="medium" href={site.phone.href}>{site.phone.label}</a><br />
+    <span class="muted">{site.hoursLabel}</span>
+  </p>
+</dialog>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    /* Presque opaque, exprès. Sous un calque tout à fait opaque, Chrome ne peint pas le bord opposé du canvas. */
+    background: var(--bands-light), rgb(241 243 240 / 0.998);
+    transition: translate 250ms var(--ease-out);
+  }
+  :global(html.header-away) .header:not(:focus-within) { translate: 0 -100%; }
+  .header__grid { align-items: center; height: var(--header); }
+  .brand {
+    grid-column: 1 / span 6;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    font-size: min(1.5rem, 8vw);
+    line-height: 2rem;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    font-stretch: 116%;
+    white-space: nowrap;
+  }
+  .nav, .header__call { display: none; }
+  .header__menu {
+    grid-column: 7 / -1;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    margin-right: -12px;
+    font-weight: 500;
+    transition: scale 160ms var(--ease-out);
+  }
+  .header__menu:active { scale: 0.97; }
+
+  @media (min-width: 1120px) {
+    .brand { grid-column: 1 / span 4; }
+    .header__menu { display: none; }
+    .nav { display: block; grid-column: 5 / span 6; }
+    .nav ul { display: flex; gap: clamp(16px, 1.7vw, 24px); }
+    .nav a { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 40px; font-weight: 500; }
+    .nav a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 6px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--paint);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 250ms var(--ease-out);
+    }
+    .nav a::before {
+      content: '';
+      position: absolute;
+      inset: 0 -8px;
+      z-index: -1;
+      border-radius: var(--radius-in);
+      background: linear-gradient(90deg, transparent 12%, rgb(10 58 120 / 0.16) 50%, transparent 88%) 0 0 / 32px 100%;
+      clip-path: inset(0 100% 0 0 round var(--radius-in));
+      transition: clip-path 200ms var(--ease-out);
+    }
+    .nav a[aria-current]::after { transform: scaleX(1); }
+    .header__call { display: inline-flex; grid-column: 11 / span 2; justify-self: end; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav a:hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 400ms; }
+  }
+
+  .menu {
+    position: fixed;
+    inset: 8px 8px auto;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 16px);
+    margin: 0;
+    padding: 8px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--light);
+    color: var(--steel);
+    box-shadow: var(--lift);
+    overflow: auto;
+    transform-origin: top right;
+    opacity: 0;
+    transform: scale(0.97);
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+  .menu[open] { opacity: 1; transform: none; transition-duration: 250ms; }
+  @starting-style { .menu[open] { opacity: 0; transform: scale(0.97); } }
+  .menu::backdrop { background: rgb(2 20 43 / 0.32); }
+  .menu__top { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px 16px; }
+  .menu__close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-in); transition: scale 160ms var(--ease-out), background-color 150ms ease; }
+  .menu__close:active { scale: 0.97; }
+  .menu li a { display: block; padding: 8px 16px; border-radius: var(--radius-in); }
+  .menu a[aria-current] { color: var(--paint); }
+  .menu__foot { padding: 24px 16px 16px; }
+  .menu__foot a { display: inline-block; padding-block: 4px; }
+  @media (hover: hover) and (pointer: fine) {
+    .menu__close:hover, .menu li a:hover { background: var(--lamp); }
+  }
+</style>

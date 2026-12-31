@@ -1,0 +1,96 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ActionBar from '../components/ActionBar.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** Où mène « Envoyer une photo » dans la barre du téléphone. Sans valeur, la barre propose d'appeler et l'itinéraire. */
+  photoTarget?: string;
+}
+const { title, description, noindex = false, photoTarget } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const image = new URL('/og.jpg', site.url).href;
+const robots = site.indexable && !noindex ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoBodyShop',
+  '@id': `${site.url}/#atelier`,
+  name: site.name,
+  url: site.url,
+  image,
+  telephone: site.phone.intl,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    postalCode: site.address.postalCode,
+    addressLocality: site.address.city,
+    addressCountry: 'FR',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: site.hours.open,
+    closes: site.hours.close,
+  },
+  sameAs: [site.instagram],
+};
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#f1f3f0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/mona-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Reflet d’une lampe à bandes dans une tôle bleue, tordu par une bosse" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <script type="application/ld+json" set:html={JSON.stringify(business)} is:inline />
+    <script is:inline>
+      // Une transition de page interrompue n'est pas une erreur, on évite qu'elle remonte en console
+      addEventListener('unhandledrejection', (e) => { if (/view ?transition|transition was/i.test(e.reason?.message ?? '')) e.preventDefault(); });
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <div class="page">
+      <div class="page__light" aria-hidden="true"></div>
+      <Header />
+      <main id="main" tabindex="-1"><slot /></main>
+      <Footer />
+    </div>
+    <ActionBar photoTarget={photoTarget} />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

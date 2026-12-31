@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import Access from '../components/Access.astro';
+import Checker from '../components/Checker.astro';
+---
+<Base
+  title="Contact et accès, 57 rue Thiers à Boulogne | Paris Car"
+  description="Carrosserie Paris Car, 57 rue Thiers, 92100 Boulogne-Billancourt. 07 67 38 88 88, du lundi au vendredi de 8 h 30 à 19 h 30. Métro Marcel Sembat, ligne 9."
+  photoTarget="#photo"
+>
+  <div class="contact"><Access as="h1" /></div>
+  <Checker heading="Une photo avant de venir ?" intro="Pour une bosse, une image de biais suffit souvent à préparer votre passage. Le message se remplit ici, vous l’envoyez depuis votre téléphone." />
+</Base>
+<style>
+  .contact :global(.access) { padding-top: 24px; }
+  @media (min-width: 900px) { .contact :global(.access) { padding-top: 40px; } }
+</style>

@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+const { legal } = site;
+// Ce qui manque ne s'affiche pas, mais empêche d'ouvrir le site aux moteurs
+const missing = [!legal.email && 'l’email', !legal.host && 'l’hébergeur', !legal.mediator && 'le médiateur'].filter(Boolean).join(', ');
+if (missing) {
+  const text = `Mentions légales incomplètes, il manque ${missing}. À renseigner dans src/data/site.ts avant la mise en ligne.`;
+  if (site.indexable) throw new Error(text);
+  console.warn(text);
+}
+---
+<Base title="Mentions légales | Carrosserie Paris Car" description="Éditeur, hébergeur et données personnelles du site de Carrosserie Paris Car." noindex photoTarget="/#photo">
+  <article class="grid legal">
+    <h1 class="t-display">Mentions légales</h1>
+    <section>
+      <h2 class="t-heading">Éditeur</h2>
+      <p class="t-prose">{site.name}, {legal.form}<br />{site.address.street}, {site.address.postalCode} {site.address.city}<br />SIREN {legal.siren}, {legal.rcs}<br />TVA {legal.vat}<br />Téléphone <a class="link" href={site.phone.href}>{site.phone.label}</a>{legal.email && <><br />Email <a class="link" href={`mailto:${legal.email}`}>{legal.email}</a></>}</p>
+      <p class="t-prose">Directeur de la publication, {legal.director}.</p>
+    </section>
+    {legal.host && (
+      <section>
+        <h2 class="t-heading">Hébergeur</h2>
+        <p class="t-prose">{legal.host.name}<br />{legal.host.address}<br />{legal.host.phone}</p>
+      </section>
+    )}
+    <section>
+      <h2 class="t-heading">Vos données</h2>
+      <p class="t-prose">Ce site ne dépose aucun cookie, ne mesure pas votre visite et n’enregistre rien de ce que vous saisissez. Le message sur votre bosse part de votre propre téléphone. L’atelier s’en sert pour vous répondre et établir un devis.</p>
+      <p class="t-prose">Pour consulter ou faire effacer les informations vous concernant, écrivez à l’atelier, à l’adresse ci-dessus. Vous pouvez aussi saisir la <a class="link" href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
+    </section>
+    <section>
+      <h2 class="t-heading">Médiation</h2>
+      <p class="t-prose">En cas de litige, un particulier peut saisir gratuitement un médiateur de la consommation, après une demande écrite restée sans réponse satisfaisante.{legal.mediator && <> Le nôtre est {legal.mediator.name}, {legal.mediator.address}, <a class="link" href={legal.mediator.url} rel="noopener">voir son site</a>.</>}</p>
+    </section>
+    <section>
+      <h2 class="t-heading">Crédits</h2>
+      <p class="t-prose">Photos, {site.name}. Plan, BD TOPO de l’IGN sous Licence Ouverte. Police Mona Sans sous licence OFL. Icônes Lucide sous licence ISC.</p>
+    </section>
+  </article>
+</Base>
+<style>
+  .legal { padding-block: 24px var(--section); row-gap: 40px; }
+  h1, section { grid-column: 1 / -1; }
+  section .t-prose { margin-top: 8px; }
+  @media (min-width: 900px) { .legal { padding-top: 40px; row-gap: 64px; } section { grid-column: 5 / span 6; } }
+</style>
