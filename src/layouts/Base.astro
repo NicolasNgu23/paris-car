@@ -14,8 +14,11 @@ interface Props {
   photoTarget?: string;
 }
 const { title, description, noindex = false, photoTarget } = Astro.props;
-const canonical = new URL(Astro.url.pathname, site.url).href;
-const image = new URL('/og.jpg', site.url).href;
+// Tant que le site n'est pas officiel, les liens partagés mènent à l'aperçu. Sinon son image manquerait dans la conversation.
+const preview = import.meta.env.VERCEL_PROJECT_PRODUCTION_URL;
+const origin = !site.indexable && preview ? `https://${preview}` : site.url;
+const canonical = new URL(Astro.url.pathname, origin).href;
+const image = new URL('/og.jpg', origin).href;
 const robots = site.indexable && !noindex ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
 
 const business = {

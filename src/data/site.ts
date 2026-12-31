@@ -63,7 +63,12 @@ export const site = {
     director: 'Mikhail Sobolev, président',
     // À compléter avant la mise en ligne. La construction s'arrête si `indexable` passe à true sans eux.
     email: null as string | null,
-    host: null as { name: string; address: string; phone: string } | null,
+    // Coordonnées publiées par Vercel sur https://vercel.com/legal/dmca-policy
+    host: {
+      name: 'Vercel Inc.',
+      address: '440 N Barranca Avenue #4133, Covina, CA\u00a091723, États-Unis',
+      phone: '+1 559 288 7060',
+    } as { name: string; address: string; phone: string } | null,
     mediator: null as { name: string; address: string; url: string } | null,
   },
 } as const;

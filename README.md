@@ -38,12 +38,16 @@ Le produit est décrit dans `PRODUCT.md`, l'identité visuelle dans `DESIGN.md`.
 ## Avant la mise en ligne
 
 1. Faire relire les textes et les faits par l'atelier.
-2. Compléter `legal` dans `src/data/site.ts` (email, hébergeur, médiateur). Tant qu'il en manque un, la construction refuse `indexable: true`.
+2. Compléter `legal` dans `src/data/site.ts` (email, médiateur). Tant qu'il en manque un, la construction refuse `indexable: true`.
 3. Demander leur accord aux clients cités dans `google.quotes`, en répondant à leur avis sur Google. Google l'exige pour reprendre un avis sur un site. Relire la note, le nombre d'avis et leur date le jour même, et ajouter le logo officiel de Google.
 4. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les tôles dessinées des pages grêle, carrosserie et nettoyage si l'atelier a des photos de ces travaux.
 5. Passer `indexable` à `true`.
 6. Rediriger les anciennes adresses du site vers les nouvelles.
 7. Déclarer le site et son sitemap dans Google Search Console.
+
+## Aperçu en ligne
+
+Le repo est relié au projet `paris-car` sur Vercel. Chaque envoi sur `main` met l'aperçu à jour, et chaque pull request reçoit sa propre adresse. Tant que `indexable` vaut `false`, le pied de page annonce un aperçu et les moteurs n'indexent rien. Les adresses en `vercel.app` restent hors des moteurs même après la mise en ligne (`vercel.json`).
 
 ## Banc d'essai
 
