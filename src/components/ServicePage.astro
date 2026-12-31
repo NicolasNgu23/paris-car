@@ -5,6 +5,7 @@ import Checker from './Checker.astro';
 import Cleaning from './Cleaning.astro';
 import Compare from './Compare.astro';
 import PairPhotos from './PairPhotos.astro';
+import Questions from './Questions.astro';
 import ServiceList from './ServiceList.astro';
 import { pairById } from '../data/pairs';
 import type { Service } from '../data/services';
@@ -135,7 +136,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
             </picture>
           )}
           <ol>
-            {chapter.items.map((step, i) => <li><h3 class="t-heading"><span class="steps__rank">{i + 1}</span>{step.title}</h3><p class="t-prose">{step.text}</p></li>)}
+            {chapter.items.map((step, i) => <li><h3 class="t-heading"><span class="steps__rank">{i + 1}</span>{step.title}</h3><p class="t-prose">{step.text}{step.source && <>{' '}<a class="link" href={step.source.href} rel="noopener">{step.source.label}</a></>}</p></li>)}
           </ol>
         </div>
       </section>
@@ -157,16 +158,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
     </section>
   )}
 
-  <section class="questions section section--near" aria-labelledby="questions">
-    <div class="grid">
-      <h2 class="t-title" id="questions">Vos questions</h2>
-      <div class="questions__list">
-        {s.questions.map((item) => (
-          <div><h3 class="t-heading">{item.q}</h3><p class="t-prose muted">{item.a}{item.source && <>{' '}<a class="link" href={item.source.href} rel="noopener">{item.source.label}</a></>}</p></div>
-        ))}
-      </div>
-    </div>
-  </section>
+  <Questions items={s.questions} />
 
   <ServiceList except={s.slug} heading="Nos autres services" />
 
@@ -195,7 +187,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
   .order { display: flex; flex-direction: column; }
   .order--steps .steps { order: -1; }
 
-  .list h2, .steps h2, .questions h2, .tyre__text { grid-column: 1 / -1; }
+  .list h2, .steps h2, .tyre__text { grid-column: 1 / -1; }
   .list__body { grid-column: 1 / -1; margin-top: 16px; }
   .list__body--two { display: grid; gap: 32px; }
   .list__body li { padding-block: 12px; box-shadow: 0 1px 0 var(--hairline); }
@@ -216,6 +208,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
   /* La même nuit que la section assurance de l'accueil, sur toute la largeur */
   .steps--night {
     --focus: var(--light);
+    --rule: rgb(255 255 255 / 0.5);
     position: relative;
     isolation: isolate;
     margin-block: 24px;
@@ -233,9 +226,6 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
   .quote blockquote { grid-column: 1 / -1; }
   .quote footer { margin-top: 16px; }
   .quote .link { white-space: nowrap; }
-
-  .questions__list { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
-  .questions__list .t-prose { margin-top: 4px; }
 
   @media (min-width: 900px) {
     .top { --visual: clamp(360px, 100svh - 392px, 640px); padding-block: 40px 32px; }
@@ -266,7 +256,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
       .top--stage .top__facts { grid-column: 7 / -1; margin-top: 16px; }
     }
 
-    .list h2, .questions h2 { grid-column: 1 / span 4; padding-right: 24px; }
+    .list h2 { grid-column: 1 / span 4; padding-right: 24px; }
     .list__body { grid-column: 5 / -1; margin-top: 0; }
     .list__body--two, .list__body--flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gutter); align-items: start; }
     .list__body--two h3 { padding-block: 8px 12px; }
@@ -294,11 +284,6 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
 
     .quote blockquote { grid-column: 5 / -1; }
     .quote .t-display { font-size: clamp(2.25rem, 1rem + 2.3vw, 3.375rem); text-indent: -0.52em; }
-
-    .questions__list { grid-column: 5 / -1; gap: 32px; margin-top: 4px; }
-    .questions__list > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
-    .questions__list h3 { padding-right: 24px; }
-    .questions__list .t-prose { margin-top: 4px; }
   }
 </style>
 

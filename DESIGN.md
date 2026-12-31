@@ -45,8 +45,8 @@ Mona Sans variable, une seule famille, deux largeurs. Large (112 à 116 %) pour 
 | Style | Taille sur interligne | Usage |
 |---|---|---|
 | `t-small` | 13/20 | étiquettes du plan, sujet et date d'un avis, mention sous les avis |
-| corps, `t-prose` | 16/24 | textes, boutons, listes |
-| `t-heading` | 24/32 | chapeaux, questions, étapes, textes sur fond sombre |
+| corps, `t-prose` | 16/24 | textes, boutons, listes, questions au téléphone |
+| `t-heading` | 24/32 | chapeaux, étapes, textes sur fond sombre, questions à l'ordinateur |
 | `t-title` | 36/40 | titres de section, noms des services (de 24 à 36) |
 | `t-display` | 36 à 81 | titres de page et de grande section, note sur Google |
 | `t-hero` | 38 à 192 | accueil sur une ligne d'une marge à l'autre, 404 |
@@ -82,6 +82,12 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
   - La loi demande l'ordre des avis, leur date et s'ils sont vérifiés. C'est la petite mention sous le lien.
   - Les cartes ne bougent pas au survol, elles ne mènent nulle part. Seuls la note et le lien ouvrent Google.
   - Sur la page d'un service, une seule phrase, en grand, tirée d'un avis qui parle de ce service.
+- **Questions** (`Questions`). Cinq ou six par page de service, dans les mots du client, la plus attendue en premier. Une carte blanche, la première réponse ouverte, on peut en ouvrir plusieurs.
+  - La réponse tient dans la première phrase, en noir. Le détail suit, en gris. Un lien, s'il y en a un, passe sur sa propre ligne.
+  - Fermée, la flèche est un trait plié. Ouverte, il se redresse. C'est le verbe du site.
+  - Un prix ou un délai ne s'écrit que si l'atelier l'a donné. En attendant, on dit de quoi il dépend, ou l'ordre de grandeur du métier.
+  - Une règle de droit porte son article, et sa source quand elle surprend.
+  - Tout est dans la page dès le départ et marche sans JavaScript.
 
 ## Mouvement
 
@@ -96,6 +102,7 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 | Couleur | 150 ms |
 | Menu et son voile, ouverture puis fermeture | 250 puis 200 ms |
 | Étape de l'accueil, celle qui part puis celle qui arrive | 120 puis 250 ms |
+| Question, ouverture puis fermeture | 250 puis 200 ms |
 | Cercle au marqueur, une fois par bosse | 500 ms |
 | Passage d'une page à l'autre | 400 ms |
 | Première démonstration du polissage | 1 s |

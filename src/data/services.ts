@@ -3,8 +3,10 @@ export interface Chapter {
   title: string;
   band?: 'bosse' | 'peinture' | 'lustrage' | 'equilibre';
   night?: 'averse' | 'lignes';
-  items: { title: string; text: string }[];
+  items: { title: string; text: string; source?: { label: string; href: string } }[];
 }
+/** `a` répond en une phrase, `more` donne le détail, `link` mène plus loin. */
+export interface Question { q: string; a: string; more?: string; link?: { label: string; href: string } }
 export interface Service {
   slug: string;
   name: string;
@@ -31,7 +33,7 @@ export interface Service {
   chapters: Chapter[];
   /** Les étapes passent avant la liste quand le visiteur doit agir vite. */
   chaptersFirst?: boolean;
-  questions: { q: string; a: string; source?: { label: string; href: string } }[];
+  questions: Question[];
 }
 
 export const services: Service[] = [
@@ -77,10 +79,37 @@ export const services: Service[] = [
       },
     ],
     questions: [
-      { q: 'Combien ça coûte ?', a: 'Le prix dépend de la taille, de l’endroit et de l’accès derrière la tôle. Sans apprêt, teinte ni vernis, c’est en général moins cher que de repeindre. Le devis est gratuit.' },
-      { q: 'Combien de temps faut‑il ?', a: 'On vous donne un délai après avoir vu la photo ou la voiture. La peinture n’a pas à sécher, puisqu’on n’y touche pas.' },
-      { q: 'Mon assurance peut‑elle payer ?', a: 'Oui, si votre contrat couvre la cause, par exemple la grêle, un accident ou un acte de vandalisme. La franchise prévue au contrat s’applique.' },
-      { q: 'Est‑ce urgent ?', a: 'Pas si la peinture est intacte. Si elle a craqué, la rouille peut s’installer, mieux vaut venir vite.' },
+      {
+        q: 'Combien ça coûte ?',
+        a: 'En général moins que de repeindre, puisqu’il n’y a ni apprêt, ni teinte, ni vernis.',
+        more: 'Le prix dépend de la taille du creux, de sa profondeur et de la place pour passer derrière la tôle. Une photo suffit pour une première idée, et le devis est gratuit.',
+        link: { label: 'Envoyer une photo', href: '#photo' },
+      },
+      {
+        q: 'La bosse disparaît‑elle complètement ?',
+        a: 'Le plus souvent, oui.',
+        more: 'Un pli net ou une tôle étirée peut garder une légère trace. Dans ce cas on vous prévient avant de commencer, et c’est vous qui décidez.',
+      },
+      {
+        q: 'Combien de temps ça prend ?',
+        a: 'Souvent quelques heures pour une seule bosse.',
+        more: 'Comptez davantage s’il y en a d’autres ou s’il faut démonter une garniture. La peinture n’a pas à sécher, puisqu’on n’y touche pas.',
+      },
+      {
+        q: 'Mon assurance peut‑elle payer ?',
+        a: 'Oui, si votre contrat couvre la cause, par exemple un accident, la grêle ou un acte de vandalisme.',
+        more: 'Pour une petite bosse, comparez d’abord le devis à votre franchise. Elle coûte parfois plus cher que la réparation.',
+      },
+      {
+        q: 'Est‑ce urgent ?',
+        a: 'Non, tant que la peinture est intacte.',
+        more: 'Si elle a craqué, l’eau atteint la tôle et la rouille s’installe. Là, mieux vaut venir vite.',
+      },
+      {
+        q: 'Puis‑je l’enlever moi‑même avec une ventouse ?',
+        a: 'On vous le déconseille.',
+        more: 'Mal placée, une ventouse laisse un pli ou une pointe, plus longs à reprendre que la bosse de départ. Et un sèche-cheveux trop près abîme la peinture.',
+      },
     ],
   },
   {
@@ -112,15 +141,48 @@ export const services: Service[] = [
         night: 'averse',
         items: [
           { title: 'Photographiez', text: 'Le toit, le capot et le coffre, de biais, avant de laver la voiture. Notez la date et le lieu de l’orage.' },
-          { title: 'Déclarez vite', text: 'Pour la grêle, le délai peut descendre à 4 jours. Le vôtre est écrit dans votre contrat.' },
+          {
+            title: 'Déclarez vite',
+            text: 'Pour la grêle, le délai peut descendre à 4 jours. Le vôtre est écrit dans votre contrat.',
+            source: { label: 'Lire la fiche officielle', href: 'https://www.abe-infoservice.fr/fr/assurance/se-preparer-sassurer/quoi-faut-il-faire-attention-pendant-la-vie-dun-contrat-dassurance-et-quand-le-resilier' },
+          },
           { title: 'Choisissez votre garage', text: 'L’assureur peut en proposer un. La loi vous laisse décider.' },
         ],
       },
     ],
     questions: [
-      { q: 'Faut‑il démonter l’intérieur ?', a: 'Souvent pour le toit. On décroche la garniture de plafond pour passer derrière la tôle, puis on la remet en place.' },
-      { q: 'Et si un impact a craqué la peinture ?', a: 'Ce panneau passe en peinture. Les autres restent en débosselage, ce qui limite la facture et l’attente.' },
-      { q: 'Où vérifier le délai de déclaration ?', a: 'Dans vos conditions générales. Le site public Assurance Banque Épargne Info Service rappelle les délais minimums prévus par la loi.', source: { label: 'Lire la fiche officielle', href: 'https://www.abe-infoservice.fr/fr/assurance/se-preparer-sassurer/quoi-faut-il-faire-attention-pendant-la-vie-dun-contrat-dassurance-et-quand-le-resilier' } },
+      {
+        q: 'Mon assurance couvre‑t‑elle la grêle ?',
+        a: 'En tous risques, le plus souvent oui.',
+        more: 'Au tiers, seulement si votre contrat prévoit la grêle ou les événements climatiques. Dans tous les cas, la franchise reste à votre charge.',
+      },
+      {
+        q: 'Est‑ce que je vais prendre un malus ?',
+        a: 'Non.',
+        more: 'Le malus sanctionne un accident dont vous êtes responsable, et personne n’est responsable d’un orage.',
+      },
+      {
+        q: 'J’ai laissé passer le délai, est‑ce perdu ?',
+        a: 'Pas forcément.',
+        more: 'L’assureur ne peut refuser que si votre contrat le prévoit et s’il prouve que ce retard lui a nui. C’est l’article L113‑2 du Code des assurances. Déclarez quand même.',
+        link: { label: 'Voir la lettre type pour l’assureur', href: 'https://www.inc-conso.fr/content/vous-avez-tarde-declarer-un-sinistre-lassureur-refuse-de-vous-indemniser' },
+      },
+      {
+        q: 'Combien de temps serai‑je sans voiture ?',
+        a: 'Une journée s’il y a peu d’impacts, plusieurs si toute la voiture est touchée.',
+        more: 'Pour le toit, il faut souvent décrocher la garniture de plafond pour passer derrière la tôle, puis la remettre en place.',
+      },
+      {
+        q: 'Puis‑je rouler en attendant ?',
+        a: 'Oui, si les vitres et les phares sont intacts.',
+        more: 'Des creux dans la tôle ne gênent ni la conduite ni le contrôle technique. Un pare-brise fissuré, lui, n’attend pas.',
+      },
+      {
+        q: 'Et si un impact a fendu la peinture ?',
+        a: 'On repeint ce panneau, et seulement celui‑là.',
+        more: 'Les autres restent en débosselage, ce qui limite la facture et l’attente.',
+        link: { label: 'Voir carrosserie et peinture', href: '/carrosserie-peinture/' },
+      },
     ],
   },
   {
@@ -166,9 +228,36 @@ export const services: Service[] = [
       },
     ],
     questions: [
-      { q: 'Mon assureur me propose un autre garage, puis‑je refuser ?', a: 'Oui. Le choix du réparateur vous revient, c’est l’article L211‑5‑1 du Code des assurances.' },
-      { q: 'Dois‑je avancer les frais ?', a: 'Pas forcément. Quand l’indemnité est versée directement au garage, vous ne réglez que la franchise prévue au contrat.' },
-      { q: 'Avez‑vous un véhicule de courtoisie ?', a: 'Oui, selon les disponibilités. Demandez-le au moment de prendre rendez-vous.' },
+      {
+        q: 'De quoi dépend le prix ?',
+        a: 'Des heures de travail sur la tôle, des pièces à changer et de la surface à peindre.',
+        more: 'Le devis détaille les trois, et il est gratuit. Si l’assurance prend en charge, c’est l’expert qui valide le montant.',
+      },
+      {
+        q: 'Combien de temps gardez‑vous la voiture ?',
+        a: 'En général une journée pour une rayure, plusieurs jours après un accident.',
+        more: 'La peinture et le vernis doivent sécher, et une pièce à commander ajoute son délai. Un véhicule de courtoisie peut vous être prêté, selon les disponibilités.',
+      },
+      {
+        q: 'Mon assureur m’envoie chez un autre carrossier, puis‑je refuser ?',
+        a: 'Oui, c’est à vous de choisir.',
+        more: 'L’article L211‑5‑1 du Code des assurances le prévoit, et l’assureur doit vous le dire quand vous déclarez le sinistre.',
+      },
+      {
+        q: 'Dois‑je avancer les frais ?',
+        a: 'Pas forcément.',
+        more: 'L’assureur peut nous payer directement, vous ne réglez alors que la franchise. L’article L211‑5‑2 du Code des assurances lui interdit de s’y opposer dans son contrat.',
+      },
+      {
+        q: 'Ma rayure part‑elle au polissage ou faut‑il repeindre ?',
+        a: 'Passez l’ongle dessus.',
+        more: 'S’il glisse, seul le vernis est touché et un polissage suffit en général. S’il accroche, la rayure est plus profonde et il faut repeindre la zone.',
+      },
+      {
+        q: 'La couleur sera‑t‑elle la même ?',
+        a: 'À l’œil, oui, la teinte se règle sur votre voiture.',
+        more: 'Le code couleur ne suffit pas, une peinture change avec le soleil et les années. S’il reste un écart, on fond la couleur sur la pièce voisine et la limite disparaît.',
+      },
     ],
   },
   {
@@ -207,9 +296,36 @@ export const services: Service[] = [
       },
     ],
     questions: [
-      { q: 'Faut‑il prendre rendez‑vous ?', a: 'C’est plus sûr. Appelez, on vous dit s’il reste de la place le jour même.' },
-      { q: 'Un voyant est allumé, que faire ?', a: 'S’il est rouge, arrêtez-vous dès que possible et appelez. S’il est orange, passez pour un diagnostic sans trop attendre.' },
-      { q: 'Puis‑je attendre sur place ?', a: 'Oui, avec un café et le Wi-Fi.' },
+      {
+        q: 'Faut‑il prendre rendez‑vous ?',
+        a: 'Ce n’est pas obligatoire, mais un appel vous évite d’attendre.',
+        more: 'On vous dit s’il reste une place dans la journée. Et si vous patientez sur place, il y a du café et du Wi‑Fi.',
+      },
+      {
+        q: 'Un voyant s’est allumé, puis‑je rouler ?',
+        a: 'Rouge, non. Orange, oui, le temps de venir.',
+        more: 'Avec un voyant rouge, arrêtez‑vous dès que vous pouvez le faire sans danger, coupez le moteur et appelez. Si le voyant moteur orange clignote, arrêtez‑vous aussi.',
+      },
+      {
+        q: 'Mon pneu est crevé, peut‑on le réparer ?',
+        a: 'Souvent, si le trou est petit et sur la bande de roulement.',
+        more: 'Sur le flanc, il faut changer le pneu. Ne roulez pas à plat pour venir, cela détruit l’intérieur du pneu. Appelez‑nous d’abord.',
+      },
+      {
+        q: 'Faut‑il changer les quatre pneus d’un coup ?',
+        a: 'Non, deux suffisent, les deux de l’avant ou les deux de l’arrière.',
+        more: 'Sur un même essieu, les pneus doivent être identiques, avec 5 mm d’écart d’usure au maximum.',
+      },
+      {
+        q: 'Comment voir qu’un pneu est usé ?',
+        a: 'Regardez au fond des rainures.',
+        more: 'De petits pavés de gomme y sont moulés, hauts de 1,6 mm. Quand la surface du pneu arrive à leur niveau, c’est la limite légale et il faut le changer.',
+      },
+      {
+        q: 'Vais‑je perdre la garantie constructeur en venant ici ?',
+        a: 'Non, l’entretien se fait dans le garage de votre choix.',
+        more: 'Suivez le programme du constructeur et gardez les factures. Seule une panne couverte par la garantie se répare dans le réseau de la marque.',
+      },
     ],
   },
   {
@@ -245,8 +361,31 @@ export const services: Service[] = [
       },
     ],
     questions: [
-      { q: 'Pourquoi réparer avant de rendre une location ?', a: 'Le loueur facture les dégâts qui dépassent l’usure normale, selon sa propre grille. Un devis avant l’état des lieux vous permet de comparer.' },
-      { q: 'Peut‑on faire seulement le nettoyage ?', a: 'Oui. Dites-nous ce qui vous gêne, taches, odeurs ou poils, et on vous propose le nécessaire.' },
+      {
+        q: 'Faut‑il tout réparer avant de rendre la voiture ?',
+        a: 'Non, les petites marques d’usure sont tolérées.',
+        more: 'En leasing, LLD ou LOA, votre contrat fixe la taille à ne pas dépasser pour une rayure ou une bosse. On ne reprend que ce qui dépasse.',
+      },
+      {
+        q: 'Quand faut‑il venir ?',
+        a: 'Un mois avant la fin du contrat, si vous le pouvez.',
+        more: 'Certains loueurs font passer un expert avant la restitution. Mieux vaut que la voiture soit prête ce jour‑là.',
+      },
+      {
+        q: 'Peut‑on faire seulement le nettoyage ?',
+        a: 'Oui, avec ou sans réparation.',
+        more: 'Dites‑nous ce qui vous gêne, taches, odeurs ou poils. Certains loueurs facturent un forfait quand la voiture revient sale.',
+      },
+      {
+        q: 'Une tache ou une odeur part‑elle toujours ?',
+        a: 'Souvent, pas toujours.',
+        more: 'Une tache récente part mieux qu’une ancienne, et une brûlure de cigarette ne se nettoie pas. On vous dit avant de commencer ce qu’on peut espérer.',
+      },
+      {
+        q: 'Est‑ce que ça vaut le coup avant une vente ?',
+        a: 'Comparez le devis au rabais qu’on vous demanderait.',
+        more: 'Une bosse ou un siège taché se voient dès les photos de l’annonce, et l’acheteur s’en sert pour négocier.',
+      },
     ],
   },
 ];

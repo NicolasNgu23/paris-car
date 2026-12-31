@@ -47,10 +47,16 @@ const pireService: Service = {
     { title: 'Oui', text: 'Non.' },
   ] }],
   questions: [
-    { q: 'Mon véhicule est équipé d’une caméra derrière le rétroviseur, faut-il vraiment la recalibrer après un remplacement ?', a: 'Oui. Une caméra décalée d’un degré vise à côté de plusieurs mètres à cent mètres de distance. Le constructeur l’impose et l’assureur le rembourse avec le pare-brise. Sans calibrage, le freinage d’urgence et le maintien dans la voie peuvent réagir trop tard ou sans raison.', source: { label: 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2696/assurance-bris-de-glace-que-couvre-t-elle', href: '#' } },
+    {
+      q: 'Mon véhicule est équipé d’une caméra derrière le rétroviseur, faut-il vraiment la recalibrer après un remplacement ?',
+      a: 'Oui, à chaque remplacement et sur toutes les marques, y compris les utilitaires et les véhicules électriques importés.',
+      more: 'Une caméra décalée d’un degré vise à côté de plusieurs mètres à cent mètres de distance. Le constructeur l’impose et l’assureur le rembourse avec le pare-brise. Sans calibrage, le freinage d’urgence et le maintien dans la voie peuvent réagir trop tard ou sans raison.',
+      link: { label: 'https://www.service-public.gouv.fr/particuliers/vosdroits/F2696/assurance-bris-de-glace-que-couvre-t-elle', href: 'https://www.service-public.gouv.fr/' },
+    },
     { q: 'Prix ?', a: 'Non.' },
-    { q: 'Combien ?', a: 'Tout dépend.' },
-    { q: 'Puis-je écrire à administration.sinistres@carrosserie-paris-car-boulogne-billancourt.example.com ?', a: 'Écrivez à administration.sinistres@carrosserie-paris-car-boulogne-billancourt.example.com avec votre numéro de contrat.' },
+    { q: 'Combien ?', a: 'Tout dépend.', link: { label: 'Voir', href: '#photo' } },
+    { q: 'Anticorrosion/désoxydation/électrozingage compris ?', a: 'Oui.', more: 'Oui.' },
+    { q: 'Puis-je écrire à administration.sinistres@carrosserie-paris-car-boulogne-billancourt.example.com ?', a: 'Oui.', more: 'Écrivez à administration.sinistres@carrosserie-paris-car-boulogne-billancourt.example.com avec votre numéro de contrat.' },
   ],
 };
 

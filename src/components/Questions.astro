@@ -1,0 +1,106 @@
+---
+import { ChevronDown } from '@lucide/astro';
+import type { Question } from '../data/services';
+import { site } from '../data/site';
+interface Props { items: Question[] }
+const { items } = Astro.props;
+---
+{items.length > 0 && (
+<section class="questions section section--near" aria-labelledby="questions">
+  <div class="grid">
+    <h2 class="t-title" id="questions">Vos questions</h2>
+
+    {/* La première est ouverte, on voit tout de suite comment ça marche. On peut en ouvrir plusieurs. */}
+    <div class="questions__list">
+      {items.map((item, i) => (
+        <details class="question" open={i === 0}>
+          <summary><h3>{item.q}</h3><ChevronDown size={20} stroke-width={1.5} aria-hidden="true" /></summary>
+          <div class="question__fold">
+            <p class="t-prose">
+              {item.a}
+              {item.more && <>{' '}<span class="muted">{item.more}</span></>}
+              {item.link && <>{' '}<span class="question__link"><a class="link" href={item.link.href} rel={item.link.href.startsWith('http') ? 'noopener' : undefined}>{item.link.label}</a></span></>}
+            </p>
+          </div>
+        </details>
+      ))}
+    </div>
+
+    <p class="questions__other">
+      <span class="medium">La vôtre n’est pas là&nbsp;?</span><br />
+      Appelez le&nbsp;<a class="link nowrap" href={site.phone.href}>{site.phone.label}</a><br />
+      <span class="status muted" data-status>{site.hoursLabel}</span>
+    </p>
+  </div>
+</section>
+)}
+
+<style>
+  h2, .questions__list, .questions__other { grid-column: 1 / -1; }
+  .questions__list { display: grid; margin-top: 24px; padding: 8px; border-radius: var(--radius); background: var(--light); box-shadow: var(--lift); }
+  .questions__other { margin-top: 24px; }
+
+  summary {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border-radius: var(--radius-in);
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 160ms var(--ease-out);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:active { scale: 0.99; }
+  summary:focus-visible { outline-offset: -2px; }
+  /* Les bandes de la lampe arrivent sous la question, une par colonne de la page */
+  summary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--radius-in);
+    background: linear-gradient(90deg, transparent 6%, rgb(10 58 120 / 0.1) 50%, transparent 94%) calc(-8px - var(--gutter) / 2) 0 / calc(var(--pitch) / 2) 100%;
+    clip-path: inset(0 100% 0 0 round var(--radius-in));
+    transition: clip-path 160ms var(--ease-out);
+  }
+
+  /* Fermée, la flèche est un trait plié. Ouverte, il se redresse. Une échelle nulle effacerait le trait. */
+  summary :global(path) { transform-box: view-box; transform-origin: 50% 50%; vector-effect: non-scaling-stroke; stroke-width: 1.5px; transition: transform 200ms var(--ease-out); }
+  .question[open] > summary :global(path) { transform: scaleY(0.001); transition-duration: 250ms; }
+
+  .question__fold { min-height: 0; overflow: hidden; }
+  .question__fold p { padding: 0 16px 24px; }
+  .question__link { display: block; margin-top: 8px; }
+
+  /* Là où le navigateur ne connaît pas encore ::details-content, la réponse s'ouvre d'un coup */
+  .question::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 200ms var(--ease-out), opacity 200ms var(--ease-out), content-visibility 200ms allow-discrete;
+  }
+  .question[open]::details-content { grid-template-rows: 1fr; opacity: 1; transition-duration: 250ms; }
+
+  /* Rien ne bouge au clavier */
+  .question:has(> summary:focus-visible)::details-content, .question > summary:focus-visible :global(path) { transition: none; }
+
+  @media (min-width: 900px) {
+    .questions .grid { grid-template-rows: auto 1fr; }
+    h2, .questions__other { grid-column: 1 / span 4; }
+    .questions__list { grid-column: 5 / -1; grid-row: 1 / span 2; margin-top: 0; }
+    h2 { margin-top: 20px; } /* le titre et la première question sont sur la même ligne */
+    h3 { font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.015em; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    summary:hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 250ms; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .question::details-content { transition: none; }
+    .question[open]::details-content { transition: opacity 200ms ease; }
+  }
+</style>
