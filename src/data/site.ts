@@ -1,3 +1,16 @@
+/** Un extrait d'avis publié sur Google, mot pour mot. […] marque une coupe. */
+export interface Quote {
+  id: string;
+  author: string;
+  /** Ce qui était à réparer, et le mois de la visite. */
+  about: string;
+  date: string;
+  /** L'extrait des cartes de l'accueil. */
+  text: string;
+  /** La phrase montrée en grand sur la page du service. */
+  short?: string;
+}
+
 // Tous les faits de l'enseigne. Une seule source, relue le 30 décembre 2026.
 export const site = {
   name: 'Carrosserie Paris Car',
@@ -15,15 +28,29 @@ export const site = {
   hours: { open: '08:30', close: '19:30', days: [1, 2, 3, 4, 5] },
   hoursLabel: 'Du lundi au vendredi, de 8 h 30 à 19 h 30',
   google: {
+    // Google demande d'écrire « sur Google », jamais « note Google », et de dater la note.
     rating: '4,9',
     count: 34,
-    checked: '30 décembre 2026',
+    checked: '31 décembre 2026',
     url: 'https://maps.google.com/maps?cid=10024647723561864677',
-    // Extraits relus mot pour mot sur la fiche Google le jour du relevé
+    // Du plus récent au plus ancien, relus mot pour mot sur la fiche le jour du relevé.
+    // Avant la mise en ligne, chaque client cité doit donner son accord. On le demande en répondant à son avis.
     quotes: [
-      { text: 'On ne voit absolument rien', author: 'Dragan M.', about: 'une bosse sur la portière', date: 'novembre\u00a02025' },
-      { text: 'J’essaie de trouver un défaut […], je\u00a0n’en trouve aucun', author: 'William C.', about: 'une voiture grêlée', date: 'mai\u00a02025' },
-    ],
+      {
+        id: 'jerome', author: 'Jérôme R.', about: 'quatre pneus', date: 'décembre\u00a02026',
+        text: 'J’ai commandé hier matin quatre pneus auprès d’une centrale d’achat bien connue. Les pneus ont été réceptionnés dès ce matin par le garage Paris car. Le montage a été effectué en début d’après-midi. Qui dit mieux\u00a0? […]',
+      },
+      {
+        id: 'dragan', author: 'Dragan M.', about: 'une bosse sur la portière', date: 'novembre\u00a02025',
+        text: 'J’avais une bosse sur ma portière, vraiment pas belle. […] Débosselage parfaitement réalisé. On ne voit absolument rien. Le tout, sans perte de temps, de peinture, immobilisation de la voiture, etc… Je recommande les yeux fermés. […]',
+        short: 'On ne voit absolument rien',
+      },
+      {
+        id: 'william', author: 'William C.', about: 'une voiture grêlée', date: 'mai\u00a02025',
+        text: 'J’ai déposé ma voiture dans ce garage pour débosselage dû à la grêle. […] ils m’ont rendu la voiture toute neuve jusqu’à maintenant, j’essaie de trouver un défaut après tous les impacts qui il y a eu, je n’en trouve aucun […]',
+        short: 'J’essaie de trouver un défaut […], je\u00a0n’en trouve aucun',
+      },
+    ] as Quote[],
   },
   directions:
     'https://www.google.com/maps/dir/?api=1&destination=57+rue+Thiers+92100+Boulogne-Billancourt',

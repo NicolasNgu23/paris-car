@@ -20,7 +20,7 @@ pnpm check      # vérifier les types
 
 | Pour changer | Fichier |
 |---|---|
-| Téléphone, horaires, adresse, avis Google, mentions légales | `src/data/site.ts` |
+| Téléphone, horaires, adresse, note et avis sur Google, mentions légales | `src/data/site.ts` |
 | Les cinq services, leurs textes et leurs questions | `src/data/services.ts` |
 | Les réparations avant et après, et la place des cercles | `src/data/pairs.ts` et `src/assets/photos/` |
 | Le questionnaire des bosses et son message | `src/data/checker.ts` |
@@ -39,10 +39,11 @@ Le produit est décrit dans `PRODUCT.md`, l'identité visuelle dans `DESIGN.md`.
 
 1. Faire relire les textes et les faits par l'atelier.
 2. Compléter `legal` dans `src/data/site.ts` (email, hébergeur, médiateur). Tant qu'il en manque un, la construction refuse `indexable: true`.
-3. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les tôles dessinées des pages grêle, carrosserie et nettoyage si l'atelier a des photos de ces travaux.
-4. Passer `indexable` à `true`.
-5. Rediriger les anciennes adresses du site vers les nouvelles.
-6. Déclarer le site et son sitemap dans Google Search Console.
+3. Demander leur accord aux clients cités dans `google.quotes`, en répondant à leur avis sur Google. Google l'exige pour reprendre un avis sur un site. Relire la note, le nombre d'avis et leur date le jour même, et ajouter le logo officiel de Google.
+4. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les tôles dessinées des pages grêle, carrosserie et nettoyage si l'atelier a des photos de ces travaux.
+5. Passer `indexable` à `true`.
+6. Rediriger les anciennes adresses du site vers les nouvelles.
+7. Déclarer le site et son sitemap dans Google Search Console.
 
 ## Banc d'essai
 

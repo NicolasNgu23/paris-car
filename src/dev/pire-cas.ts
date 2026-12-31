@@ -73,9 +73,9 @@ export const jeux: Record<Cas, { services: Service[]; page?: Service; pairs: Pai
     services: [pireService, courtService, ...services.slice(0, 2), { ...services[2], name: 'Anticorrosion/désoxydation/électrozingage' }],
     page: pireService, pairs: pirePairs,
     google: { ...google, rating: '4,95', count: 12841, quotes: [
-      { text: 'J’avais une bosse énorme sur la portière conducteur, vraiment pas belle du tout, et trois garages m’avaient dit qu’il fallait changer la porte entière et tout repeindre', author: 'Marie-Christine de La Rochefoucauld-Montbel', about: 'une portière avant et une aile arrière enfoncées par un caddie', date: 'septembre 2026' },
-      { text: 'Top', author: 'Jo', about: 'une bosse', date: 'mai 2025' },
-      { text: 'Anticorrosion/désoxydation/électrozingage impeccables', author: 'Aleksandra Wiśniewska-Kowalczyk', about: 'un bas de caisse', date: 'août 2026' },
+      { id: 'long', text: 'J’avais une bosse énorme sur la portière conducteur, vraiment pas belle du tout, et trois garages m’avaient dit qu’il fallait changer la porte entière et tout repeindre', author: 'Marie-Christine de La Rochefoucauld-Montbel', about: 'une portière avant et une aile arrière enfoncées par un caddie', date: 'septembre 2026' },
+      { id: 'court', text: 'Top', author: 'Jo', about: 'une bosse', date: 'mai 2025' },
+      { id: 'insecable', text: 'Anticorrosion/désoxydation/électrozingage impeccables', author: 'Aleksandra Wiśniewska-Kowalczyk', about: 'un bas de caisse', date: 'août 2026' },
     ] },
   },
   vide: { services: [], pairs: [], google: { ...google, quotes: [] } },
@@ -83,6 +83,6 @@ export const jeux: Record<Cas, { services: Service[]; page?: Service; pairs: Pai
   beaucoup: {
     services: Array.from({ length: 14 }, (_, i) => ({ ...services[i % 5], slug: `${services[i % 5].slug}-${i}` })),
     pairs: Array.from({ length: 24 }, (_, i) => pairs[i % 6]),
-    google: { ...google, count: 1284, quotes: Array.from({ length: 8 }, (_, i) => google.quotes[i % 2]) },
+    google: { ...google, count: 1284, quotes: Array.from({ length: 8 }, (_, i) => google.quotes[i % google.quotes.length]) },
   },
 };

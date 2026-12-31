@@ -34,7 +34,7 @@ Relevées sur les photos de l'atelier, puis ajustées pour la lecture.
 | Accent unique | bleu carrosserie | `#0A3A78` |
 | Fond sombre | bleu profond | `#02142B` |
 
-L'accent sert aux actions, à la sélection et au focus. Rien d'autre.
+L'accent sert aux actions, à la sélection et au focus, et aux étoiles et initiales des avis. Rien d'autre.
 
 ## Typographie
 
@@ -44,18 +44,18 @@ Mona Sans variable, une seule famille, deux largeurs. Large (112 à 116 %) pour 
 
 | Style | Taille sur interligne | Usage |
 |---|---|---|
-| `t-small` | 13/20 | étiquettes du plan, rien d'autre |
+| `t-small` | 13/20 | étiquettes du plan, sujet et date d'un avis, mention sous les avis |
 | corps, `t-prose` | 16/24 | textes, boutons, listes |
 | `t-heading` | 24/32 | chapeaux, questions, étapes, textes sur fond sombre |
 | `t-title` | 36/40 | titres de section, noms des services (de 24 à 36) |
-| `t-display` | 36 à 81 | titres de page et de grande section |
-| `t-hero` | 38 à 192 | accueil sur une ligne d'une marge à l'autre, 404, note Google |
+| `t-display` | 36 à 81 | titres de page et de grande section, note sur Google |
+| `t-hero` | 38 à 192 | accueil sur une ligne d'une marge à l'autre, 404 |
 
 Deux styles par bloc au plus. Une troisième nuance passe par la graisse ou la couleur. Avant le chargement de la police, deux replis calés sur ses mesures coupent les titres aux mêmes endroits, rien ne saute.
 
 ## Grille
 
-12 colonnes, marge de 16 px sur téléphone et 40 px au-delà. Le texte ne commence que sur trois lignes, colonnes 1, 5 et 9. Une grille imbriquée garde la gouttière de la page, sinon le texte se décale de quelques pixels. Les bandes de lumière du fond suivent la même grille, deux colonnes par bande, et se prolongent dans le panneau. Tous les espacements sont des multiples de 4.
+12 colonnes, marge de 16 px sur téléphone et 40 px au-delà. Le texte ne commence que sur trois lignes, colonnes 1, 5 et 9. La partie avis fait exception, son titre, sa note et son lien sont centrés, mais ses trois cartes suivent ces colonnes. Une grille imbriquée garde la gouttière de la page, sinon le texte se décale de quelques pixels. Les bandes de lumière du fond suivent la même grille, deux colonnes par bande, et se prolongent dans le panneau. Tous les espacements sont des multiples de 4.
 
 Entre deux sections, 128 px sur téléphone et 192 px au-delà. Les pages de service sont plus serrées, 96 et 128 px.
 
@@ -77,7 +77,11 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 - **Boutons.** Un seul bouton plein par vue, les autres sont blancs. Icône Lucide de 16 px, trait de 1,5.
 - **Questionnaires.** Une même carte (`Tool`) et un même bloc de résultat (`Result`), deux sujets. Pour une bosse, trois questions et un plan de la voiture. Pour le nettoyage, des cases à cocher. Dans les deux cas, un premier avis et un message prêt à partir. Au téléphone, un bouton ouvre les SMS. À l'ordinateur, un QR code passe le message au téléphone, là où se trouve l'appareil photo. Rien n'est enregistré.
 - **Barre du téléphone.** Appeler et envoyer une photo, toujours sous le pouce. Elle s'efface quand les boutons du questionnaire sont à l'écran. Sur la page des pneus, où une photo ne sert à rien, elle propose d'appeler et l'itinéraire.
-- **Avis.** Une phrase d'un avis Google, mot pour mot, sur la page du service dont elle parle. Prénom, initiale et mois, comme sur Google.
+- **Avis.** À l'accueil, la note dans une grande carte, puis trois avis côte à côte, qu'on fait glisser au doigt sur téléphone. Un avis est repris mot pour mot, […] marque une coupe, avec le prénom, l'initiale, le sujet et le mois.
+  - Google fixe une partie de la forme. On écrit « sur Google », jamais « note Google », la note est datée, et aucune étoile ne se place à côté du nom de Google. Elles sont donc dans les cartes, pas sous la note. Son logo officiel, pris chez lui, ira sous la date.
+  - La loi demande l'ordre des avis, leur date et s'ils sont vérifiés. C'est la petite mention sous le lien.
+  - Les cartes ne bougent pas au survol, elles ne mènent nulle part. Seuls la note et le lien ouvrent Google.
+  - Sur la page d'un service, une seule phrase, en grand, tirée d'un avis qui parle de ce service.
 
 ## Mouvement
 

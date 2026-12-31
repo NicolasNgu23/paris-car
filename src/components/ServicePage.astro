@@ -27,8 +27,9 @@ const alts = {
   grele: 'Tôle bleue criblée de petits creux ronds qui tordent les lignes de la lampe',
   fissure: 'Tôle bleue rayée, les lignes de la lampe se brisent net sur un trait de métal nu',
 };
-const quote = s.quote === undefined ? undefined : site.google.quotes[s.quote];
-const reviews = `${site.google.rating} sur 5 (${new Intl.NumberFormat('fr-FR').format(site.google.count)} avis Google)`;
+const quote = site.google.quotes.find((q) => q.id === s.quote);
+if (s.quote && !quote) throw new Error(`L’avis « ${s.quote} » n’existe pas dans site.ts.`);
+const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr-FR').format(site.google.count)} avis)`;
 ---
   <section class:list={['top', s.drawing && 'top--stage']} aria-labelledby="titre">
     <div class="grid">
@@ -146,11 +147,11 @@ const reviews = `${site.google.rating} sur 5 (${new Intl.NumberFormat('fr-FR').f
     : <Checker heading={s.photo.heading} intro={s.photo.intro} subject={s.photo.subject} cause={s.photo.cause} />)}
 
   {quote && (
-    <section class="quote section section--near" aria-label="Un avis Google">
+    <section class="quote section section--near" aria-label="Un avis laissé sur Google">
       <div class="grid">
         <blockquote>
-          <p class="t-display">«&nbsp;{quote.text}&nbsp;»</p>
-          <footer class="muted">{quote.author}, {quote.about}, {quote.date}. <a class="link" href="/#avis">Voir la note Google</a></footer>
+          <p class="t-display">«&nbsp;{quote.short ?? quote.text}&nbsp;»</p>
+          <footer class="muted">{quote.author}, {quote.about}, {quote.date}. <a class="link" href="/#avis">Lire d’autres avis</a></footer>
         </blockquote>
       </div>
     </section>

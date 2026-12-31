@@ -1,43 +1,111 @@
 ---
-import { site } from '../data/site';
-interface Google {
-  rating: string; count: number; checked: string; url: string;
-  quotes: readonly { text: string; author: string; about: string; date: string }[];
-}
+import { ArrowRight } from '@lucide/astro';
+import { site, type Quote } from '../data/site';
+interface Google { rating: string; count: number; checked: string; url: string; quotes: readonly Quote[] }
 interface Props { google?: Google }
 const { google = site.google } = Astro.props;
-const number = new Intl.NumberFormat('fr-FR');
+const count = new Intl.NumberFormat('fr-FR').format(google.count);
+const initial = (text: string) => ([...text][0] ?? '').toLocaleUpperCase('fr');
+const sentence = (text: string) => initial(text) + [...text].slice(1).join('');
 ---
 <section class="reviews section" id="avis" aria-labelledby="avis-titre">
   <div class="grid">
-    <div class="reviews__head">
-      <h2 id="avis-titre">
-        <span class="t-hero">{google.rating}</span>
-        <span class="t-heading">sur 5, d’après {number.format(google.count)} avis Google</span>
-      </h2>
-      <p class="muted">Relevé le {google.checked}. <a class="link" href={google.url} rel="noopener">Lire les avis sur Google</a></p>
+    <h2 class="t-title" id="avis-titre">Ce qu’on dit de&nbsp;l’atelier</h2>
+
+    {/* Pas d'étoiles ici. Google ne les veut pas à côté de son nom. */}
+    <a class="score" href={google.url} rel="noopener">
+      <span class="score__mark"><span class="t-display">{google.rating}</span> <span class="muted">sur 5</span></span>
+      <span class="score__text"><span class="link medium">{count} avis sur Google</span> <span class="muted">au {google.checked}</span></span>
+    </a>
+
+    {google.quotes.length > 0 && (
+      <ul class="reviews__list" style={`--across: ${Math.min(3, google.quotes.length)}`} tabindex="0" aria-label="Avis laissés sur Google" data-reviews>
+        {google.quotes.map((quote) => (
+          <li>
+            <figure class="review">
+              <svg class="review__stars" viewBox="0 0 88 16" width="110" height="20" role="img" aria-label="5 étoiles sur 5">
+                {[0, 18, 36, 54, 72].map((x) => <path transform={`translate(${x} 0)`} d="M8 1.1l2.1 4.3 4.8.7-3.5 3.4.8 4.7L8 12l-4.2 2.2.8-4.7L1.1 6.1l4.8-.7z" />)}
+              </svg>
+              <blockquote><p>«&nbsp;{quote.text}&nbsp;»</p></blockquote>
+              <figcaption>
+                <span class="review__initial medium" aria-hidden="true">{initial(quote.author)}</span>
+                <span class="review__who"><span class="medium">{quote.author}</span> <span class="t-small muted">{sentence(quote.about)}, {quote.date}</span></span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="reviews__foot">
+      <a class="reviews__all medium" href={google.url} rel="noopener"><span class="link">{google.count > 1 ? `Lire les ${count} avis` : 'Lire l’avis'} sur Google</span><ArrowRight size={16} stroke-width={1.5} aria-hidden="true" /></a>
+      {/* L'ordre, la date et le contrôle des avis, demandés par l'article D111-17 du Code de la consommation */}
+      <p class="t-small muted">{google.quotes.length < google.count && google.quotes.length > 0 && `Choisis parmi les ${count}, du plus récent au plus ancien. `}Google filtre les avis automatiquement, l’atelier ne les vérifie pas.</p>
     </div>
-    {google.quotes.map((quote) => (
-      <blockquote>
-        <p class="t-title">«&nbsp;{quote.text}&nbsp;»</p>
-        <footer class="muted">{quote.author}, {quote.about}, {quote.date}</footer>
-      </blockquote>
-    ))}
   </div>
 </section>
 
 <style>
-  .reviews .grid { row-gap: 40px; }
-  .reviews__head, blockquote { grid-column: 1 / -1; }
-  h2 span { display: block; }
-  h2 .t-hero { font-size: min(6.75rem, 32vw); line-height: 1; margin-left: -4px; }
-  h2 .t-heading { margin-top: 8px; max-width: 12em; }
-  .reviews__head p { margin-top: 16px; }
-  blockquote .t-title { text-wrap: balance; }
-  blockquote footer { margin-top: 16px; }
+  .reviews .grid { row-gap: 24px; }
+  .reviews .grid > * { grid-column: 1 / -1; }
+  h2 { margin-bottom: 8px; text-align: center; }
+
+  .score, .review { border-radius: var(--radius); background: var(--light); box-shadow: var(--lift); }
+  .score { display: flex; justify-content: center; align-items: center; padding: 24px 16px; }
+  .score__mark { display: grid; justify-items: center; padding-right: 24px; }
+  .score__mark .t-display { font-size: 3.375rem; line-height: 3.5rem; letter-spacing: 0; }
+  .score__text { padding-block: 12px; padding-left: 24px; box-shadow: -1px 0 var(--hairline); }
+  .score__text .link { padding-block: 0; background-position: 0 100%; }
+  .score__text .muted { display: block; }
+
+  /* Sur téléphone on fait glisser les cartes, la suivante dépasse pour le montrer.
+     Elles partagent trois rangées, étoiles, texte et client, les noms restent donc à la même hauteur de l'une à l'autre. */
+  .reviews__list {
+    display: grid;
+    grid: auto 1fr auto / auto-flow min(88%, 20rem);
+    gap: 16px;
+    margin: -4px calc(var(--margin) * -1) -24px;
+    padding: 4px var(--margin) 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--margin);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .reviews__list::-webkit-scrollbar { display: none; }
+  .reviews__list:has(> :only-child) { grid-auto-columns: 100%; }
+  li, .review { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+  li { scroll-snap-align: start; }
+
+  .review { padding: 24px; }
+  .review__stars { justify-self: center; fill: var(--paint); }
+  figcaption { display: flex; align-items: center; gap: 12px; padding-top: 8px; }
+  .review__initial { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: color-mix(in srgb, var(--paint) 10%, var(--light)); color: var(--paint); }
+  .review__who { display: grid; min-width: 0; }
+
+  .reviews__foot { display: grid; justify-items: center; gap: 8px; margin-top: 8px; text-align: center; }
+  .reviews__foot p { text-wrap: balance; }
+  .reviews__all { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+  .reviews__all :global(svg) { flex: none; transition: translate 160ms var(--ease-out); }
+
   @media (min-width: 900px) {
-    .reviews__head, blockquote { grid-column: span 4; }
-    blockquote { padding-top: 12px; }
-    blockquote .t-title { text-indent: -0.52em; padding-right: 16px; }
+    h2 { margin-bottom: 16px; }
+    .score { padding-block: 32px; }
+    .score__mark { padding-right: 32px; }
+    .score__text { padding-left: 32px; }
+    .reviews__list { grid: auto-flow auto / repeat(var(--across), calc((100% - 2 * var(--gutter)) / 3)); justify-content: center; column-gap: var(--gutter); margin: 0; padding: 0; overflow: visible; }
+    li:nth-child(n + 4) { margin-top: 8px; }
+    .reviews__foot { margin-top: 16px; }
+  }
+  @media (min-width: 1200px) { .review { padding: 32px; } }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.score, .reviews__all):hover .link { background-size: 100% 1px, 100% 1px; }
+    .reviews__all:hover :global(svg) { translate: 4px 0; transition-duration: 250ms; }
   }
 </style>
+
+<script>
+  // Sur un grand écran les cartes tiennent côte à côte. La liste ne défile plus, le clavier n'a donc pas à s'y arrêter.
+  const list = document.querySelector<HTMLElement>('[data-reviews]');
+  if (list) new ResizeObserver(() => { if (list.scrollWidth > list.clientWidth) list.tabIndex = 0; else list.removeAttribute('tabindex'); }).observe(list);
+</script>

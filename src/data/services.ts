@@ -21,8 +21,8 @@ export interface Service {
   note?: string;
   /** Le questionnaire photo. Absent, la page propose d'appeler. */
   photo?: { heading: string; intro: string; kind?: 'nettoyage'; subject?: 'bosse' | 'bosses' | 'choc'; cause?: string };
-  /** Un avis Google qui parle de ce service, par son rang dans site.ts. */
-  quote?: number;
+  /** Un avis laissé sur Google qui parle de ce service, par son `id` dans site.ts. */
+  quote?: string;
   list: string;
   yes: { title?: string; items: string[] };
   no?: { title: string; items: { text: string; href?: string; link?: string }[] };
@@ -45,7 +45,7 @@ export const services: Service[] = [
     h1: 'Débosselage sans peinture',
     lead: 'La tôle est repoussée petit à petit jusqu’à retrouver sa forme. La peinture d’origine reste en place, sans mastic ni vernis neuf.',
     pair: 'portiere',
-    quote: 0,
+    quote: 'dragan',
     photo: { heading: 'Montrez‑nous la vôtre', intro: 'Dites-nous où elle est et si la peinture a tenu. Vous avez tout de suite un premier avis.' },
     list: 'Avec ou sans peinture',
     yes: {
@@ -94,7 +94,7 @@ export const services: Service[] = [
     lead: 'Un orage laisse des dizaines de petits creux sur le toit, le capot et le coffre. On les reprend un\u00a0par\u00a0un. Si la peinture a tenu, elle reste.',
     drawing: 'grele',
     note: 'Dessin d’une tôle grêlée sous la lampe. Chaque rond est un impact à repousser.',
-    quote: 1,
+    quote: 'william',
     photo: { heading: 'Montrez‑nous les impacts', intro: 'Choisissez le panneau le plus touché. Le message pour l’atelier se remplit tout seul.', subject: 'bosses', cause: 'grele' },
     list: 'Ce qu’on fait pour vous',
     chaptersFirst: true,
