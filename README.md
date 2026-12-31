@@ -42,8 +42,8 @@ Le produit est décrit dans `PRODUCT.md`, l'identité visuelle dans `DESIGN.md`.
 3. Demander leur accord aux clients cités dans `google.quotes`, en répondant à leur avis sur Google. Google l'exige pour reprendre un avis sur un site. Relire la note, le nombre d'avis et leur date le jour même, et ajouter le logo officiel de Google.
 4. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les tôles dessinées des pages grêle, carrosserie et nettoyage si l'atelier a des photos de ces travaux.
 5. Passer `indexable` à `true`.
-6. Rediriger les anciennes adresses du site vers les nouvelles.
-7. Déclarer le site et son sitemap dans Google Search Console.
+6. Dans Vercel, ajouter `paris-car.com` au projet et y renvoyer `www.paris-car.com`, puis changer les DNS chez le vendeur du domaine. Vercel passe tout seul de `http` à `https`. L'ancienne page `/mentionslgales` renvoie déjà vers la nouvelle (`vercel.json`).
+7. Déclarer le site dans Google Search Console et y envoyer `sitemap-index.xml`.
 
 ## Aperçu en ligne
 
