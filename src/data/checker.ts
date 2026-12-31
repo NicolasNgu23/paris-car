@@ -62,7 +62,8 @@ export const forms: Record<Subject, Form> = {
 };
 
 export interface Answers { zone?: string; cause?: string; paint?: string }
-export interface Advice { title: string; text: string }
+/** `call` quand il vaut mieux appeler que d'écrire. Le numéro devient alors le bouton plein. */
+export interface Advice { title: string; text: string; call?: boolean }
 export const labelOf = (zone?: string) => zones.find((z) => z.id === zone)?.label;
 
 /** Un premier avis, jamais un diagnostic. La photo ou la voiture tranche. */

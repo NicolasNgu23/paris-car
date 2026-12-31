@@ -102,12 +102,12 @@ const swaps = wide ? {} : Object.fromEntries(await Promise.all(Object.entries(vi
     .services__body { grid-column: 5 / -1; }
     .services__body--wide { grid-column: 1 / -1; }
     .services__body h2 { margin-bottom: 40px; max-width: none; }
-    .service { grid-template-columns: subgrid; padding-block: 20px; min-height: 88px; }
+    .service { grid-template-columns: subgrid; padding-block: 16px; min-height: 80px; }
     .services__body ul { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--gutter); }
     .services__body--wide ul { grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .services__body li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
     .service { grid-column: 1 / -1; display: grid; column-gap: var(--gutter); }
-    .service__name { grid-column: 1 / span 4; font-size: clamp(1.5rem, 2.2vw, 2.25rem); line-height: 1.2; line-height: round(up, 1.2em, 4px); }
+    .service__name { grid-column: 1 / span 4; }
     .service__text { grid-column: 5 / span 3; }
     .service :global(.service__arrow) { grid-area: 1 / 8; justify-self: end; }
     .services__body--wide .service__name { grid-column: 1 / span 4; }

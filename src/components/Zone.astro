@@ -1,6 +1,7 @@
 ---
 // D'où l'on vient. Des distances vraies plutôt qu'une page par ville, que Google tient pour du remplissage.
 import { site } from '../data/site';
+const km = new Intl.NumberFormat('fr-FR');
 ---
 <section class="zone section section--near" aria-labelledby="zone">
   <div class="grid">
@@ -12,7 +13,7 @@ import { site } from '../data/site';
       {site.near.map((n) => (
         <li>
           <h3 class="zone__city">{n.city}{n.from && <>{' '}<span class="muted zone__from">{n.from}</span></>}</h3>
-          <span class="zone__km tabular">{n.km}&nbsp;km</span>
+          <span class="zone__km tabular">{km.format(n.km)}&nbsp;km</span>
           <p class="muted">{n.way}</p>
         </li>
       ))}

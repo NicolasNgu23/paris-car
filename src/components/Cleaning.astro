@@ -8,14 +8,14 @@ interface Props { heading: string; intro: string; back?: boolean }
 const { heading, intro, back = false } = Astro.props;
 const blank = { troubles: [] };
 const first = back ? { legend: 'Qu’avez‑vous repéré\u00a0?', items: damages } : { legend: 'Qu’est‑ce qui vous gêne\u00a0?', items: troubles };
-const second = back ? { legend: 'Quand la rendez‑vous\u00a0?', name: 'delay', items: delays } : { legend: 'C’est pour quoi\u00a0?', name: 'purpose', items: purposes };
+const second = back ? { legend: 'Quand la rendez‑vous\u00a0?', name: 'delay', items: delays } : { legend: 'Que ferez‑vous de la voiture\u00a0?', name: 'purpose', items: purposes };
 const start = back ? returnAdvice(blank) : cleaningAdvice(blank);
 ---
 
 <Tool heading={heading} intro={intro} data-cleaning={back ? 'retour' : 'nettoyage'}>
   <fieldset class="tool__first" slot="first">
     <legend class="t-heading">{first.legend}</legend>
-    <p class="muted">Cochez tout ce qui s’applique</p>
+    <p class="muted">Plusieurs réponses possibles</p>
     <div class="rows">
       {first.items.map((t) => <><label class="chip"><input type="checkbox" name="troubles" value={t.id} /><span>{t.label}<Check size={16} stroke-width={1.5} aria-hidden="true" /></span></label>{' '}</>)}
     </div>

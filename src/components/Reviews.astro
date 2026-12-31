@@ -53,7 +53,7 @@ const sentence = (text: string) => initial(text) + [...text].slice(1).join('');
   .score, .review { border-radius: var(--radius); background: var(--light); box-shadow: var(--lift); }
   .score { display: flex; justify-content: center; align-items: center; padding: 24px 16px; }
   .score__mark { display: grid; justify-items: center; padding-right: 24px; }
-  .score__mark .t-display { font-size: 3.375rem; line-height: 3.5rem; letter-spacing: 0; }
+  .score__mark .t-display { font-size: clamp(2.25rem, 1rem + 2.3vw, 3.375rem); line-height: 1.04; line-height: round(up, 1.04em, 4px); letter-spacing: 0; }
   .score__text { padding-block: 12px; padding-left: 24px; box-shadow: -1px 0 var(--hairline); }
   .score__text .link { padding-block: 0; background-position: 0 100%; }
   .score__text .muted { display: block; }

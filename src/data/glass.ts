@@ -23,7 +23,7 @@ export interface Damage { area?: string; look?: string }
 
 /** Un premier avis. Les seuils sont ceux des assureurs et des poseurs, à faire valider par l'atelier. */
 export function glassAdvice({ area, look }: Damage): Advice {
-  if (look === 'brisee' && area && area !== 'autre') return { title: 'Le pare-brise se remplace', text: 'Ne roulez pas avec, la vue est trop gênée et le verre peut céder. Appelez, on vous dit comment faire.' };
+  if (look === 'brisee' && area && area !== 'autre') return { call: true, title: 'Le pare-brise se remplace', text: 'Ne roulez pas avec, la vue est trop gênée et le verre peut céder. Appelez, on vous dit comment faire.' };
   if (look === 'brisee') return { title: 'Cette vitre se remplace', text: 'Une vitre de côté casse d’un coup, elle ne se répare pas. Couvrez l’ouverture d’un film plastique et ne laissez rien de visible.' };
   if (area === 'autre' && look) return { title: 'Elle se remplace le plus souvent', text: 'La résine ne sert que sur un pare-brise, fait de deux verres collés. Les autres vitres sont en général d’une seule pièce.' };
   if (area === 'autre') return { title: 'Dites-nous comment elle est', text: 'Une vitre de côté ou arrière se remplace presque toujours. La carte grise nous aidera à trouver la bonne.' };

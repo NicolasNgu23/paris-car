@@ -17,6 +17,7 @@ const { heading, intro, ...data } = Astro.props;
 </section>
 
 <style is:global>
+  .tool { scroll-margin-top: calc(-1 * var(--section)); } /* on arrive sur le titre, pas sur l'espace qui le précède */
   .tool__head { grid-column: 1 / -1; display: grid; gap: 12px; margin-bottom: 32px; }
   .tool__card { grid-column: 1 / -1; display: grid; gap: 8px; padding: 8px; border-radius: var(--radius); background: var(--light); box-shadow: var(--lift); }
   .tool legend { float: left; width: 100%; margin-bottom: 16px; }
@@ -44,7 +45,7 @@ const { heading, intro, ...data } = Astro.props;
 
   @media (min-width: 900px) {
     .tool__head { grid-template-columns: subgrid; column-gap: var(--gutter); align-items: end; margin-bottom: 48px; }
-    .tool__head h2 { grid-column: 1 / span 8; font-size: clamp(2.25rem, 1rem + 2.8vw, 5.0625rem); }
+    .tool__head h2 { grid-column: 1 / span 8; font-size: clamp(2.25rem, 1rem + 2.3vw, 3.375rem); }
     .tool__head p { grid-column: 9 / span 4; }
     .tool__card { grid-template-columns: subgrid; gap: 0 var(--gutter); }
     .tool__first { grid-column: 1 / span 4; padding: 24px 24px 32px; }

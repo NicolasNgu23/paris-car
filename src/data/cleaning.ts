@@ -1,4 +1,5 @@
 // Les questionnaires à cocher. Pour un nettoyage, ce qui gêne et à quoi sert la voiture ensuite. Pour un retour de location, ce qui serait facturé et la date.
+import type { Advice } from './checker.ts';
 export const troubles = [
   { id: 'taches', label: 'Des taches', said: 'des taches' },
   { id: 'odeurs', label: 'Des odeurs', said: 'des odeurs' },
@@ -30,7 +31,7 @@ export const purposes = [
 
 export interface Wish { troubles: string[]; purpose?: string; delay?: string }
 
-export function cleaningAdvice({ troubles: picked, purpose }: Wish) {
+export function cleaningAdvice({ troubles: picked, purpose }: Wish): Advice {
   if (picked.includes('bosse')) return { title: 'La bosse d’abord, le reste ensuite', text: 'Prenez-la de biais, avec un reflet dans la tôle. On vous dit si elle part sans peinture.' };
   if (purpose === 'rendre') return { title: 'Comparez avant de la rendre', text: 'Le devis est gratuit. Posez-le à côté de la grille de frais de votre loueur.' };
   if (purpose === 'vendre') return { title: 'Avant les photos de l’annonce', text: 'Un intérieur propre et des phares clairs se voient sur la première image.' };
@@ -54,8 +55,8 @@ export function cleaningMessage({ troubles: picked, purpose }: Wish) {
   ].filter(Boolean).join('\n');
 }
 
-export function returnAdvice({ troubles: picked, delay }: Wish) {
-  if (delay === 'semaine') return { title: 'Appelez plutôt, ça ira plus vite', text: 'On vous dit ce qui est faisable d’ici là. Une peinture demande plusieurs jours, une bosse souvent quelques heures.' };
+export function returnAdvice({ troubles: picked, delay }: Wish): Advice {
+  if (delay === 'semaine') return { call: true, title: 'Appelez plutôt, ça ira plus vite', text: 'On vous dit ce qui est faisable d’ici là. Une peinture demande plusieurs jours, une bosse souvent quelques heures.' };
   if (picked.length > 2) return { title: 'Tout ne vaut pas la peine', text: 'On chiffre ligne par ligne. Vous comparez à la grille du loueur et vous ne gardez que ce qui coûte moins cher ici.' };
   if (picked.length) return { title: 'Demandez le prix avant de décider', text: 'Le devis est gratuit. Posez-le à côté de la grille de frais de votre loueur, elle est jointe au contrat.' };
   return { title: 'Faites le tour en plein jour', text: 'La voiture lavée, regardez chaque côté de biais. C’est ainsi que l’inspecteur la verra.' };

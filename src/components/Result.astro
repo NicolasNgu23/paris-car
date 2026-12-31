@@ -12,7 +12,7 @@ const phone = ui[langOf(Astro.url.pathname)].phone;
 const code = qrPath(smsCode(site.phone.intl, body), version);
 ---
 
-<div class="result" data-version={version}>
+<div class="result" id="message" data-version={version}>
   <div class="result__main">
     <div aria-live="polite">
       <p class="t-heading" data-title>{title}</p>
@@ -26,7 +26,7 @@ const code = qrPath(smsCode(site.phone.intl, body), version);
         <Copy class="is-copy" size={16} stroke-width={1.5} aria-hidden="true" /><Check class="is-done" size={16} stroke-width={1.5} aria-hidden="true" />
         <span data-copy-label data-done={t.copied} data-selected={t.selected}>{t.copy}</span>
       </button>
-      <a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{phone}</a>
+      <a class="btn btn--quiet" href={site.phone.href} data-tel><Phone size={16} stroke-width={1.5} aria-hidden="true" />{phone}</a>
     </div>
     <p class="result__note">{t.note}</p>
   </div>
@@ -38,9 +38,13 @@ const code = qrPath(smsCode(site.phone.intl, body), version);
 
 <style>
   .result { padding: 24px 16px 16px; border-radius: var(--radius-in); background: var(--lamp); }
+  /* Le bloc gris a déjà un rayon de 8 px. Ce qu'il contient descend au plancher, 6 px. */
+  .result__main, .result__scan { --radius-in: 6px; }
+  .result .t-heading { text-wrap: balance; }
   .result .t-prose { margin-top: 4px; min-height: 72px; }
   .result__message { margin-top: 16px; padding: 12px 16px; border-radius: var(--radius-in); background: var(--light); box-shadow: var(--ring); white-space: pre-line; overflow-wrap: anywhere; }
   .result__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .result__actions .btn { padding-block: 8px; text-align: center; white-space: normal; } /* texte très agrandi, le libellé passe à la ligne au lieu de pousser la carte */
   .result__note { margin-top: 12px; color: var(--muted); }
   .result__copy :global(.is-done), .result__copy[data-copied] :global(.is-copy) { display: none; }
   .result__copy[data-copied] :global(.is-done) { display: block; }
@@ -51,8 +55,7 @@ const code = qrPath(smsCode(site.phone.intl, body), version);
   /* Au doigt, on ouvre les SMS. À la souris, on passe le message au téléphone. */
   @media (pointer: coarse) {
     .result__copy, .result__scan { display: none; }
-    /* Texte très agrandi, le numéro passe à la ligne au lieu de pousser la carte */
-    .result__sms, .result__actions .btn--quiet { flex: 1 1 100%; padding-block: 8px; text-align: center; white-space: normal; }
+    .result__actions .btn { flex: 1 1 100%; }
   }
   @media (pointer: fine) {
     .result__sms { display: none; }

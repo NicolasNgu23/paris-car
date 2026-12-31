@@ -140,7 +140,7 @@ export const services: Service[] = [
     title: 'Voiture grêlée à Boulogne-Billancourt, réparation | Paris Car',
     description:
       'Toit, capot ou coffre marqués par la grêle, chaque impact est repoussé sans repeindre quand la peinture a tenu. Toutes assurances, devis gratuit.',
-    h1: 'Réparer une voiture grêlée',
+    h1: 'Réparer une\u00a0voiture grêlée',
     lead: 'Un orage laisse des dizaines de petits creux sur le toit, le capot et le coffre. On les reprend un\u00a0par\u00a0un. Si la peinture a tenu, elle reste.',
     drawing: 'grele',
     note: 'Dessin d’une tôle grêlée sous la lampe. Chaque rond est un impact à repousser.',
@@ -159,7 +159,7 @@ export const services: Service[] = [
     chapters: [
       {
         title: 'Dans quel ordre s’y prendre',
-        night: 'averse',
+        night: 'lignes',
         items: [
           { title: 'Photographiez', text: 'Le toit, le capot et le coffre, de biais, avant de laver la voiture. Notez la date et le lieu de l’orage.' },
           {
@@ -295,7 +295,7 @@ export const services: Service[] = [
     title: 'Rayures et pare-chocs à Boulogne-Billancourt | Paris Car',
     description:
       'Trait de clé, frottement de parking, pare-chocs fendu ou enfoncé. On vous dit si un polissage suffit ou s’il faut repeindre. Devis gratuit, 57 rue Thiers.',
-    h1: 'Rayures et pare-chocs',
+    h1: 'Rayures et\u00a0pare-chocs',
     lead: 'Passez l’ongle sur la rayure, il dit s’il suffit de polir ou s’il faut repeindre. Un pare-chocs fendu ou enfoncé se répare souvent, lui aussi.',
     drawing: 'rayures',
     note: 'Dessin. Le même trait de clé, de plus en plus profond.',
@@ -311,7 +311,7 @@ export const services: Service[] = [
     },
     chapters: [
       {
-        title: 'Un pare-chocs, de la fente à la teinte',
+        title: 'Un pare-chocs, de\u00a0la\u00a0fente à\u00a0la\u00a0teinte',
         band: 'rayures',
         items: [
           { title: 'On regarde derrière', text: 'Le pare-chocs est déposé. Les fixations et les capteurs cachés comptent autant que ce qu’on voit.' },
@@ -365,13 +365,13 @@ export const services: Service[] = [
     title: 'Pare-brise et vitres auto à Boulogne-Billancourt | Paris Car',
     description:
       'Impact, fissure ou vitre brisée. Montrez l’endroit touché pour savoir s’il se répare, et faites poser le verre au 57 rue Thiers, sans pause à midi.',
-    h1: 'Pare-brise et vitres auto',
+    h1: 'Pare-brise et\u00a0vitres auto',
     lead: 'Un petit impact peut souvent s’arrêter là. Une fissure, une vitre brisée ou un éclat devant vos yeux, et il faut changer le verre.',
     photos: [
       { file: 'vitre', alt: 'Vitre arrière d’un utilitaire noir, tenue par des bandes adhésives orange, une ventouse de pose au milieu', caption: 'Pose d’une vitre' },
       { sheet: 'eclat', alt: 'Dessin d’un impact dans le verre, des fissures partent en étoile et l’une file jusqu’au bord', caption: 'Impact, dessin' },
     ],
-    photo: { heading: 'Réparer ou remplacer ?', intro: 'Montrez où est l’impact et sa taille. Vous avez un premier avis et un message prêt pour l’atelier.', kind: 'vitre' },
+    photo: { heading: 'Réparer ou\u00a0remplacer\u00a0?', intro: 'Montrez où est l’impact et sa taille. Vous avez un premier avis et un message prêt pour l’atelier.', kind: 'vitre' },
     list: 'Ce qu’on remplace',
     yes: {
       items: [
@@ -460,7 +460,7 @@ export const services: Service[] = [
         items: [
           { title: 'Appelez-nous d’abord', text: 'On vérifie la taille avec vous et on vous donne une date.' },
           { title: 'Faites-les livrer', text: 'Au 57 rue Thiers, à votre nom. L’atelier les reçoit pour vous.' },
-          { title: 'Passez les faire monter', text: 'Montage, équilibrage, et vous repartez sur une roue qui tourne rond.' },
+          { title: 'Passez les\u00a0faire monter', text: 'Montage, équilibrage, et vous repartez sur une roue qui tourne rond.' },
         ],
       },
     ],
@@ -514,7 +514,7 @@ export const services: Service[] = [
         'Les freins, plaquettes et disques',
         'La révision, vidange comprise',
         'La climatisation et sa recharge',
-        'Les voyants, lus à la valise',
+        'Les voyants, lus avec une valise de diagnostic',
       ],
     },
     chapters: [
@@ -532,7 +532,7 @@ export const services: Service[] = [
         title: 'Avant de changer une pièce',
         items: [
           { title: 'Vous racontez', text: 'Quand ça arrive, à quelle vitesse, moteur froid ou chaud. Vos mots font gagner du temps.' },
-          { title: 'On cherche', text: 'La valise lit les défauts enregistrés par la voiture. Un code donne une piste, pas toujours la pièce à changer.' },
+          { title: 'On cherche', text: 'La valise de diagnostic lit les défauts enregistrés par la voiture. Un code donne une piste, pas toujours la pièce à changer.' },
           { title: 'Vous décidez', text: 'On vous dit ce qui presse et ce qui peut attendre. Rien n’est remplacé sans votre accord.' },
         ],
       },
@@ -596,8 +596,7 @@ export const services: Service[] = [
     },
     chapters: [
       {
-        title: 'Avant de nous la laisser',
-        band: 'lustrage',
+        title: 'Avant de\u00a0nous la\u00a0laisser',
         items: [
           { title: 'Videz-la', text: 'La boîte à gants, le coffre, les portières. Retirez aussi les sièges enfant, c’est dessous que ça se cache.' },
           { title: 'Dites ce qui a taché', text: 'Du café, du lait, de l’encre, et depuis quand. Chaque tache demande son produit.' },
@@ -640,15 +639,15 @@ export const services: Service[] = [
     name: 'Retour de location',
     menu: 'Retour de LLD',
     group: 'propre',
-    summary: 'Fin de LLD ou de LOA. On reprend ce que le loueur vous facturerait.',
+    summary: 'Fin de LLD ou de LOA. On répare ce que le loueur vous facturerait.',
     title: 'Restitution LLD et LOA à Boulogne-Billancourt | Paris Car',
     description:
-      'Fin de location longue durée. Bosses, rayures et taches sont reprises avant l’inspection du loueur. Le devis est gratuit, comparez-le à sa grille de frais.',
-    h1: 'Rendre une voiture en LLD ou en LOA',
+      'Fin de location longue durée. Bosses, rayures et taches sont traitées avant l’inspection du loueur. Le devis est gratuit, comparez-le à sa grille de frais.',
+    h1: 'Remise en\u00a0état de\u00a0fin de\u00a0LLD ou\u00a0de\u00a0LOA',
     lead: 'Le loueur facture chaque dégât au prix de sa grille. On chiffre les mêmes réparations avant l’inspection, et vous gardez ce qui vaut la peine.',
     pair: 'arete',
-    photo: { heading: 'Qu’est‑ce qui serait facturé ?', intro: 'Cochez ce que vous avez repéré et la date de retour. Le message pour l’atelier se remplit tout seul.', kind: 'retour' },
-    list: 'Ce qu’on reprend avant l’inspection',
+    photo: { heading: 'Montrez‑nous ses défauts', intro: 'Cochez ce que vous avez repéré et la date de retour. Le message pour l’atelier se remplit tout seul.', kind: 'retour' },
+    list: 'Ce qu’on répare avant l’inspection',
     yes: {
       items: [
         'Les bosses et les coups de portière',
@@ -672,7 +671,7 @@ export const services: Service[] = [
         night: 'lignes',
         plain: true,
         items: [
-          { title: 'Venez avec une voiture propre', text: 'Sale, elle cache des défauts, et certains loueurs facturent un forfait de nettoyage.' },
+          { title: 'Venez avec une\u00a0voiture propre', text: 'Sale, elle cache des défauts, et certains loueurs facturent un forfait de nettoyage.' },
           { title: 'Restez pendant l’examen', text: 'Vous voyez ce qui est noté et vous pouvez répondre. Un examen fait sans vous se discute mal après coup.' },
           { title: 'Lisez avant de signer', text: 'Faites écrire vos remarques sur le procès-verbal, et prenez vos propres photos.' },
         ],
@@ -682,7 +681,7 @@ export const services: Service[] = [
       {
         q: 'Faut‑il tout réparer avant de rendre la voiture ?',
         a: 'Non, les petites marques d’usure sont tolérées.',
-        more: 'Que votre leasing soit une location longue durée (LLD) ou avec option d’achat (LOA), le contrat fixe la taille à ne pas dépasser pour une rayure ou une bosse. On ne reprend que ce qui dépasse.',
+        more: 'Que votre leasing soit une location longue durée (LLD) ou avec option d’achat (LOA), le contrat fixe la taille à ne pas dépasser pour une rayure ou une bosse. On ne répare que ce qui dépasse.',
       },
       {
         q: 'À partir de quelle taille une rayure est‑elle facturée ?',

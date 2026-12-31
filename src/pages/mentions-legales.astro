@@ -32,7 +32,7 @@ if (missing) {
       <p class="t-prose">Pour consulter ou faire effacer les informations vous concernant, écrivez à l’atelier, à l’adresse ci-dessus. Vous pouvez aussi saisir la <a class="link" href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
     </section>
     <section id="pieces">
-      <h2 class="t-heading">Pièces issues de l’économie circulaire</h2>
+      <h2 class="t-heading">Pièces issues de&nbsp;l’économie circulaire</h2>
       <p class="t-prose">Pour l’entretien ou la réparation d’une voiture ou d’une camionnette, vous pouvez choisir des pièces issues de l’économie circulaire à la place de pièces neuves. Ce sont soit des pièces de réemploi, qui viennent d’un centre de véhicules hors d’usage agréé par l’État, soit des pièces remises en état selon les règles du fabricant, dites en échange standard.</p>
       <p class="t-prose">Les pièces concernées sont</p>
       <ul class="t-prose">
@@ -63,6 +63,7 @@ if (missing) {
   li + li { margin-top: 4px; }
   li::marker { color: var(--muted); }
   .refuse { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+  .refuse .btn { padding-block: 8px; text-align: center; white-space: normal; } /* texte très agrandi, le libellé passe à la ligne */
   @media (min-width: 900px) { .legal { padding-top: 40px; row-gap: 64px; } section { grid-column: 5 / span 6; } }
 </style>
 

@@ -24,7 +24,7 @@ const rows = [
         {rows.map(({ icon: Icon, title, text }) => <li><Icon size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">{title}</span><br /><span class="muted">{text}</span></p></li>)}
       </ul>
       <div class="access__cta">
-        <a class="btn" href={site.directions} rel="noopener">{t.way}</a>{' '}
+        <a class="btn btn--page" href={site.directions} rel="noopener">{t.way}</a>{' '}
         <a class="btn btn--quiet" href={site.phone.href}>{words.phone}</a>
       </div>
     </div>
@@ -39,6 +39,8 @@ const rows = [
       </div>
       <p class="map__credit t-small">Plan IGN</p>
     </div>
+    {/* Un raccourci au doigt et à la souris. Au clavier, « Voir l’itinéraire » est juste à côté. */}
+    <a class="map__go" href={site.directions} rel="noopener" tabindex="-1" aria-hidden="true"></a>
   </div>
 </section>
 
@@ -63,20 +65,25 @@ const rows = [
   @container (max-width: 819px) { .map__stop--left { display: none; } }
   .map__here { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--paint); box-shadow: 0 0 0 5px var(--light), 0 4px 16px 4px rgb(10 30 60 / 0.25); }
   .map__here b { position: absolute; right: 32px; top: 50%; translate: 0 -50%; padding: 6px 12px; border-radius: var(--radius-in); background: var(--paint); color: var(--light); white-space: nowrap; }
-  .map__credit { position: absolute; right: 12px; bottom: 8px; color: var(--muted); background: var(--light); padding-inline: 4px; border-radius: 4px; }
+  .map__go { grid-column: 1 / -1; position: relative; height: 380px; margin-top: -380px; border-radius: var(--radius); transition: box-shadow 150ms ease; }
+  @media (hover: hover) and (pointer: fine) { .map__go:hover { box-shadow: 0 0 0 1px var(--paint); } }
+  .map__credit { position: absolute; right: 8px; bottom: 8px; color: var(--muted); background: var(--light); padding-inline: 8px; border-radius: var(--radius-in); }
 
   @media (min-width: 900px) {
     .grid { grid-template-rows: auto 1fr; }
     .access__title, .access__text { grid-column: 1 / span 4; }
     .grid:not(.grid--page) .access__title { font-size: clamp(2.25rem, 1rem + 2.3vw, 3.375rem); }
     .access__text ul { margin-top: 32px; }
-    .map { grid-column: 5 / -1; grid-row: 1 / span 2; margin-top: 0; height: auto; min-height: 480px; }
+    .map { grid-column: 5 / -1; grid-row: 1 / span 2; margin-top: 0; height: auto; min-height: max(480px, 29vw); }
     .grid--page .access__title { grid-column: 1 / -1; margin-bottom: 40px; }
     .grid--page .access__place { display: inline; font: inherit; font-stretch: inherit; letter-spacing: inherit; }
     .grid--page .access__text ul { margin-top: 0; }
-    .grid--page .map { grid-row: 2; height: 560px; }
-    /* Assez large pour couvrir tout le cadre. Centré tant que Marcel Sembat y reste, calé sur elle ensuite. */
-    .map__plane { --plan: max(880px, 100cqw, 100cqh * 880 / 520); left: clamp(var(--plan) * -0.11, 50cqw - var(--plan) / 2, 0px); top: 50%; translate: 0 -50%; width: var(--plan); }
+    .grid--page .map { grid-row: 2; height: max(560px, 29vw); }
+    .map__go { grid-column: 5 / -1; grid-row: 1 / span 2; height: auto; margin-top: 0; }
+    .grid--page .map__go { grid-row: 2; }
+    /* Assez grand pour couvrir tout le cadre. En hauteur, il est calé entre les deux stations, aucune ne sort.
+       En largeur, il est centré tant que Marcel Sembat y tient, et calé sur elle ensuite. */
+    .map__plane { --plan: max(880px, 100cqw, 100cqh * 880 / 520); --tall: calc(var(--plan) * 520 / 880); left: clamp(var(--plan) * -0.11, 50cqw - var(--plan) / 2, 0px); top: clamp(100% - var(--tall), 50% - var(--tall) * 0.4475, 0px); width: var(--plan); }
     .map__here b { left: 32px; right: auto; }
   }
 </style>

@@ -46,12 +46,12 @@ Mona Sans variable, une seule famille, deux largeurs. Large (112 à 116 %) pour 
 |---|---|---|
 | `t-small` | 13/20 | étiquettes du plan, sujet et date d'un avis, mention sous les avis |
 | corps, `t-prose` | 16/24 | textes, boutons, listes, questions au téléphone |
-| `t-heading` | 24/32 | chapeaux, étapes, textes sur fond sombre, questions à l'ordinateur |
-| `t-title` | 36/40 | titres de section, noms des services (de 24 à 36) |
-| `t-display` | 36 à 81 | titres de page et de grande section, note sur Google |
+| `t-heading` | 24/32 | chapeaux, étapes, noms des services, textes sur fond sombre, questions à l'ordinateur |
+| `t-title` | 36/40 | titres de section |
+| `t-display` | 36 à 81 | titres de page. De 36 à 54 pour une grande section et la note sur Google |
 | `t-hero` | 38 à 192 | accueil sur une ligne d'une marge à l'autre, 404 |
 
-Deux styles par bloc au plus. Une troisième nuance passe par la graisse ou la couleur. Avant le chargement de la police, deux replis calés sur ses mesures coupent les titres aux mêmes endroits, rien ne saute.
+Deux styles par bloc au plus. Une troisième nuance passe par la graisse ou la couleur. Un titre se coupe en lignes équilibrées, et ce qui se lit d'un bloc, une adresse ou « à la teinte », reste collé par des espaces insécables. Avant le chargement de la police, deux replis calés sur ses mesures coupent les titres aux mêmes endroits, rien ne saute.
 
 ## Grille
 
@@ -61,7 +61,7 @@ Entre deux sections, 128 px sur téléphone et 192 px au-delà. Les pages de ser
 
 ## Formes
 
-Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les boutons. Rayon intérieur = extérieur − marge, plancher à la moitié. Les bords sont des ombres d'un pixel, jamais des traits pleins.
+Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les boutons. Rayon intérieur = extérieur − marge, plancher à la moitié et à 6 px. Le bloc de résultat est déjà à 8 px, son message, son QR code et ses boutons sont donc à 6. Les bords sont des ombres d'un pixel, jamais des traits pleins.
 
 ## Composants
 
@@ -74,14 +74,15 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
   - Rayures. La même rayure à trois profondeurs, vernis, peinture, métal. Trois images fixes, chacune avec ce que sent l'ongle. C'est la profondeur qui décide du travail, le dessin le montre avant le texte.
   - Pare-brise. Un impact dans le verre, à côté d'une vraie photo de pose. Le verre est vert sombre, pour ne pas le confondre avec la tôle.
   - Page introuvable. La bosse remonte sous le doigt puis revient, comme le texte l'annonce.
-- **Bandes d'étapes.** Une tôle qui change de gauche à droite au-dessus de trois étapes. Bosse puis lignes droites pour le débosselage, peinture fendue puis apprêt puis teinte neuve pour la carrosserie, voile puis brillant pour le nettoyage, roue qui tremble puis qui tourne rond pour les pneus, rayures qui s'effacent pour les pare-chocs, fissure qui s'arrête pour les vitres.
+- **Bandes d'étapes.** Une tôle qui change de gauche à droite au-dessus de trois étapes. Bosse puis lignes droites pour le débosselage, peinture fendue puis apprêt puis teinte neuve pour la carrosserie, roue qui tremble puis qui tourne rond pour les pneus, rayures qui s'effacent pour les pare-chocs, fissure qui s'arrête pour les vitres. Le nettoyage n'en a pas, sa page montre déjà le polissage en grand. Une page ne porte jamais deux fois le même dessin.
 - **Nuit.** Une section bleue sur toute la largeur, une seule par page, pour ce qui presse ou ce qui rassure. L'ordre à suivre après la grêle, l'assurance, quand s'arrêter tout de suite, le jour de l'inspection.
-- **Boutons.** Un seul bouton plein par vue, les autres sont blancs. Icône Lucide de 16 px, trait de 1,5.
-- **Questionnaires.** Une même carte (`Tool`) et un même bloc de résultat (`Result`). Pour une bosse, un choc ou une rayure, trois questions et un plan de la voiture. Pour un impact, le pare-brise vu du siège. Pour le nettoyage et le retour de location, des cases à cocher. Toujours un premier avis et un message prêt à partir. En anglais, l'avis est en anglais et le message en français, avec une ligne qui demande une réponse en anglais. Au téléphone, un bouton ouvre les SMS. À l'ordinateur, un QR code passe le message au téléphone, là où se trouve l'appareil photo. Rien n'est enregistré.
-- **Menu.** À l'ordinateur, « Services » ouvre un panneau sous l'en-tête, en trois familles, dont le texte tombe sur les trois lignes de la page. Au téléphone, les neuf services tiennent sur deux colonnes, le menu entre dans un petit écran.
-- **Réalisations.** Six bosses, texte à gauche et photos à droite, l'une sous l'autre au téléphone. Le cercle se trace quand la bosse arrive à l'écran, une fois.
+- **Boutons.** Un seul bouton plein par vue, les autres sont blancs. Au téléphone, c'est celui de la barre du bas, ceux de la page passent en blanc (`btn--page`). Icône Lucide de 16 px, trait de 1,5.
+- **Questionnaires.** Une même carte (`Tool`) et un même bloc de résultat (`Result`). Pour une bosse, un choc ou une rayure, trois questions et un plan de la voiture. Pour un impact, le pare-brise vu du siège. Pour le nettoyage et le retour de location, des cases à cocher. Toujours un premier avis et un message prêt à partir. En anglais, l'avis est en anglais et le message en français, avec une ligne qui demande une réponse en anglais. Au téléphone, un bouton ouvre les SMS. Quand l'avis dit d'appeler, c'est le numéro qui devient le bouton plein, dans le bloc comme dans la barre. À l'ordinateur, un QR code passe le message au téléphone, là où se trouve l'appareil photo. Rien n'est enregistré.
+- **Menu.** À l'ordinateur, « Services » ouvre un panneau sous l'en-tête, en trois familles, dont le texte tombe sur les trois lignes de la page. Au téléphone, les neuf services d'abord, en grand et l'un sous l'autre, puis le reste sur deux colonnes. Le menu entre dans un écran de 375 × 667.
+- **Réalisations.** Six bosses, texte à gauche et photos à droite, l'une sous l'autre au téléphone. Le cercle se trace quand la bosse arrive à l'écran, une fois. Quand les photos sont l'une sous l'autre, chacune a son moment.
+- **Plan.** L'atelier et la station Marcel Sembat, dans le cadre à toutes les largeurs. Porte de Saint-Cloud s'ajoute dès que son nom tient en entier. Un clic sur le plan ouvre l'itinéraire, au clavier le bouton juste à côté fait pareil.
 - **Villes voisines.** Une liste sur la page Contact, ville, chemin et distance par la route. Pas de page par ville, Google les tient pour du remplissage et le visiteur aussi.
-- **Barre du téléphone.** Appeler et envoyer une photo, toujours sous le pouce. Elle s'efface quand les boutons du questionnaire sont à l'écran. Sur les pages des pneus et de l'entretien, où une photo ne sert à rien, elle propose d'appeler et l'itinéraire.
+- **Barre du téléphone.** Appeler et envoyer une photo, toujours sous le pouce. Dans le questionnaire, le second devient « Ouvrir mes SMS » et ouvre le message prêt, il avance au lieu de remonter. Elle s'efface quand les boutons du questionnaire sont à l'écran. Sur les pages des pneus et de l'entretien, où une photo ne sert à rien, elle propose d'appeler et l'itinéraire.
 - **Avis.** À l'accueil, la note dans une grande carte, puis trois avis côte à côte, qu'on fait glisser au doigt sur téléphone. Un avis est repris mot pour mot, […] marque une coupe, avec le prénom, l'initiale, le sujet et le mois.
   - Google fixe une partie de la forme. On écrit « sur Google », jamais « note Google », la note est datée, et aucune étoile ne se place à côté du nom de Google. Elles sont donc dans les cartes, pas sous la note. Son logo officiel, pris chez lui, ira sous la date.
   - La loi demande l'ordre des avis, leur date et s'ils sont vérifiés. C'est la petite mention sous le lien.

@@ -19,7 +19,7 @@ import { pairs } from '../data/pairs';
   </section>
 
   {pairs.map((p, i) => (
-    <article class="case section section--near" id={p.id} aria-labelledby={`cas-${p.id}`} data-case>
+    <article class="case section section--near" id={p.id} aria-labelledby={`cas-${p.id}`}>
       <div class="grid">
         <div class="case__text">
           <h2 class="t-title" id={`cas-${p.id}`}>{p.part}</h2>
@@ -41,7 +41,7 @@ import { pairs } from '../data/pairs';
   .case__photos { --photos-pad: 0px; margin-top: 16px; }
   /* Au téléphone, une photo sous l'autre, centrée sur la bosse. Côte à côte, on ne la verrait plus. */
   @media (max-width: 599px) {
-    .case__photos { --photos-columns: minmax(0, 1fr); --photos-ratio: 4 / 3; --photos-to-y: 0.5; --photos-radius: var(--radius); }
+    .case__photos { --photos-columns: minmax(0, 1fr); --photos-ratio: 4 / 3; --photos-to-y: 0.5; --photos-radius: var(--radius); --ring-wait: 100ms; --ring-first: none; }
   }
   @media (min-width: 900px) {
     .intro { padding-block: 40px 24px; }
@@ -53,13 +53,3 @@ import { pairs } from '../data/pairs';
     .case__photos { --photos-gap: var(--gutter); --photos-radius: var(--radius); --photos-ratio: auto; --photos-height: clamp(360px, 68svh, 640px); grid-column: 5 / -1; margin-top: 0; }
   }
 </style>
-
-<script>
-  // Le cercle se trace une fois, quand la bosse qu'il entoure est à l'écran
-  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    e.target.closest<HTMLElement>('[data-case]')!.dataset.seen = '';
-    seen.unobserve(e.target);
-  }), { threshold: 0.6 });
-  document.querySelectorAll('[data-case] figure:first-child .ring').forEach((ring) => seen.observe(ring));
-</script>

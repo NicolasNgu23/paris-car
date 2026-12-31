@@ -50,8 +50,19 @@ const views = [
 
   .ring { position: absolute; }
   :global(html.motion) .ring { --turn: 0deg; }
-  :global(html.motion [data-seen]) .ring { --turn: 360deg; transition: --turn 500ms var(--ease-in-out) 100ms; }
-  :global(html.motion [data-seen]) .ring--after { transition-delay: 400ms; }
+  /* Côte à côte, le second attend que le premier se ferme. L'une sous l'autre, chaque photo a son moment. */
+  :global(html.motion) figure[data-seen] .ring { --turn: 360deg; transition: --turn 500ms var(--ease-in-out) 100ms; }
+  :global(html.motion) figure[data-seen] .ring--after { transition-delay: var(--ring-wait, 400ms); }
   :global(html.motion) .photos--first .ring { animation: turn 500ms var(--ease-in-out) 300ms both; }
-  :global(html.motion) .photos--first .ring--after { animation-delay: 600ms; }
+  :global(html.motion) .photos--first .ring--after { animation-delay: 600ms; animation-name: var(--ring-first, turn); }
 </style>
+
+<script>
+  // Le cercle se trace une fois, quand la bosse qu'il entoure est à l'écran. En haut d'une page, il se trace dès l'arrivée, en CSS.
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.closest('figure')!.dataset.seen = '';
+    seen.unobserve(e.target);
+  }), { threshold: 0.6 });
+  document.querySelectorAll('.photos .ring').forEach((ring) => { if (getComputedStyle(ring).animationName === 'none') seen.observe(ring); });
+</script>

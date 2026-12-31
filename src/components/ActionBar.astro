@@ -1,5 +1,5 @@
 ---
-import { Camera, Navigation, Phone } from '@lucide/astro';
+import { Camera, MessageSquare, Navigation, Phone } from '@lucide/astro';
 import { site } from '../data/site';
 import { langOf, ui } from '../data/ui';
 interface Props { photoTarget?: string }
@@ -8,7 +8,7 @@ const t = ui[langOf(Astro.url.pathname)].bar;
 ---
 <nav class="bar" aria-label={t.label}>
   {photoTarget
-    ? <Fragment><a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{t.call}</a> <a class="btn" href={photoTarget}><Camera size={16} stroke-width={1.5} aria-hidden="true" />{t.photo}</a></Fragment>
+    ? <Fragment><a class="btn btn--quiet" href={site.phone.href} data-bar-call><Phone size={16} stroke-width={1.5} aria-hidden="true" />{t.call}</a> <a class="btn" href={photoTarget} data-bar-photo data-sms-label={ui[langOf(Astro.url.pathname)].result.sms}><Camera class="is-photo" size={16} stroke-width={1.5} aria-hidden="true" /><MessageSquare class="is-sms" size={16} stroke-width={1.5} aria-hidden="true" /><span>{t.photo}</span></a></Fragment>
     : <Fragment><a class="btn btn--quiet" href={site.directions} rel="noopener"><Navigation size={16} stroke-width={1.5} aria-hidden="true" />{t.way}</a> <a class="btn" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{t.callShop}</a></Fragment>}
 </nav>
 
@@ -27,6 +27,10 @@ const t = ui[langOf(Astro.url.pathname)].bar;
   }
   :global(html.tool-open) .bar:not(:focus-within) { translate: 0 100%; }
   .btn { padding: 4px 12px; white-space: normal; }
-  @media (max-width: 359px) { .btn :global(svg) { display: none; } } /* le libellé garde une seule ligne */
+  /* L'appareil photo mène au questionnaire. Une fois dedans, la bulle ouvre le message. */
+  .btn :global(.is-sms), .btn[data-ready] :global(.is-photo) { display: none; }
+  .btn[data-ready] :global(.is-sms) { display: block; }
+  /* Petit écran, ou texte agrandi dans le navigateur. Le libellé garde la place, sans icône. */
+  @media (max-width: 22.4rem) { .btn :global(svg), .btn[data-ready] :global(.is-sms) { display: none; } }
   @media (min-width: 900px) { .bar { display: none; } }
 </style>
