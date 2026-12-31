@@ -31,9 +31,12 @@ export function mountScene(scene: HTMLElement) {
 
   const reflection = createReflection(canvas);
   if (!reflection) {
-    // Sans WebGL, la page reprend sa version fixe avec une image du reflet
+    // Sans WebGL, la page reprend sa version fixe avec une image du reflet. Le panneau garde sa place à l'écran,
+    // mais son cadre change d'origine et le navigateur compterait un saut de 0,40. Un panneau neuf remplace donc l'ancien.
     document.documentElement.classList.remove('motion');
-    panel.insertAdjacentHTML('beforeend', panel.querySelector('noscript')?.textContent ?? '');
+    const fixed = panel.cloneNode(true) as HTMLElement;
+    fixed.insertAdjacentHTML('beforeend', fixed.querySelector('noscript')?.textContent ?? '');
+    panel.replaceWith(fixed);
     return;
   }
 
