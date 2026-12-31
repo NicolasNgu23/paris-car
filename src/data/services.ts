@@ -332,11 +332,11 @@ export const services: Service[] = [
     slug: 'nettoyage-restitution',
     name: 'Nettoyage et restitution',
     summary: 'Avant de vendre ou de rendre une location longue durée. Intérieur, bosses, polissage.',
-    title: 'Nettoyage auto avant vente ou restitution | Paris Car, Boulogne',
+    title: 'Nettoyage auto et restitution à Boulogne-Billancourt | Paris Car',
     description:
       'Fin de location longue durée ou vente, on nettoie l’intérieur, on efface les bosses et on polit la carrosserie. Devis gratuit à Boulogne-Billancourt.',
     h1: 'Nettoyage auto avant vente ou restitution',
-    lead: 'Une fin de location ou une vente se joue sur les détails. On nettoie, on efface les bosses, on polit, tout au même endroit.',
+    lead: 'Une fin de location longue durée ou une vente se joue sur les détails. On nettoie, on efface les bosses, on polit, tout au même endroit.',
     drawing: 'poli',
     note: 'Dessin. Le polissage enlève le voile et les micro-rayures, le reflet redevient net. Faites glisser pour comparer.',
     photo: { heading: 'Montrez‑nous ce qui vous gêne', intro: 'Cochez, le message pour l’atelier se remplit tout seul. Il ne manque que vos photos.', kind: 'nettoyage' },

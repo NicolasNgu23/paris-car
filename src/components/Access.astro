@@ -7,11 +7,11 @@ const { as: Title = 'h2' } = Astro.props;
 ---
 <section class="access section" id="venir" aria-labelledby="venir-titre">
   <div class:list={['grid', Title === 'h1' && 'grid--page']}>
-    <Title class="access__title t-display" id="venir-titre">57 rue Thiers, Boulogne</Title>
+    <Title class="access__title t-display" id="venir-titre">57 rue Thiers, <span class="access__place">Boulogne-Billancourt</span></Title>
     <div class="access__text">
       <ul>
         <li><Clock size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium" data-status>{site.hoursLabel}</span><br /><span class="muted">{site.hoursLabel}, sans pause à midi. Fermé le week-end.</span></p></li>
-        <li><TrainFront size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">Marcel Sembat, ligne 9</span><br /><span class="muted">8 minutes à pied</span></p></li>
+        <li><TrainFront size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">Marcel Sembat, ligne 9</span><br /><span class="muted">8 minutes à pied. Paris 16e commence à moins d’un kilomètre.</span></p></li>
         <li><CircleLetterP size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">Parking sur place</span><br /><span class="muted">Déposez la voiture devant l’atelier</span></p></li>
         <li><Coffee size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">Café et Wi-Fi</span><br /><span class="muted">Si vous attendez votre voiture</span></p></li>
       </ul>
@@ -36,6 +36,8 @@ const { as: Title = 'h2' } = Astro.props;
 
 <style>
   .access__title, .access__text { grid-column: 1 / -1; }
+  /* La ville en entier, il existe une rue Adolphe Thiers à Boulogne-sur-Mer. Même réglage que sur les pages de service. */
+  .access__place { display: block; font-size: min(1.5rem, 7.2vw); line-height: 1.34; line-height: round(up, 1.3em, 4px); letter-spacing: -0.015em; font-weight: 500; font-stretch: 100%; white-space: nowrap; }
   .access__text ul { display: grid; gap: 20px; margin-block: 24px 32px; }
   .access__text li { display: grid; grid-template-columns: 16px 1fr; gap: 16px; }
   .access__text li :global(svg) { margin-top: 4px; color: var(--muted); }
@@ -62,6 +64,7 @@ const { as: Title = 'h2' } = Astro.props;
     .access__text ul { margin-top: 32px; }
     .map { grid-column: 5 / -1; grid-row: 1 / span 2; margin-top: 0; height: auto; min-height: 480px; }
     .grid--page .access__title { grid-column: 1 / -1; margin-bottom: 40px; }
+    .grid--page .access__place { display: inline; font: inherit; font-stretch: inherit; letter-spacing: inherit; }
     .grid--page .access__text ul { margin-top: 0; }
     .grid--page .map { grid-row: 2; height: 560px; }
     /* Assez large pour couvrir tout le cadre. Centré tant que Marcel Sembat y reste, calé sur elle ensuite. */
