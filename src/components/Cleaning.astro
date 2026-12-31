@@ -14,14 +14,14 @@ const blank = { troubles: [] };
     <legend class="t-heading">Qu’est‑ce qui vous gêne ?</legend>
     <p class="muted">Cochez tout ce qui s’applique</p>
     <div class="rows">
-      {troubles.map((t) => <label class="chip"><input type="checkbox" name="troubles" value={t.id} /><span>{t.label}<Check size={16} stroke-width={1.5} aria-hidden="true" /></span></label>)}
+      {troubles.map((t) => <><label class="chip"><input type="checkbox" name="troubles" value={t.id} /><span>{t.label}<Check size={16} stroke-width={1.5} aria-hidden="true" /></span></label>{' '}</>)}
     </div>
   </fieldset>
 
   <fieldset>
     <legend class="t-heading">C’est pour quoi ?</legend>
     <div class="chips">
-      {purposes.map((p) => <label class="chip"><input type="radio" name="purpose" value={p.id} /><span>{p.label}</span></label>)}
+      {purposes.map((p) => <><label class="chip"><input type="radio" name="purpose" value={p.id} /><span>{p.label}</span></label>{' '}</>)}
     </div>
   </fieldset>
 

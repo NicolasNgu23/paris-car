@@ -48,13 +48,13 @@ const reach = zones.flatMap((z) => {
   <fieldset>
     <legend class="t-heading">{ask.origin}</legend>
     <div class="chips">
-      {causes.map((c) => <label class="chip"><input type="radio" name="cause" value={c.id} checked={c.id === cause} /><span>{c.label}</span></label>)}
+      {causes.map((c) => <><label class="chip"><input type="radio" name="cause" value={c.id} checked={c.id === cause} /><span>{c.label}</span></label>{' '}</>)}
     </div>
   </fieldset>
   <fieldset>
     <legend class="t-heading">Et la peinture, sous le doigt ?</legend>
     <div class="chips">
-      {paints.map((p) => <label class="chip"><input type="radio" name="paint" value={p.id} /><span>{p.label}</span></label>)}
+      {paints.map((p) => <><label class="chip"><input type="radio" name="paint" value={p.id} /><span>{p.label}</span></label>{' '}</>)}
     </div>
   </fieldset>
 

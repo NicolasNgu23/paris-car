@@ -14,6 +14,8 @@ const essais = {
 export default defineConfig({
   site: 'https://paris-car.com',
   trailingSlash: 'always',
+  // Garde l'espace entre deux éléments. Le réglage par défaut d'Astro 7 l'enlève, et un robot lit « resteDébosselage ».
+  compressHTML: true,
   integrations: [sitemap({ filter: (page) => !page.includes('/mentions-legales/') }), essais],
   build: { inlineStylesheets: 'auto' },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },

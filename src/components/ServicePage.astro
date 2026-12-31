@@ -39,8 +39,8 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
         <p class="top__lead">{s.lead}</p>
         <div class="top__cta">
           {s.photo
-            ? <Fragment><a class="btn" href="#photo"><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a><a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a></Fragment>
-            : <Fragment><a class="btn" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a><a class="btn btn--quiet" href={site.directions} rel="noopener">Voir l’itinéraire</a></Fragment>}
+            ? <Fragment><a class="btn" href="#photo"><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a> <a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a></Fragment>
+            : <Fragment><a class="btn" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a> <a class="btn btn--quiet" href={site.directions} rel="noopener">Voir l’itinéraire</a></Fragment>}
         </div>
         <p class="top__facts"><span class="status medium" data-status>{site.hoursLabel}</span><br /><a class="link" href="/#avis">{reviews}</a></p>
       </div>
@@ -136,7 +136,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
             </picture>
           )}
           <ol>
-            {chapter.items.map((step, i) => <li><h3 class="t-heading"><span class="steps__rank">{i + 1}</span>{step.title}</h3><p class="t-prose">{step.text}{step.source && <>{' '}<a class="link" href={step.source.href} rel="noopener">{step.source.label}</a></>}</p></li>)}
+            {chapter.items.map((step, i) => <li><h3 class="t-heading"><span class="steps__rank">{i + 1}{' '}</span>{step.title}</h3><p class="t-prose">{step.text}{step.source && <>{' '}<a class="link" href={step.source.href} rel="noopener">{step.source.label}</a></>}</p></li>)}
           </ol>
         </div>
       </section>
@@ -202,7 +202,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
   .steps__band { grid-column: 1 / -1; height: 144px; margin-top: 24px; border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); }
   .steps__band img, .steps__sky img { width: 100%; height: 100%; object-fit: cover; }
   .steps ol { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
-  .steps__rank { margin-right: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .steps__rank { display: inline-block; margin-right: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .steps .t-prose { margin-top: 4px; color: var(--muted); }
 
   /* La même nuit que la section assurance de l'accueil, sur toute la largeur */

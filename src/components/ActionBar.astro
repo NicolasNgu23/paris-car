@@ -6,8 +6,8 @@ const { photoTarget } = Astro.props;
 ---
 <nav class="bar" aria-label="Contacter l’atelier">
   {photoTarget
-    ? <Fragment><a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />Appeler</a><a class="btn" href={photoTarget}><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a></Fragment>
-    : <Fragment><a class="btn btn--quiet" href={site.directions} rel="noopener"><Navigation size={16} stroke-width={1.5} aria-hidden="true" />Itinéraire</a><a class="btn" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />Appeler l’atelier</a></Fragment>}
+    ? <Fragment><a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />Appeler</a> <a class="btn" href={photoTarget}><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a></Fragment>
+    : <Fragment><a class="btn btn--quiet" href={site.directions} rel="noopener"><Navigation size={16} stroke-width={1.5} aria-hidden="true" />Itinéraire</a> <a class="btn" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />Appeler l’atelier</a></Fragment>}
 </nav>
 
 <style>
