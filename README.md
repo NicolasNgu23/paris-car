@@ -21,10 +21,15 @@ pnpm check      # vérifier les types
 | Pour changer | Fichier |
 |---|---|
 | Téléphone, horaires, adresse, note et avis sur Google, mentions légales | `src/data/site.ts` |
-| Les cinq services, leurs textes et leurs questions | `src/data/services.ts` |
+| Les neuf services, leurs textes et leurs questions | `src/data/services.ts` |
+| La page en anglais | `src/data/en.ts` |
+| Les mots de l'interface, en français et en anglais | `src/data/ui.ts` |
+| Les villes voisines et leur distance | `near` dans `src/data/site.ts` |
+| Ce que lisent les moteurs (données structurées) | `src/data/schema.ts` |
 | Les réparations avant et après, et la place des cercles | `src/data/pairs.ts` et `src/assets/photos/` |
-| Le questionnaire des bosses et son message | `src/data/checker.ts` |
-| Le questionnaire de la page nettoyage et son message | `src/data/cleaning.ts` |
+| Le questionnaire des bosses, des chocs et des rayures | `src/data/checker.ts`, et `checker-en.ts` en anglais |
+| Celui du pare-brise | `src/data/glass.ts` |
+| Ceux du nettoyage et du retour de location | `src/data/cleaning.ts` |
 | Le QR code des questionnaires, sans dépendance | `src/lib/qr.ts` |
 | Couleurs, espacements, polices | `src/styles/tokens.css` |
 | Le reflet de l'accueil | `src/scripts/reflection.ts` (dessin) et `src/scripts/scene.ts` (mouvement) |
@@ -35,14 +40,18 @@ pnpm check      # vérifier les types
 
 Le produit est décrit dans `PRODUCT.md`, l'identité visuelle dans `DESIGN.md`.
 
+## Mesure d'audience
+
+Vercel Web Analytics, sans cookie et sans dépendance ajoutée. Elle ne tourne que sur le site en ligne (`VERCEL_ENV=production`), jamais en local ni sur l'aperçu d'une pull request. Quatre gestes sont comptés en plus des pages vues, `Appel`, `SMS`, `Itinéraire` et `Message copié` (`src/scripts/site.ts`). Les chiffres se lisent dans Vercel, onglet Analytics du projet. Le visiteur peut refuser depuis les mentions légales, partie « Vos données ».
+
 ## Avant la mise en ligne
 
 1. Faire relire les textes et les faits par l'atelier.
 2. Compléter `legal` dans `src/data/site.ts` (email, médiateur). Tant qu'il en manque un, la construction refuse `indexable: true`.
 3. Demander leur accord aux clients cités dans `google.quotes`, en répondant à leur avis sur Google. Google l'exige pour reprendre un avis sur un site. Relire la note, le nombre d'avis et leur date le jour même, et ajouter le logo officiel de Google.
-4. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les tôles dessinées des pages grêle, carrosserie et nettoyage si l'atelier a des photos de ces travaux.
+4. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les dessins des pages grêle, carrosserie, rayures, pare-brise et nettoyage si l'atelier a des photos de ces travaux.
 5. Passer `indexable` à `true`.
-6. Dans Vercel, ajouter `paris-car.com` au projet et y renvoyer `www.paris-car.com`, puis changer les DNS chez le vendeur du domaine. Vercel passe tout seul de `http` à `https`. L'ancienne page `/mentionslgales` renvoie déjà vers la nouvelle (`vercel.json`).
+6. Dans Vercel, ajouter `paris-car.com` au projet et y renvoyer `www.paris-car.com`, puis changer les DNS chez le vendeur du domaine. Vercel passe tout seul de `http` à `https`. L'ancienne page `/mentionslgales` renvoie déjà vers la nouvelle, comme les deux pages de service qui ont été partagées en deux (`vercel.json`).
 7. Déclarer le site dans Google Search Console et y envoyer `sitemap-index.xml`.
 
 ## Aperçu en ligne

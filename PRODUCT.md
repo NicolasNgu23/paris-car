@@ -23,5 +23,5 @@ Direct, chaleureux, un peu complice. Phrases courtes, vouvoiement, mots de tous 
 ## Principes
 
 - La preuve avant le discours. Les vraies photos de l'atelier portent le site.
-- Partir du dégât, pas du catalogue.
-- Aucune donnée collectée. Le message part du téléphone du client.
+- Partir du dégât, pas du catalogue. Une page par besoin, neuf en tout, plus une page en anglais pour l'ouest de Paris.
+- Rien de ce que le client saisit n'est enregistré, le message part de son téléphone. Les visites sont comptées sans cookie, et chacun peut le refuser.

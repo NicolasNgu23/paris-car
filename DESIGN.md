@@ -67,16 +67,21 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 
 - **Tôle.** Le bleu, les tubes blancs et leur halo (`--tube`, `--glow`). Sur l'accueil elle porte la bosse, en pied de page elle est redressée. Le site s'ouvre sur un défaut et se ferme sur des lignes droites.
 - **Avant et après** (`PairPhotos`). Deux photos de l'atelier. Le même cercle au marqueur montre la bosse, puis le même endroit redressé. La seconde photo est agrandie jusqu'à l'échelle de la première, les deux cercles ont donc la même taille et la même place. Sur téléphone, une photo passe sous l'autre dans la galerie, sinon la bosse ne se voit plus.
-- **Tôles dessinées.** Aucune photo de l'atelier ne montre la grêle, la peinture fendue ou le polissage. Ces trois pages portent donc une tôle calculée avec le même rendu que l'accueil. La légende dit toujours que c'est un dessin. Une vraie photo la remplacera dès que l'atelier en aura une. Le dessin prend toute la largeur, comme à l'accueil, et le texte passe au-dessus sur les trois lignes de la page.
+- **Tôles dessinées.** Aucune photo de l'atelier ne montre la grêle, la peinture fendue, une rayure, un impact dans le verre ou le polissage. Ces pages portent donc une tôle calculée avec le même rendu que l'accueil. La légende dit toujours que c'est un dessin. Une vraie photo la remplacera dès que l'atelier en aura une. Le dessin prend toute la largeur, comme à l'accueil, et le texte passe au-dessus sur les trois lignes de la page.
   - Grêle. La souris ou le doigt repousse les impacts, le bouton les efface tous. Une fois la tôle droite, un lien demande « Et la vôtre ? » et mène au questionnaire. Les impacts reviennent quand la tôle a quitté l'écran, jamais sous les yeux de celui qui lit. L'accueil fait pareil avec sa bosse.
   - Peinture fendue. On déplace la lampe, la ligne se brise toujours au même endroit. Rien ne se redresse, il faut repeindre.
   - Polissage. On fait glisser la limite entre la tôle ternie et la tôle polie. Les lignes sont droites des deux côtés, seul le voile change.
+  - Rayures. La même rayure à trois profondeurs, vernis, peinture, métal. Trois images fixes, chacune avec ce que sent l'ongle. C'est la profondeur qui décide du travail, le dessin le montre avant le texte.
+  - Pare-brise. Un impact dans le verre, à côté d'une vraie photo de pose. Le verre est vert sombre, pour ne pas le confondre avec la tôle.
   - Page introuvable. La bosse remonte sous le doigt puis revient, comme le texte l'annonce.
-- **Bandes d'étapes.** Une tôle qui change de gauche à droite au-dessus de trois étapes. Bosse puis lignes droites pour le débosselage, peinture fendue puis apprêt puis teinte neuve pour la carrosserie, voile puis brillant pour le nettoyage, roue qui tremble puis qui tourne rond pour les pneus.
-- **Nuit.** Une section bleue sur toute la largeur, une seule par page, pour ce qui presse ou ce qui rassure. L'ordre à suivre après la grêle, l'assurance.
+- **Bandes d'étapes.** Une tôle qui change de gauche à droite au-dessus de trois étapes. Bosse puis lignes droites pour le débosselage, peinture fendue puis apprêt puis teinte neuve pour la carrosserie, voile puis brillant pour le nettoyage, roue qui tremble puis qui tourne rond pour les pneus, rayures qui s'effacent pour les pare-chocs, fissure qui s'arrête pour les vitres.
+- **Nuit.** Une section bleue sur toute la largeur, une seule par page, pour ce qui presse ou ce qui rassure. L'ordre à suivre après la grêle, l'assurance, quand s'arrêter tout de suite, le jour de l'inspection.
 - **Boutons.** Un seul bouton plein par vue, les autres sont blancs. Icône Lucide de 16 px, trait de 1,5.
-- **Questionnaires.** Une même carte (`Tool`) et un même bloc de résultat (`Result`), deux sujets. Pour une bosse, trois questions et un plan de la voiture. Pour le nettoyage, des cases à cocher. Dans les deux cas, un premier avis et un message prêt à partir. Au téléphone, un bouton ouvre les SMS. À l'ordinateur, un QR code passe le message au téléphone, là où se trouve l'appareil photo. Rien n'est enregistré.
-- **Barre du téléphone.** Appeler et envoyer une photo, toujours sous le pouce. Elle s'efface quand les boutons du questionnaire sont à l'écran. Sur la page des pneus, où une photo ne sert à rien, elle propose d'appeler et l'itinéraire.
+- **Questionnaires.** Une même carte (`Tool`) et un même bloc de résultat (`Result`). Pour une bosse, un choc ou une rayure, trois questions et un plan de la voiture. Pour un impact, le pare-brise vu du siège. Pour le nettoyage et le retour de location, des cases à cocher. Toujours un premier avis et un message prêt à partir. En anglais, l'avis est en anglais et le message en français, avec une ligne qui demande une réponse en anglais. Au téléphone, un bouton ouvre les SMS. À l'ordinateur, un QR code passe le message au téléphone, là où se trouve l'appareil photo. Rien n'est enregistré.
+- **Menu.** À l'ordinateur, « Services » ouvre un panneau sous l'en-tête, en trois familles, dont le texte tombe sur les trois lignes de la page. Au téléphone, les neuf services tiennent sur deux colonnes, le menu entre dans un petit écran.
+- **Réalisations.** Six bosses, texte à gauche et photos à droite, l'une sous l'autre au téléphone. Le cercle se trace quand la bosse arrive à l'écran, une fois.
+- **Villes voisines.** Une liste sur la page Contact, ville, chemin et distance par la route. Pas de page par ville, Google les tient pour du remplissage et le visiteur aussi.
+- **Barre du téléphone.** Appeler et envoyer une photo, toujours sous le pouce. Elle s'efface quand les boutons du questionnaire sont à l'écran. Sur les pages des pneus et de l'entretien, où une photo ne sert à rien, elle propose d'appeler et l'itinéraire.
 - **Avis.** À l'accueil, la note dans une grande carte, puis trois avis côte à côte, qu'on fait glisser au doigt sur téléphone. Un avis est repris mot pour mot, […] marque une coupe, avec le prénom, l'initiale, le sujet et le mois.
   - Google fixe une partie de la forme. On écrit « sur Google », jamais « note Google », la note est datée, et aucune étoile ne se place à côté du nom de Google. Elles sont donc dans les cartes, pas sous la note. Son logo officiel, pris chez lui, ira sous la date.
   - La loi demande l'ordre des avis, leur date et s'ils sont vérifiés. C'est la petite mention sous le lien.
@@ -100,7 +105,8 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 | Appui | 160 ms |
 | Survol, à l'aller puis au retour | 250 puis 160 ms |
 | Couleur | 150 ms |
-| Menu et son voile, ouverture puis fermeture | 250 puis 200 ms |
+| Menu du téléphone et son voile, ouverture puis fermeture | 250 puis 200 ms |
+| Liste des services, ouverture puis fermeture | 200 puis 160 ms |
 | Étape de l'accueil, celle qui part puis celle qui arrive | 120 puis 250 ms |
 | Question, ouverture puis fermeture | 250 puis 200 ms |
 | Cercle au marqueur, une fois par bosse | 500 ms |
