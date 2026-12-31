@@ -9,7 +9,7 @@ const { before, after, label } = Astro.props;
   {[after, before].map((side, i) => (
     <picture class:list={[i === 1 && 'compare__before']}>
       <source media="(min-width: 900px)" srcset={side.wide.src} width={side.wide.width} height={side.wide.height} />
-      <img src={side.narrow.src} width={side.narrow.width} height={side.narrow.height} alt={side.alt} />
+      <img src={side.narrow.src} width={side.narrow.width} height={side.narrow.height} alt={side.alt} fetchpriority="high" />
     </picture>
   ))}
   <span class="compare__tag medium" aria-hidden="true">Avant</span>

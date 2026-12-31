@@ -50,7 +50,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
           <div class="duo">
             {s.photos.map((item) => (
               <figure>
-                <Picture src={shop[item.file]} formats={['avif', 'webp']} widths={[262, 480, 860]} sizes="(min-width: 900px) 31vw, 45vw" alt={item.alt} loading="eager" />
+                <Picture src={shop[item.file]} formats={['avif', 'webp']} widths={[262, 480, 860]} sizes="(min-width: 900px) 31vw, 45vw" alt={item.alt} loading="eager" fetchpriority="high" />
                 <figcaption>{item.caption}</figcaption>
               </figure>
             ))}
@@ -60,7 +60,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
           <div class="panel" data-tole={live.kind}>
             <picture>
               <source media="(min-width: 900px)" srcset={live.wide.src} width={live.wide.width} height={live.wide.height} />
-              <img src={live.narrow.src} width={live.narrow.width} height={live.narrow.height} alt={alts[live.kind]} />
+              <img src={live.narrow.src} width={live.narrow.width} height={live.narrow.height} alt={alts[live.kind]} fetchpriority="high" />
             </picture>
             {live.kind === 'grele' && (
               <Fragment>

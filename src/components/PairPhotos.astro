@@ -17,7 +17,7 @@ const views = [
     <figure>
       <div class="photos__frame">
         <div class="photos__image" style={`--zoom:${view.zoom};--x:${view.ring.x / 100};--y:${view.ring.y / 100};--to-x:${p.ring.x / 100};--to-y:${p.ring.y / 100}`}>
-          <Picture src={photo(`${p.id}-${view.file}`)} formats={['avif', 'webp']} widths={[393, 524]} sizes={sizes} alt={view.alt} loading={first ? 'eager' : 'lazy'} />
+          <Picture src={photo(`${p.id}-${view.file}`)} formats={['avif', 'webp']} widths={[393, 524]} sizes={sizes} alt={view.alt} loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : undefined} />
           <svg class:list={['ring marker', i && 'ring--after']} viewBox="-8 -8 116 116" preserveAspectRatio="none" aria-hidden="true"
             style={`left:${view.ring.x - view.ring.rx * 1.16}%;top:${view.ring.y - view.ring.ry * 1.16}%;width:${view.ring.rx * 2.32}%;height:${view.ring.ry * 2.32}%;rotate:${view.ring.turn}deg`}>
             <path d="M52 3C24 2 2 22 3 51c1 28 22 47 50 46 27-1 45-22 44-48C96 21 75 4 45 7" />
