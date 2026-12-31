@@ -1,46 +1,83 @@
 ---
-import { Menu, Phone, X } from '@lucide/astro';
+import { ChevronDown, Menu, Phone, X } from '@lucide/astro';
 import Mark from './Mark.astro';
+import { groups, services } from '../data/services';
 import { nav, site } from '../data/site';
+import { langOf, ui } from '../data/ui';
 const path = Astro.url.pathname;
+const lang = langOf(path);
+const words = ui[lang];
+const t = words.header;
 const current = (href: string) => (path === href ? 'page' : undefined);
+const inside = services.some((s) => path === `/${s.slug}/`);
+const columns = Object.entries(groups).map(([id, label]) => ({ label, items: services.filter((s) => s.group === id) }));
+// L'autre langue porte son propre nom, celui qui la lit le reconnaît
+const other = lang === 'en' ? { label: 'Français', href: '/', lang: 'fr' } : { label: 'English', href: '/en/', lang: 'en' };
+// La page en anglais tient seule, son menu mène à ses parties
+const links = lang === 'en'
+  ? [{ label: 'Services', href: '#liste' }, { label: 'Insurance', href: '#etapes-1' }, { label: 'Find us', href: '#venir' }]
+  : nav;
 ---
 
 <header class="header" data-header>
   <div class="grid header__grid">
-    <a class="brand" href="/" aria-label="Carrosserie Paris Car, accueil" aria-current={current('/')}>
+    <a class="brand" href="/" aria-label={t.home} aria-current={current('/')}>
       <Mark /><span>Paris Car</span>
     </a>
-    <nav class="nav" aria-label="Navigation principale">
+    <nav class="nav" aria-label={t.main}>
       <ul>
-        {nav.map((item) => <li><a href={item.href} aria-current={current(item.href)}><span>{item.label}</span></a></li>)}
+        {lang === 'fr' && (
+          <li><button type="button" popovertarget="menu-services" aria-current={inside ? 'true' : undefined} data-services><span>{t.services}</span><ChevronDown size={16} stroke-width={1.5} aria-hidden="true" /></button></li>
+        )}
+        {links.map((item) => <li><a href={item.href} aria-current={current(item.href)}><span>{item.label}</span></a></li>)}
+        <li><a href={other.href} lang={other.lang} hreflang={other.lang}><span>{other.label}</span></a></li>
       </ul>
     </nav>
+    {lang === 'fr' && (
+      <div class="all" id="menu-services" popover>
+        <nav class="all__grid" aria-label={t.services}>
+          {columns.map((column) => (
+            <div>
+              <p class="muted">{column.label}</p>
+              <ul>{column.items.map((s) => <li><a href={`/${s.slug}/`} aria-current={current(`/${s.slug}/`)}>{s.name}</a></li>)}</ul>
+            </div>
+          ))}
+        </nav>
+        <button class="close" type="button" popovertarget="menu-services" popovertargetaction="hide" aria-label={t.closeServices}><X size={16} stroke-width={1.5} aria-hidden="true" /></button>
+      </div>
+    )}
     <a class="btn btn--small btn--quiet header__call" href={site.phone.href}>
-      <Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}
+      <Phone size={16} stroke-width={1.5} aria-hidden="true" />{words.phone}
     </a>
     <button class="header__menu" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
-      <Menu size={16} stroke-width={1.5} aria-hidden="true" />Menu
+      <Menu size={16} stroke-width={1.5} aria-hidden="true" />{t.menu}
     </button>
   </div>
 </header>
 
-<dialog class="menu" id="menu" aria-label="Menu" data-menu>
+<dialog class="menu" id="menu" aria-label={t.menu} data-menu>
   <div class="menu__top">
-    <span class="medium">Menu</span>
-    <button class="menu__close" type="button" aria-label="Fermer le menu" data-menu-close>
+    <span class="medium">{t.menu}</span>
+    <button class="close" type="button" aria-label={t.close} data-menu-close>
       <X size={16} stroke-width={1.5} aria-hidden="true" />
     </button>
   </div>
-  <nav aria-label="Navigation du menu">
+  <nav aria-label={t.inMenu}>
     <ul>
-      <li><a class="t-title" href="/" aria-current={current('/')}>Accueil</a></li>
-      {nav.map((item) => <li><a class="t-title" href={item.href} aria-current={current(item.href)}>{item.label}</a></li>)}
+      {lang === 'fr' && <li><a class="t-title" href="/" aria-current={current('/')}>{t.start}</a></li>}
+      {lang === 'fr' && (
+        <li class="menu__services">
+          <p class="muted">{t.services}</p>
+          <ul>{services.map((s) => <li><a href={`/${s.slug}/`} aria-current={current(`/${s.slug}/`)}>{s.menu}</a></li>)}</ul>
+        </li>
+      )}
+      {links.map((item) => <li><a class="t-title" href={item.href} aria-current={current(item.href)}>{item.label}</a></li>)}
+      <li><a class="t-title" href={other.href} lang={other.lang} hreflang={other.lang}>{other.label}</a></li>
     </ul>
   </nav>
   <p class="menu__foot">
-    <a class="medium" href={site.phone.href}>{site.phone.label}</a><br />
-    <span class="muted">{site.hoursLabel}</span>
+    <a class="medium" href={site.phone.href}>{words.phone}</a><br />
+    <span class="muted">{words.hours}</span>
   </p>
 </dialog>
 
@@ -54,7 +91,7 @@ const current = (href: string) => (path === href ? 'page' : undefined);
     transition: translate 250ms var(--ease-out);
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(html.header-away) .header:not(:focus-within) { translate: 0 -100%; }
+    :global(html.header-away) .header:not(:focus-within, :has(:popover-open)) { translate: 0 -100%; }
   }
   .header__grid { align-items: center; height: var(--header); }
   .brand {
@@ -85,15 +122,17 @@ const current = (href: string) => (path === href ? 'page' : undefined);
     transition: scale 160ms var(--ease-out);
   }
   .header__menu:active { scale: 0.97; }
+  .close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-in); transition: scale 160ms var(--ease-out), background-color 150ms ease; }
+  .close:active { scale: 0.97; }
 
-  @media (min-width: 1120px) {
+  @media (min-width: 900px) {
     .brand { grid-column: 1 / span 4; }
     .header__menu { display: none; }
-    .nav { display: block; grid-column: 5 / span 6; }
-    .nav ul { display: flex; gap: clamp(16px, 1.7vw, 24px); }
-    .nav a { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 40px; font-weight: 500; transition: scale 160ms var(--ease-out); }
-    .nav a:active { scale: 0.97; }
-    .nav a[aria-current]::after {
+    .nav { display: block; grid-column: 5 / span 5; }
+    .nav ul { display: flex; gap: clamp(16px, 2vw, 32px); }
+    .nav :is(a, button) { position: relative; isolation: isolate; display: flex; align-items: center; gap: 4px; min-height: 40px; font-weight: 500; white-space: nowrap; transition: scale 160ms var(--ease-out); }
+    .nav :is(a, button):active { scale: 0.97; }
+    .nav [aria-current]::after {
       content: '';
       position: absolute;
       left: 0;
@@ -103,7 +142,7 @@ const current = (href: string) => (path === href ? 'page' : undefined);
       border-radius: 1px;
       background: var(--paint);
     }
-    .nav a::before {
+    .nav :is(a, button)::before {
       content: '';
       position: absolute;
       inset: 0 -8px;
@@ -113,11 +152,47 @@ const current = (href: string) => (path === href ? 'page' : undefined);
       clip-path: inset(0 100% 0 0 round var(--radius-in));
       transition: clip-path 160ms var(--ease-out);
     }
-    .header__call { display: inline-flex; grid-column: 11 / span 2; justify-self: end; }
+    /* La même flèche que les questions, pliée puis redressée quand la liste est ouverte */
+    .nav button :global(path) { transform-box: view-box; transform-origin: 50% 50%; vector-effect: non-scaling-stroke; transition: transform 200ms var(--ease-out); }
+    .header:has(:popover-open) .nav button :global(path) { transform: scaleY(0.001); }
+    .header__call { display: inline-flex; grid-column: 10 / -1; justify-self: end; }
   }
   @media (hover: hover) and (pointer: fine) {
-    .nav a:hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 250ms; }
+    .nav :is(a, button):hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 250ms; }
+    .close:hover { background: var(--lamp); }
   }
+
+  /* La liste des services, sous l'en-tête, sur les trois lignes de la page. Elle grandit depuis son bouton. */
+  .all {
+    position: fixed;
+    inset: calc(var(--header) - 4px) var(--margin) auto;
+    width: auto;
+    max-height: calc(100dvh - var(--header) - 16px);
+    margin: 0;
+    padding: 8px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--light);
+    color: var(--steel);
+    box-shadow: var(--lift);
+    overflow: auto;
+    transform-origin: 36% 0;
+    --closed: scale(0.98);
+    opacity: 0;
+    transform: var(--closed);
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), overlay 160ms allow-discrete, display 160ms allow-discrete;
+  }
+  .all:popover-open { opacity: 1; transform: none; transition-duration: 200ms; }
+  @starting-style { .all:popover-open { opacity: 0; transform: var(--closed); } }
+  /* Rien ne bouge au clavier */
+  .header:has(.nav button:focus-visible) .all, .nav button:focus-visible :global(path) { transition: none; }
+  @supports not selector(:popover-open) { .all { display: none; } }
+  /* Le texte des colonnes tombe sur les lignes 5 et 9 de la page, sous « Services ». `--third` va d'une ligne à l'autre. */
+  .all__grid { --third: calc((100% + 16px + var(--gutter)) / 3); display: grid; grid-template-columns: calc(var(--third) - 24px - var(--gutter)) calc(var(--third) - var(--gutter)) minmax(0, 1fr); gap: var(--gutter); }
+  .all__grid p { padding: 8px 16px; }
+  .all__grid a { display: flex; align-items: center; min-height: 40px; padding: 4px 16px; border-radius: var(--radius-in); font-weight: 500; }
+  .all .close { position: absolute; top: 8px; right: 8px; }
+  .all a[aria-current], .menu a[aria-current] { color: var(--paint); }
 
   .menu {
     position: fixed;
@@ -145,15 +220,16 @@ const current = (href: string) => (path === href ? 'page' : undefined);
   .menu::backdrop { background: rgb(2 20 43 / 0.32); opacity: 0; transition: opacity 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete; }
   .menu[open]::backdrop { opacity: 1; transition-duration: 250ms; }
   @starting-style { .menu[open]::backdrop { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .menu { --closed: none; } }
+  @media (prefers-reduced-motion: reduce) { .menu, .all { --closed: none; } }
   .menu__top { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px 16px; }
-  .menu__close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-in); transition: scale 160ms var(--ease-out), background-color 150ms ease; }
-  .menu__close:active { scale: 0.97; }
   .menu li a { display: block; padding: 8px 16px; border-radius: var(--radius-in); }
-  .menu a[aria-current] { color: var(--paint); }
-  .menu__foot { padding: 24px 16px 16px; }
+  /* Neuf services sur deux colonnes, le menu tient dans un petit écran */
+  .menu__services p { padding: 8px 16px 0; }
+  .menu__services ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 8px 8px; }
+  .menu__services li a { display: flex; align-items: center; min-height: 44px; padding: 4px 8px; font-weight: 500; }
+  .menu__foot { padding: 16px 16px 16px; }
   .menu__foot a { display: inline-block; padding-block: 4px; }
   @media (hover: hover) and (pointer: fine) {
-    .menu__close:hover, .menu li a:hover { background: var(--lamp); }
+    .menu li a:hover, .all a:hover { background: var(--lamp); }
   }
 </style>

@@ -4,7 +4,9 @@ import '../styles/base.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ActionBar from '../components/ActionBar.astro';
+import { business } from '../data/schema';
 import { site } from '../data/site';
+import { langOf, ui } from '../data/ui';
 
 interface Props {
   title: string;
@@ -12,8 +14,12 @@ interface Props {
   noindex?: boolean;
   /** Où mène « Envoyer une photo » dans la barre du téléphone. Sans valeur, la barre propose d'appeler et l'itinéraire. */
   photoTarget?: string;
+  /** Ce que la page apprend aux moteurs, en plus de la fiche de l'atelier. */
+  data?: object[];
 }
-const { title, description, noindex = false, photoTarget } = Astro.props;
+const { title, description, noindex = false, photoTarget, data = [] } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = ui[lang];
 // Tant que le site n'est pas officiel, les liens partagés mènent à l'aperçu. Sinon son image manquerait dans la conversation.
 const preview = import.meta.env.VERCEL_PROJECT_PRODUCTION_URL;
 const origin = !site.indexable && preview ? `https://${preview}` : site.url;
@@ -21,34 +27,15 @@ const canonical = new URL(Astro.url.pathname, origin).href;
 const image = new URL('/og.jpg', origin).href;
 const robots = site.indexable && !noindex ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
 
-const business = {
-  '@context': 'https://schema.org',
-  '@type': 'AutoBodyShop',
-  '@id': `${site.url}/#atelier`,
-  name: site.name,
-  url: site.url,
-  image,
-  telephone: site.phone.intl,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: site.address.street,
-    postalCode: site.address.postalCode,
-    addressLocality: site.address.city,
-    addressCountry: 'FR',
-  },
-  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
-  openingHoursSpecification: {
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-    opens: site.hours.open,
-    closes: site.hours.close,
-  },
-  sameAs: [site.instagram],
-};
+// L'accueil et la page en anglais se disent la même chose, chacune dans sa langue
+const twin = Astro.url.pathname === '/' || Astro.url.pathname === '/en/';
+const facts = [business(image, Astro.url.pathname === '/'), ...data];
+// La mesure d'audience ne tourne que sur le site en ligne, jamais sur un aperçu ni en local. Voir « Vos données » dans les mentions légales.
+const measured = import.meta.env.VERCEL_ENV === 'production';
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -56,13 +43,20 @@ const business = {
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
     <link rel="canonical" href={canonical} />
+    {twin && (
+      <Fragment>
+        <link rel="alternate" hreflang="fr" href={new URL('/', origin).href} />
+        <link rel="alternate" hreflang="en" href={new URL('/en/', origin).href} />
+        <link rel="alternate" hreflang="x-default" href={new URL('/', origin).href} />
+      </Fragment>
+    )}
     <meta name="theme-color" content="#f1f3f0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/mona-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content={t.locale} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -70,12 +64,12 @@ const business = {
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Reflet d’une lampe à bandes dans une tôle bleue, tordu par une bosse" />
+    <meta property="og:image:alt" content={t.image} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
-    <script type="application/ld+json" set:html={JSON.stringify(business)} is:inline />
+    {facts.map((fact) => <script type="application/ld+json" set:html={JSON.stringify(fact)} is:inline />)}
     <script is:inline>
       // Une transition de page interrompue n'est pas une erreur, on évite qu'elle remonte en console
       addEventListener('unhandledrejection', (e) => { if (/view ?transition|transition was/i.test(e.reason?.message ?? '')) e.preventDefault(); });
@@ -86,10 +80,19 @@ const business = {
         document.documentElement.classList.toggle('back', !!e.viewTransition && trip?.navigationType === 'traverse' && !!trip.from && trip.entry.index < trip.from.index);
       });
     </script>
-    <slot name="head" />
+    {measured && (
+      <Fragment>
+        <script is:inline>
+          window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+          // Le visiteur peut refuser d'être compté, depuis les mentions légales
+          va('beforeSend', (event) => { try { if (localStorage.getItem('sans-mesure')) return null; } catch {} return event; });
+        </script>
+        <script is:inline defer src="/_vercel/insights/script.js"></script>
+      </Fragment>
+    )}
   </head>
   <body>
-    <a class="skip" href="#main">Aller au contenu</a>
+    <a class="skip" href="#main">{t.skip}</a>
     <div class="page">
       <div class="page__light" aria-hidden="true"></div>
       <Header />

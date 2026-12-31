@@ -2,13 +2,37 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": true,
   "redirects": [
-    { "source": "/mentionslgales{/}?", "destination": "/mentions-legales/", "permanent": true }
+    {
+      "source": "/mentionslgales{/}?",
+      "destination": "/mentions-legales/",
+      "permanent": true
+    },
+    {
+      "source": "/pneus-entretien{/}?",
+      "destination": "/pneus/",
+      "permanent": true
+    },
+    {
+      "source": "/nettoyage-restitution{/}?",
+      "destination": "/nettoyage/",
+      "permanent": true
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
-      "has": [{ "type": "host", "value": ".*\\.vercel\\.app" }],
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+      "has": [
+        {
+          "type": "host",
+          "value": ".*\\.vercel\\.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ]
 }

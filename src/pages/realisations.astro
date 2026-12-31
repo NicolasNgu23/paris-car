@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Checker from '../components/Checker.astro';
+import PairPhotos from '../components/PairPhotos.astro';
+import { crumbs } from '../data/schema';
+import { pairs } from '../data/pairs';
+---
+<Base
+  title="Réalisations avant et après, débosselage à Boulogne | Paris Car"
+  description="Aile, capot, portière. Des bosses reprises sans peinture à l’atelier de Boulogne-Billancourt, photographiées avant et après sous la même lampe."
+  photoTarget="#photo"
+  data={[crumbs('Réalisations', '/realisations/')]}
+>
+  <section class="intro" aria-labelledby="titre">
+    <div class="grid">
+      <h1 class="t-display" id="titre">Nos réalisations, avant et&nbsp;après</h1>
+      <p class="intro__lead">Des bosses reprises en <a class="link" href="/debosselage-sans-peinture/">débosselage sans peinture</a>, photographiées à l’atelier. Suivez les lignes de la lampe. Elles se tordent sur le défaut, puis elles coulent sans accroc.</p>
+    </div>
+  </section>
+
+  {pairs.map((p, i) => (
+    <article class="case section section--near" id={p.id} aria-labelledby={`cas-${p.id}`} data-case>
+      <div class="grid">
+        <div class="case__text">
+          <h2 class="t-title" id={`cas-${p.id}`}>{p.part}</h2>
+          <p class="t-prose">{p.note} <span class="muted">{p.place}</span></p>
+        </div>
+        <div class="case__photos"><PairPhotos pair={p} sizes="(min-width: 900px) 31vw, 92vw" first={i === 0} /></div>
+      </div>
+    </article>
+  ))}
+
+  <Checker heading="Et la vôtre ?" intro="Dites-nous où elle est et si la peinture a tenu. Vous avez tout de suite un premier avis." />
+</Base>
+
+<style>
+  .intro { padding-block: 24px 8px; }
+  h1, .intro__lead, .case__text, .case__photos { grid-column: 1 / -1; }
+  .intro__lead { margin-top: 12px; }
+  .case .t-prose { margin-top: 8px; }
+  .case__photos { --photos-pad: 0px; margin-top: 16px; }
+  /* Au téléphone, une photo sous l'autre, centrée sur la bosse. Côte à côte, on ne la verrait plus. */
+  @media (max-width: 599px) {
+    .case__photos { --photos-columns: minmax(0, 1fr); --photos-ratio: 4 / 3; --photos-to-y: 0.5; --photos-radius: var(--radius); }
+  }
+  @media (min-width: 900px) {
+    .intro { padding-block: 40px 24px; }
+    h1 { grid-column: 1 / span 11; }
+    .intro__lead { grid-column: 5 / span 8; margin-top: 40px; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.015em; }
+    /* Le texte reste à côté des photos pendant qu'on les regarde */
+    .case__text { grid-column: 1 / span 4; position: sticky; top: calc(var(--header) + 24px); align-self: start; padding-right: 24px; }
+    .case .t-prose { margin-top: 16px; }
+    .case__photos { --photos-gap: var(--gutter); --photos-radius: var(--radius); --photos-ratio: auto; --photos-height: clamp(360px, 68svh, 640px); grid-column: 5 / -1; margin-top: 0; }
+  }
+</style>
+
+<script>
+  // Le cercle se trace une fois, quand la bosse qu'il entoure est à l'écran
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.closest<HTMLElement>('[data-case]')!.dataset.seen = '';
+    seen.unobserve(e.target);
+  }), { threshold: 0.6 });
+  document.querySelectorAll('[data-case] figure:first-child .ring').forEach((ring) => seen.observe(ring));
+</script>

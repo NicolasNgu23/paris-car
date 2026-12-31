@@ -1,18 +1,25 @@
 ---
-// Le questionnaire bosse. Une zone, une cause, l'état de la peinture, et le message est prêt.
+// Le questionnaire sur la voiture. Une zone, une cause, l'état de la peinture, et le message est prêt.
 import Result from './Result.astro';
 import Tool from './Tool.astro';
-import { causes, message, paints, subjects, verdict, zones, type Subject } from '../data/checker';
+import * as french from '../data/checker';
+import * as english from '../data/checker-en';
+import { langOf, ui } from '../data/ui';
+import type { Subject } from '../data/checker';
 interface Props { heading?: string; intro?: string; subject?: Subject; cause?: string }
 const {
-  heading = 'Votre bosse part‑elle sans peinture ?',
+  heading = 'Votre bosse part‑elle sans peinture\u00a0?',
   intro = 'Trois réponses, un premier avis et un message prêt pour l’atelier. Vous ajoutez le modèle et la photo.',
   subject = 'bosse',
   cause,
 } = Astro.props;
-const start = verdict({ cause });
-const first = message({ cause }, subject);
-const ask = subjects[subject];
+const lang = langOf(Astro.url.pathname);
+const t = ui[lang].checker;
+const words = lang === 'en' ? english : french;
+const form = lang === 'en' ? english.form : french.forms[subject];
+const { zones } = french;
+const start = words.verdict({ cause }, subject);
+const first = words.message({ cause }, subject);
 // Les zones de côté sont étroites, leur surface tactile déborde vers l'extérieur
 const sides: Record<string, [number, number]> = {
   'aile-avant': [52, 88], 'portiere-avant': [140, 78], 'portiere-arriere': [219, 82], 'aile-arriere': [302, 86],
@@ -26,11 +33,11 @@ const reach = zones.flatMap((z) => {
 
 <Tool heading={heading} intro={intro} data-checker data-subject={subject}>
   <fieldset class="tool__first" slot="first">
-    <legend class="t-heading">{ask.where}</legend>
-    <p class="car__picked" data-picked>Choisissez la zone sur la voiture</p>
+    <legend class="t-heading">{form.where}</legend>
+    <p class="car__picked" data-picked>{t.pick}</p>
     <div class="car">
-      <span class="car__end car__end--front t-small" aria-hidden="true">Avant</span>
-      <span class="car__end car__end--back t-small" aria-hidden="true">Arrière</span>
+      <span class="car__end car__end--front t-small" aria-hidden="true">{t.front}</span>
+      <span class="car__end car__end--back t-small" aria-hidden="true">{t.back}</span>
       <svg viewBox="16 0 168 424" aria-hidden="true">
         <g class="car__wheels"><rect x="20" y="66" width="10" height="44" rx="4" /><rect x="170" y="66" width="10" height="44" rx="4" /><rect x="20" y="318" width="10" height="44" rx="4" /><rect x="170" y="318" width="10" height="44" rx="4" /></g>
         <path class="car__glass" d="M48 134c14-7 31-10 52-10s38 3 52 10l-9 34c-12-4-26-6-43-6s-31 2-43 6z" />
@@ -40,21 +47,21 @@ const reach = zones.flatMap((z) => {
         {zones.map((z) => <path class="car__zone" d={z.d} data-zone={z.id} />)}
       </svg>
       {zones.map((z) => (
-        <input class="car__radio" type="radio" name="zone" value={z.id} aria-label={z.label} style={`left:${((z.at[0] - 16) / 168) * 100}%;top:${(z.at[1] / 424) * 100}%`} />
+        <input class="car__radio" type="radio" name="zone" value={z.id} aria-label={words.labelOf(z.id)} style={`left:${((z.at[0] - 16) / 168) * 100}%;top:${(z.at[1] / 424) * 100}%`} />
       ))}
     </div>
   </fieldset>
 
   <fieldset>
-    <legend class="t-heading">{ask.origin}</legend>
+    <legend class="t-heading">{form.origin}</legend>
     <div class="chips">
-      {causes.map((c) => <><label class="chip"><input type="radio" name="cause" value={c.id} checked={c.id === cause} /><span>{c.label}</span></label>{' '}</>)}
+      {form.causes.map((c) => <><label class="chip"><input type="radio" name="cause" value={c.id} checked={c.id === cause} /><span>{c.label}</span></label>{' '}</>)}
     </div>
   </fieldset>
   <fieldset>
-    <legend class="t-heading">Et la peinture, sous le doigt ?</legend>
+    <legend class="t-heading">{form.feel}</legend>
     <div class="chips">
-      {paints.map((p) => <><label class="chip"><input type="radio" name="paint" value={p.id} /><span>{p.label}</span></label>{' '}</>)}
+      {form.paints.map((p) => <><label class="chip"><input type="radio" name="paint" value={p.id} /><span>{p.label}</span></label>{' '}</>)}
     </div>
   </fieldset>
 
@@ -88,7 +95,8 @@ const reach = zones.flatMap((z) => {
 </style>
 
 <script>
-  import { message, verdict, zones, type Answers, type Subject } from '../data/checker';
+  import * as french from '../data/checker';
+  import type { Answers, Subject } from '../data/checker';
   import { mountResult } from '../scripts/result';
 
   const form = document.querySelector<HTMLFormElement>('[data-checker]');
@@ -97,15 +105,16 @@ const reach = zones.flatMap((z) => {
     const shapes = [...form.querySelectorAll<SVGPathElement>('[data-zone]')];
     const picked = $<HTMLElement>('[data-picked]');
     const subject = form.dataset.subject as Subject;
-    const nameOf = (id?: string) => zones.find((z) => z.id === id)?.label;
+    // Les mots anglais ne se chargent que sur la page en anglais
+    const { labelOf, message, verdict } = document.documentElement.lang === 'en' ? await import('../data/checker-en') : french;
     const hint = picked.textContent!;
-    const say = (id?: string) => { picked.textContent = nameOf(id) ?? hint; picked.toggleAttribute('data-set', !!id); };
+    const say = (id?: string) => { picked.textContent = labelOf(id) ?? hint; picked.toggleAttribute('data-set', !!id); };
     const result = mountResult(form);
 
     const read = (): Answers => Object.fromEntries(new FormData(form));
     const update = () => {
       const answers = read();
-      result(verdict(answers), message(answers, subject));
+      result(verdict(answers, subject), message(answers, subject));
       say(answers.zone);
       shapes.forEach((s) => s.toggleAttribute('data-on', s.dataset.zone === answers.zone));
     };

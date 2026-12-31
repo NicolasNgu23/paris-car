@@ -26,8 +26,24 @@ if (missing) {
     )}
     <section>
       <h2 class="t-heading">Vos données</h2>
-      <p class="t-prose">Ce site ne dépose aucun cookie, ne mesure pas votre visite et n’enregistre rien de ce que vous saisissez. Le message sur votre bosse part de votre propre téléphone. L’atelier s’en sert pour vous répondre et établir un devis.</p>
+      <p class="t-prose">Ce site ne dépose aucun cookie et n’enregistre rien de ce que vous saisissez. Le message sur votre voiture part de votre propre téléphone. L’atelier s’en sert pour vous répondre et établir un devis.</p>
+      <p class="t-prose">Il compte les pages vues, les appels, les SMS et les itinéraires demandés, pour savoir ce qui sert. La mesure est faite par Vercel, notre hébergeur, aux États-Unis. Il reçoit la page, le site d’où vous venez, la ville approximative, l’appareil et le navigateur. Votre visite porte un code calculé pour l’occasion, effacé au bout de 24&nbsp;heures. Il ne permet ni de vous reconnaître, ni de vous suivre ailleurs.</p>
+      <p class="refuse" data-refuse hidden><button class="btn btn--quiet btn--small" type="button">Ne pas compter mes visites</button> <span class="muted" role="status"></span></p>
       <p class="t-prose">Pour consulter ou faire effacer les informations vous concernant, écrivez à l’atelier, à l’adresse ci-dessus. Vous pouvez aussi saisir la <a class="link" href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
+    </section>
+    <section id="pieces">
+      <h2 class="t-heading">Pièces issues de l’économie circulaire</h2>
+      <p class="t-prose">Pour l’entretien ou la réparation d’une voiture ou d’une camionnette, vous pouvez choisir des pièces issues de l’économie circulaire à la place de pièces neuves. Ce sont soit des pièces de réemploi, qui viennent d’un centre de véhicules hors d’usage agréé par l’État, soit des pièces remises en état selon les règles du fabricant, dites en échange standard.</p>
+      <p class="t-prose">Les pièces concernées sont</p>
+      <ul class="t-prose">
+        <li>la carrosserie amovible, comme une portière, une aile, un capot ou un pare-chocs,</li>
+        <li>les garnitures intérieures et la sellerie,</li>
+        <li>les vitres qui ne sont pas collées,</li>
+        <li>les optiques, donc les phares et les feux,</li>
+        <li>les pièces mécaniques ou électroniques, sauf celles des trains roulants, de la direction, du freinage et des liaisons au sol assemblées, soumises à l’usure et non démontables.</li>
+      </ul>
+      <p class="t-prose">L’atelier n’est pas tenu d’en proposer quand la réparation est gratuite, sous garantie ou faite dans le cadre d’un rappel, quand la pièce n’est pas disponible dans un délai compatible avec la réparation, ou quand il estime qu’elle présente un risque important pour l’environnement, la santé publique ou la sécurité routière.</p>
+      <p class="t-prose">Dites-le quand vous demandez le devis, votre choix y est noté par écrit. Articles L224‑67 et R224‑22 à R224‑25 du Code de la consommation, arrêté du 8&nbsp;octobre 2018.</p>
     </section>
     <section>
       <h2 class="t-heading">Médiation</h2>
@@ -43,5 +59,32 @@ if (missing) {
   .legal { padding-block: 24px var(--section); row-gap: 40px; }
   h1, section { grid-column: 1 / -1; }
   section .t-prose { margin-top: 8px; }
+  ul { padding-left: 16px; list-style: disc; }
+  li + li { margin-top: 4px; }
+  li::marker { color: var(--muted); }
+  .refuse { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
   @media (min-width: 900px) { .legal { padding-top: 40px; row-gap: 64px; } section { grid-column: 5 / span 6; } }
 </style>
+
+<script>
+  // Le refus est gardé dans ce navigateur, et nulle part ailleurs. C'est la seule chose que le site y écrit.
+  const row = document.querySelector<HTMLElement>('[data-refuse]');
+  const button = row?.querySelector('button');
+  const status = row?.querySelector('span');
+  try {
+    const key = 'sans-mesure';
+    const show = () => {
+      const off = !!localStorage.getItem(key);
+      button!.textContent = off ? 'Compter de nouveau mes visites' : 'Ne pas compter mes visites';
+      status!.textContent = off ? 'C’est noté dans ce navigateur, vos visites ne sont plus comptées.' : '';
+    };
+    if (row && button) {
+      show();
+      row.hidden = false;
+      button.addEventListener('click', () => {
+        if (localStorage.getItem(key)) localStorage.removeItem(key); else localStorage.setItem(key, '1');
+        show();
+      });
+    }
+  } catch { /* stockage refusé par le navigateur, le bouton reste caché */ }
+</script>

@@ -2,13 +2,16 @@
 import { ChevronDown } from '@lucide/astro';
 import type { Question } from '../data/services';
 import { site } from '../data/site';
+import { langOf, ui } from '../data/ui';
 interface Props { items: Question[] }
 const { items } = Astro.props;
+const words = ui[langOf(Astro.url.pathname)];
+const t = words.questions;
 ---
 {items.length > 0 && (
 <section class="questions section section--near" aria-labelledby="questions">
   <div class="grid">
-    <h2 class="t-title" id="questions">Vos questions</h2>
+    <h2 class="t-title" id="questions">{t.title}</h2>
 
     {/* La première est ouverte, on voit tout de suite comment ça marche. On peut en ouvrir plusieurs. */}
     <div class="questions__list">
@@ -27,9 +30,9 @@ const { items } = Astro.props;
     </div>
 
     <p class="questions__other">
-      <span class="medium">La vôtre n’est pas là&nbsp;?</span><br />
-      Appelez le&nbsp;<a class="link nowrap" href={site.phone.href}>{site.phone.label}</a><br />
-      <span class="status muted" data-status>{site.hoursLabel}</span>
+      <span class="medium">{t.other}</span><br />
+      {t.call}&nbsp;<a class="link nowrap" href={site.phone.href}>{words.phone}</a><br />
+      <span class="status muted" data-status>{words.hours}</span>
     </p>
   </div>
 </section>

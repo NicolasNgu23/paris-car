@@ -39,6 +39,7 @@ export const site = {
       {
         id: 'jerome', author: 'Jérôme R.', about: 'quatre pneus', date: 'décembre\u00a02026',
         text: 'J’ai commandé hier matin quatre pneus auprès d’une centrale d’achat bien connue. Les pneus ont été réceptionnés dès ce matin par le garage Paris car. Le montage a été effectué en début d’après-midi. Qui dit mieux\u00a0? […]',
+        short: 'Le montage a été effectué en début d’après-midi. Qui dit mieux\u00a0?',
       },
       {
         id: 'dragan', author: 'Dragan M.', about: 'une bosse sur la portière', date: 'novembre\u00a02025',
@@ -54,7 +55,20 @@ export const site = {
   },
   directions:
     'https://www.google.com/maps/dir/?api=1&destination=57+rue+Thiers+92100+Boulogne-Billancourt',
+  // Par la route, depuis la mairie de la ville, ou depuis la porte de Saint-Cloud pour Paris. Calculé avec OpenStreetMap le 31 décembre 2026.
+  near: [
+    { city: 'Paris 16e', from: 'porte de Saint-Cloud', km: 1, way: 'Avenue Édouard Vaillant, puis la rue Thiers à droite' },
+    { city: 'Saint-Cloud', km: 3, way: 'Pont de Saint-Cloud, puis route de la Reine' },
+    { city: 'Issy-les-Moulineaux', km: 3, way: 'Pont d’Issy, puis boulevard de la République' },
+    { city: 'Sèvres', km: 3, way: 'Pont de Sèvres, puis tout droit jusqu’à la rue Thiers' },
+    { city: 'Meudon', km: 5, way: 'Pont de Sèvres, puis tout droit jusqu’à la rue Thiers' },
+  ] as { city: string; from?: string; km: number; way: string }[],
   instagram: 'https://www.instagram.com/carrosserie.paris.car/',
+  // Les autres fiches de l'atelier, même nom, même adresse, même numéro. Pour les moteurs de recherche.
+  listings: [
+    'https://www.pagesjaunes.fr/pros/64759570',
+    'https://www.mekago.fr/garages/carrosserie-paris-car-boulogne-billancourt',
+  ],
   legal: {
     form: 'SAS au capital de 1 000 €',
     siren: '985 181 528',
@@ -73,11 +87,8 @@ export const site = {
   },
 } as const;
 
+// Les pages hors services. Les services sont rangés dans services.ts.
 export const nav = [
-  { label: 'Débosselage', href: '/debosselage-sans-peinture/' },
-  { label: 'Grêle', href: '/grele/' },
-  { label: 'Carrosserie', href: '/carrosserie-peinture/' },
-  { label: 'Pneus', href: '/pneus-entretien/' },
-  { label: 'Nettoyage', href: '/nettoyage-restitution/' },
+  { label: 'Réalisations', href: '/realisations/' },
   { label: 'Contact', href: '/contact/' },
 ] as const;

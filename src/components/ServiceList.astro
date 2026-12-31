@@ -4,35 +4,42 @@ import { ArrowRight } from '@lucide/astro';
 import { services, type Service } from '../data/services';
 import bosse from '../assets/photos/aile-arriere-avant.jpg';
 import equilibrage from '../assets/photos/equilibrage.jpg';
+import portiere from '../assets/photos/portiere-apres.jpg';
+import roue from '../assets/photos/roue.jpg';
+import vitre from '../assets/photos/vitre.jpg';
 import grele from '../assets/reflets/grele-portrait.webp';
 import fissure from '../assets/reflets/fissure-portrait.webp';
 import lustrage from '../assets/reflets/lustrage-portrait.webp';
-interface Props { except?: string; heading?: string; items?: Service[] }
-const { except, heading = 'Ce qu’on répare au 57\u00a0rue\u00a0Thiers', items = services } = Astro.props;
-const list = items.filter((s) => s.slug !== except);
+import rayure from '../assets/reflets/rayure-metal-large.webp';
+interface Props { heading?: string; items?: Service[]; /** Toute la largeur et sans image, en bas d'une page de service. */ wide?: boolean }
+const { heading = 'Ce qu’on fait au 57\u00a0rue\u00a0Thiers', items: list = services, wide = false } = Astro.props;
 // À la souris, l'image à gauche montre le service pointé. `at` recadre chacune sur son sujet.
 const views: Record<string, { image: ImageMetadata; caption: string; at?: string }> = {
   grele: { image: grele, caption: 'Tôle grêlée, dessin' },
   'carrosserie-peinture': { image: fissure, caption: 'Peinture fendue, dessin' },
-  'pneus-entretien': { image: equilibrage, caption: 'Équilibrage à l’atelier', at: '50% 70%' },
-  'nettoyage-restitution': { image: lustrage, caption: 'Tôle ternie puis polie, dessin' },
+  'rayures-pare-chocs': { image: rayure, caption: 'Rayure jusqu’au métal, dessin' },
+  'pare-brise': { image: vitre, caption: 'Pose d’une vitre', at: '40% 50%' },
+  pneus: { image: equilibrage, caption: 'Équilibrage à l’atelier', at: '50% 70%' },
+  entretien: { image: roue, caption: 'Roue et frein' },
+  nettoyage: { image: lustrage, caption: 'Tôle ternie puis polie, dessin' },
+  'restitution-lld': { image: portiere, caption: 'Portière, après réparation' },
 };
-const swaps = except ? {} : Object.fromEntries(await Promise.all(Object.entries(views).map(async ([slug, view]) => {
+const swaps = wide ? {} : Object.fromEntries(await Promise.all(Object.entries(views).map(async ([slug, view]) => {
   const { src } = await getImage({ src: view.image, format: 'webp', width: Math.min(view.image.width, view.image.width > view.image.height ? 1798 : 880) });
   return [slug, { src, caption: view.caption, at: view.at ?? '50% 50%' }];
 })));
 ---
 
 {list.length > 0 && (
-<section class:list={['services section', except && 'section--near']} id="services" aria-labelledby="services-titre">
+<section class:list={['services section', wide && 'section--near']} id={wide ? undefined : 'services'} aria-labelledby="services-titre">
   <div class="grid">
-    {!except && (
+    {!wide && (
       <figure class="services__photo" data-views={JSON.stringify(swaps)}>
         <Picture src={bosse} formats={['avif', 'webp']} widths={[393, 524]} sizes="(min-width: 900px) 32vw, 92vw" alt="Aile arrière bleue sous la lampe, une petite bosse tord la ligne du bas" loading="lazy" />
         <figcaption class="medium" data-caption>Aile arrière, avant réparation</figcaption>
       </figure>
     )}
-    <div class:list={['services__body', except && 'services__body--wide']}>
+    <div class:list={['services__body', wide && 'services__body--wide']}>
       <h2 class="t-title" id="services-titre">{heading}</h2>
       <ul>
         {list.map((s) => (
@@ -67,7 +74,7 @@ const swaps = except ? {} : Object.fromEntries(await Promise.all(Object.entries(
     grid-template-columns: minmax(0, 1fr) 20px;
     gap: 4px 16px;
     align-items: center;
-    padding-block: 20px;
+    padding-block: 16px;
     transition: color 150ms ease, scale 160ms var(--ease-out);
   }
   .service__name { overflow-wrap: anywhere; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.02em; }
@@ -89,12 +96,13 @@ const swaps = except ? {} : Object.fromEntries(await Promise.all(Object.entries(
   .service:active { scale: 0.99; }
 
   @media (min-width: 900px) {
-    .services__photo { grid-column: 1 / span 4; margin: 0; aspect-ratio: auto; min-height: 640px; }
-    .services__photo :global(picture) { position: absolute; inset: 0; } /* la photo prend la hauteur de la liste */
+    /* La liste est longue, la photo l'accompagne pendant qu'on la parcourt */
+    .services__photo { position: sticky; top: calc(var(--header) + 24px); align-self: start; grid-column: 1 / span 4; margin: 0; aspect-ratio: auto; height: min(640px, 100svh - var(--header) - 48px); }
+    .services__photo :global(picture) { position: absolute; inset: 0; }
     .services__body { grid-column: 5 / -1; }
     .services__body--wide { grid-column: 1 / -1; }
     .services__body h2 { margin-bottom: 40px; max-width: none; }
-    .service { grid-template-columns: subgrid; padding-block: 24px; min-height: 100px; }
+    .service { grid-template-columns: subgrid; padding-block: 20px; min-height: 88px; }
     .services__body ul { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--gutter); }
     .services__body--wide ul { grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .services__body li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from '@lucide/astro';
 import PairPhotos from './PairPhotos.astro';
 import { pairs, type Pair } from '../data/pairs';
 interface Props { items?: Pair[] }
-const { items = pairs } = Astro.props;
+const { items = pairs.filter((p) => p.home) } = Astro.props;
 const words = ['', 'Une', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix', 'Onze', 'Douze'];
 const heading = `${words[items.length] ?? items.length} ${items.length > 1 ? 'bosses' : 'bosse'}, avant et\u00a0après`;
 ---
@@ -28,6 +28,7 @@ const heading = `${words[items.length] ?? items.length} ${items.length > 1 ? 'bo
         <span class="muted tabular" data-count aria-hidden="true">1 sur {items.length}</span>
       </div>
       )}
+      <a class="link pairs__all" href="/realisations/">Voir toutes les réalisations</a>
     </div>
 
     <ul class="pairs__track" tabindex="0" aria-label="Photos avant et après, à faire défiler" data-track>
@@ -60,6 +61,7 @@ const heading = `${words[items.length] ?? items.length} ${items.length > 1 ? 'bo
   .pairs__arrows button:active { scale: 0.97; }
   .pairs__arrows button[aria-disabled='true'] { opacity: 0.4; }
   .pairs__arrows span { margin-left: 8px; }
+  .pairs__all { font-weight: 500; }
 
   .pairs__track {
     grid-column: 1 / -1;

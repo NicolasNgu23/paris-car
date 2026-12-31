@@ -16,6 +16,9 @@ export const cas: { id: Cas; label: string }[] = [
 const pireService: Service = {
   slug: 'remplacement-pare-brise-calibrage-camera',
   name: 'Remplacement de pare-brise et calibrage des caméras d’aide à la conduite',
+  menu: 'Pare-brise, vitres, caméras et calibrage',
+  group: 'carrosserie',
+  related: ['pare-brise'],
   summary: 'Pare-brise fissuré, impact dans le champ de vision, caméra de lecture des panneaux ou radar anticollision à recalibrer après la pose, avec prise en charge directe par votre assurance bris de glace.',
   title: 'Pare-brise et calibrage', description: 'Essai',
   h1: 'Remplacement de pare-brise et calibrage des caméras d’aide à la conduite',
@@ -87,7 +90,7 @@ export const jeux: Record<Cas, { services: Service[]; page?: Service; pairs: Pai
   vide: { services: [], pairs: [], google: { ...google, quotes: [] } },
   un: { services: [courtService], page: courtService, pairs: pairs.slice(0, 1), google: { ...google, rating: '5', count: 1, quotes: google.quotes.slice(0, 1) } },
   beaucoup: {
-    services: Array.from({ length: 14 }, (_, i) => ({ ...services[i % 5], slug: `${services[i % 5].slug}-${i}` })),
+    services: Array.from({ length: 24 }, (_, i) => ({ ...services[i % services.length], slug: `${services[i % services.length].slug}-${i}` })),
     pairs: Array.from({ length: 24 }, (_, i) => pairs[i % 6]),
     google: { ...google, count: 1284, quotes: Array.from({ length: 8 }, (_, i) => google.quotes[i % google.quotes.length]) },
   },

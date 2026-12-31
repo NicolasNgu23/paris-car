@@ -3,13 +3,15 @@
 // La seconde photo est prise de plus loin. `zoom` la ramène à l'échelle de la première, au même endroit du cadre.
 import { Picture } from 'astro:assets';
 import type { Pair } from '../data/pairs';
+import { langOf, ui } from '../data/ui';
 interface Props { pair: Pair; sizes: string; first?: boolean }
 const { pair: p, sizes, first = false } = Astro.props;
+const t = ui[langOf(Astro.url.pathname)].pair;
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
 const photo = (name: string) => files[`../assets/photos/${name}.jpg`].default;
 const views = [
-  { file: 'avant', name: 'Avant', ring: p.ring, zoom: 1, alt: `${p.part}, avant. Les lignes de la lampe se tordent sur la bosse` },
-  { file: 'apres', name: 'Après', ring: p.after, zoom: p.zoom, alt: `${p.part}, après réparation. Les lignes sont régulières` },
+  { file: 'avant', name: t.before, ring: p.ring, zoom: 1, alt: t.altBefore(p.part) },
+  { file: 'apres', name: t.after, ring: p.after, zoom: p.zoom, alt: t.altAfter(p.part) },
 ];
 ---
 <div class:list={['photos', first && 'photos--first']}>
@@ -44,7 +46,7 @@ const views = [
     top: clamp(100cqh - var(--h), 100cqh * var(--photos-to-y, var(--to-y)) - var(--h) * var(--y), 0px);
   }
   .photos__image :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  figcaption { padding: 8px 8px 0; font-weight: 500; }
+  figcaption { padding: 8px var(--photos-pad, 8px) 0; font-weight: 500; }
 
   .ring { position: absolute; }
   :global(html.motion) .ring { --turn: 0deg; }

@@ -11,6 +11,7 @@ export function mountResult(form: HTMLElement) {
   const sms = $<HTMLAnchorElement>('[data-sms]');
   const copy = $<HTMLButtonElement>('[data-copy]');
   const copyLabel = $<HTMLElement>('[data-copy-label]');
+  const rest = copyLabel.textContent!;
   const code = $<SVGSVGElement>('[data-code]');
   const version = Number($<HTMLElement>('.result').dataset.version);
   // Le QR code ne sert que là où il se voit, à la souris
@@ -21,16 +22,16 @@ export function mountResult(form: HTMLElement) {
     try {
       await navigator.clipboard.writeText(preview.textContent ?? '');
       copy.dataset.copied = '';
-      copyLabel.textContent = 'Message copié';
+      copyLabel.textContent = copyLabel.dataset.done!;
     } catch {
       const range = document.createRange();
       range.selectNodeContents(preview);
       getSelection()?.removeAllRanges();
       getSelection()?.addRange(range);
-      copyLabel.textContent = 'Message sélectionné';
+      copyLabel.textContent = copyLabel.dataset.selected!;
     }
     clearTimeout(timer);
-    timer = window.setTimeout(() => { delete copy.dataset.copied; copyLabel.textContent = 'Copier le message'; }, 2400);
+    timer = window.setTimeout(() => { delete copy.dataset.copied; copyLabel.textContent = rest; }, 2400);
   });
 
   // La barre du bas s'efface quand les vrais boutons sont à l'écran

@@ -1,26 +1,34 @@
 ---
-import { CircleLetterP, Clock, Coffee, TrainFront } from '@lucide/astro';
+import { CircleLetterP, Clock, Coffee, Milestone, TrainFront } from '@lucide/astro';
 import StreetMap from './StreetMap.astro';
 import { site } from '../data/site';
+import { langOf, ui } from '../data/ui';
 interface Props { as?: 'h1' | 'h2' }
 const { as: Title = 'h2' } = Astro.props;
+const words = ui[langOf(Astro.url.pathname)];
+const t = words.access;
+const rows = [
+  { icon: TrainFront, title: t.metro, text: t.metroText },
+  // La page Contact donne ces distances juste dessous, ville par ville
+  ...(Title === 'h1' ? [] : [{ icon: Milestone, title: t.near, text: t.nearText }]),
+  { icon: CircleLetterP, title: t.park, text: t.parkText },
+  { icon: Coffee, title: t.wait, text: t.waitText },
+];
 ---
 <section class="access section" id="venir" aria-labelledby="venir-titre">
   <div class:list={['grid', Title === 'h1' && 'grid--page']}>
-    <Title class="access__title t-display" id="venir-titre">57 rue Thiers, <span class="access__place">Boulogne-Billancourt</span></Title>
+    <Title class="access__title t-display" id="venir-titre">57 rue Thiers, <span class="access__place">{t.place}</span></Title>
     <div class="access__text">
       <ul>
-        <li><Clock size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium" data-status>{site.hoursLabel}</span><br /><span class="muted">{site.hoursLabel}, sans pause à midi. Fermé le week-end.</span></p></li>
-        <li><TrainFront size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">Marcel Sembat, ligne 9</span><br /><span class="muted">8 minutes à pied. Paris 16e commence à moins d’un kilomètre.</span></p></li>
-        <li><CircleLetterP size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">Parking sur place</span><br /><span class="muted">Déposez la voiture devant l’atelier</span></p></li>
-        <li><Coffee size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">Café et Wi-Fi</span><br /><span class="muted">Si vous attendez votre voiture</span></p></li>
+        <li><Clock size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium" data-status>{words.hours}</span><br /><span class="muted">{t.hours}</span></p></li>
+        {rows.map(({ icon: Icon, title, text }) => <li><Icon size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">{title}</span><br /><span class="muted">{text}</span></p></li>)}
       </ul>
       <div class="access__cta">
-        <a class="btn" href={site.directions} rel="noopener">Voir l’itinéraire</a>
-        <a class="btn btn--quiet" href={site.phone.href}>{site.phone.label}</a>
+        <a class="btn" href={site.directions} rel="noopener">{t.way}</a>{' '}
+        <a class="btn btn--quiet" href={site.phone.href}>{words.phone}</a>
       </div>
     </div>
-    <div class="map" role="img" aria-label="Plan du quartier. L’atelier est rue Thiers, au nord de l’avenue Édouard Vaillant, entre les stations Marcel Sembat et Porte de Saint-Cloud">
+    <div class="map" role="img" aria-label={t.map}>
       <div class="map__plane" aria-hidden="true">
         <StreetMap />
         <span class="map__road t-small" style="left:30%;top:64.200%;rotate:-26deg">Avenue Édouard Vaillant</span>

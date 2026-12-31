@@ -1,28 +1,39 @@
+import type { Subject } from './checker.ts';
+
 /** Une suite d'étapes. `band` pose une image au-dessus, `night` occupe toute la largeur sur fond bleu. */
 export interface Chapter {
   title: string;
-  band?: 'bosse' | 'peinture' | 'lustrage' | 'equilibre';
+  band?: 'bosse' | 'peinture' | 'lustrage' | 'equilibre' | 'rayures' | 'verre';
   night?: 'averse' | 'lignes';
+  /** Des points sans ordre, donc sans numéro. */
+  plain?: boolean;
   items: { title: string; text: string; source?: { label: string; href: string } }[];
 }
 /** `a` répond en une phrase, `more` donne le détail, `link` mène plus loin. */
 export interface Question { q: string; a: string; more?: string; link?: { label: string; href: string } }
+/** Une photo de l'atelier (`file`) ou un dessin (`sheet`), avec sa légende. */
+export type Shot = { alt: string; caption: string } & ({ file: 'equilibrage' | 'pneus' | 'roue' | 'tableau' | 'vitre' } | { sheet: 'eclat' });
 export interface Service {
   slug: string;
   name: string;
+  /** Le nom court du menu, et sa colonne. */
+  menu: string;
+  group: 'carrosserie' | 'entretien' | 'propre';
   summary: string;
   title: string;
   description: string;
   /** La ville est ajoutée par la page, sur sa propre ligne au téléphone. */
   h1: string;
   lead: string;
-  /** Une réparation avant et après, deux photos de l'atelier, ou une tôle dessinée quand aucune photo ne montre le sujet. */
+  /** Une réparation avant et après, deux images, ou une tôle dessinée quand aucune photo ne montre le sujet. */
   pair?: string;
-  photos?: { file: 'equilibrage' | 'pneus'; alt: string; caption: string }[];
-  drawing?: 'grele' | 'fissure' | 'poli';
+  /** Le nom de la pièce réparée, quand la page n'est pas en français. */
+  part?: string;
+  photos?: Shot[];
+  drawing?: 'grele' | 'fissure' | 'poli' | 'rayures';
   note?: string;
-  /** Le questionnaire photo. Absent, la page propose d'appeler. */
-  photo?: { heading: string; intro: string; kind?: 'nettoyage'; subject?: 'bosse' | 'bosses' | 'choc'; cause?: string };
+  /** Le questionnaire. Sans `kind`, celui des bosses. Absent, la page propose d'appeler. */
+  photo?: { heading: string; intro: string; kind?: 'nettoyage' | 'retour' | 'vitre'; subject?: Subject; cause?: string };
   /** Un avis laissé sur Google qui parle de ce service, par son `id` dans site.ts. */
   quote?: string;
   list: string;
@@ -34,18 +45,25 @@ export interface Service {
   /** Les étapes passent avant la liste quand le visiteur doit agir vite. */
   chaptersFirst?: boolean;
   questions: Question[];
+  /** Les pages qui intéressent le même visiteur, par leur `slug`. */
+  related: string[];
 }
+
+/** Les colonnes du menu. */
+export const groups = { carrosserie: 'Carrosserie', entretien: 'Entretien', propre: 'Remise en état' } as const;
 
 export const services: Service[] = [
   {
     slug: 'debosselage-sans-peinture',
     name: 'Débosselage sans peinture',
+    menu: 'Débosselage',
+    group: 'carrosserie',
     summary: 'Coup de portière, choc léger. La peinture d’origine reste.',
     title: 'Débosselage sans peinture à Boulogne-Billancourt | Paris Car',
     description:
-      'Coup de portière ou choc léger, la tôle est redressée sans mastic ni peinture au 57 rue Thiers. Envoyez une photo pour savoir si votre bosse s’y prête.',
+      'Coup de portière ou choc léger, la tôle est redressée sans mastic ni peinture au 57 rue Thiers. Envoyez une photo pour savoir si votre bosse s’y prête.',
     h1: 'Débosselage sans peinture',
-    lead: 'La tôle est repoussée petit à petit jusqu’à retrouver sa forme. La peinture d’origine reste en place, sans mastic ni vernis neuf.',
+    lead: 'Le débosselage sans peinture, ou DSP, repousse la tôle petit à petit jusqu’à ce qu’elle retrouve sa forme. La peinture d’origine reste en place.',
     pair: 'portiere',
     quote: 'dragan',
     photo: { heading: 'Montrez‑nous la vôtre', intro: 'Dites-nous où elle est et si la peinture a tenu. Vous avez tout de suite un premier avis.' },
@@ -63,7 +81,7 @@ export const services: Service[] = [
       title: 'Ce qui demande autre chose',
       items: [
         { text: 'Une peinture craquée ou rayée jusqu’à la tôle.', href: '/carrosserie-peinture/', link: 'Voir carrosserie et peinture' },
-        { text: 'Un pare-chocs. Il est en plastique, il se répare autrement.' },
+        { text: 'Un pare-chocs, il est en plastique.', href: '/rayures-pare-chocs/', link: 'Voir rayures et pare-chocs' },
         { text: 'Un bord plié net ou une tôle étirée, à voir à l’atelier.' },
       ],
     },
@@ -73,7 +91,7 @@ export const services: Service[] = [
         band: 'bosse',
         items: [
           { title: 'On lit la bosse', text: 'La lampe à bandes donne la taille et la profondeur réelles, souvent différentes de ce qu’on croit voir.' },
-          { title: 'On choisit l’accès', text: 'Par l’intérieur de la portière quand c’est possible, sinon par l’extérieur, avec des plots collés puis retirés.' },
+          { title: 'On choisit l’accès', text: 'Le débosseleur passe par l’intérieur de la portière quand c’est possible. Sinon il tire de l’extérieur, avec des plots collés puis retirés.' },
           { title: 'On contrôle', text: 'Même lampe, même angle. Tant qu’une ligne ondule, on continue.' },
         ],
       },
@@ -111,10 +129,13 @@ export const services: Service[] = [
         more: 'Mal placée, une ventouse laisse un pli ou une pointe, plus longs à reprendre que la bosse de départ. Et un sèche-cheveux trop près abîme la peinture.',
       },
     ],
+    related: ['grele', 'rayures-pare-chocs', 'restitution-lld'],
   },
   {
     slug: 'grele',
     name: 'Réparation après la grêle',
+    menu: 'Grêle',
+    group: 'carrosserie',
     summary: 'Toit, capot, coffre. Chaque creux est repoussé, la peinture reste si elle a tenu.',
     title: 'Voiture grêlée à Boulogne-Billancourt, réparation | Paris Car',
     description:
@@ -137,13 +158,13 @@ export const services: Service[] = [
     },
     chapters: [
       {
-        title: 'Dans quel ordre s’y prendre',
+        title: 'Dans quel ordre s’y prendre',
         night: 'averse',
         items: [
           { title: 'Photographiez', text: 'Le toit, le capot et le coffre, de biais, avant de laver la voiture. Notez la date et le lieu de l’orage.' },
           {
             title: 'Déclarez vite',
-            text: 'Pour la grêle, le délai peut descendre à 4 jours. Le vôtre est écrit dans votre contrat.',
+            text: 'Pour la grêle, le délai peut descendre à 4\u00a0jours. Le vôtre est écrit dans votre contrat.',
             source: { label: 'Lire la fiche officielle', href: 'https://www.abe-infoservice.fr/fr/assurance/se-preparer-sassurer/quoi-faut-il-faire-attention-pendant-la-vie-dun-contrat-dassurance-et-quand-le-resilier' },
           },
           { title: 'Choisissez votre garage', text: 'L’assureur peut en proposer un. La loi vous laisse décider.' },
@@ -176,6 +197,7 @@ export const services: Service[] = [
         q: 'Puis‑je rouler en attendant ?',
         a: 'Oui, si les vitres et les phares sont intacts.',
         more: 'Des creux dans la tôle ne gênent ni la conduite ni le contrôle technique. Un pare-brise fissuré, lui, n’attend pas.',
+        link: { label: 'Voir pare-brise et vitres', href: '/pare-brise/' },
       },
       {
         q: 'Et si un impact a fendu la peinture ?',
@@ -184,14 +206,17 @@ export const services: Service[] = [
         link: { label: 'Voir carrosserie et peinture', href: '/carrosserie-peinture/' },
       },
     ],
+    related: ['debosselage-sans-peinture', 'pare-brise', 'carrosserie-peinture'],
   },
   {
     slug: 'carrosserie-peinture',
     name: 'Carrosserie et peinture',
-    summary: 'Accident, rayure profonde, peinture craquée. On répare la tôle, puis on repeint.',
+    menu: 'Carrosserie',
+    group: 'carrosserie',
+    summary: 'Accident, tôle froissée, peinture craquée. On répare, puis on repeint.',
     title: 'Carrosserie et peinture à Boulogne-Billancourt | Paris Car',
     description:
-      'Accident, rayures, pare-chocs, peinture craquée. Réparation et peinture toutes marques et toutes assurances au 57 rue Thiers, ouvert jusqu’à 19 h 30.',
+      'Accident, tôle froissée, peinture craquée. Réparation et peinture toutes marques et toutes assurances au 57 rue Thiers, ouvert jusqu’à 19 h 30.',
     h1: 'Carrosserie et peinture',
     lead: 'Quand la peinture a craqué ou que la tôle est trop abîmée, le débosselage ne suffit plus. On répare, on repeint, sur toutes les marques.',
     drawing: 'fissure',
@@ -201,10 +226,9 @@ export const services: Service[] = [
     yes: {
       items: [
         'La remise en état après un accident',
-        'Les rayures et la peinture abîmée',
-        'Les pare-chocs',
-        'Le polissage de la carrosserie et des phares',
-        'Les vitres et le pare-brise',
+        'Un enfoncement ou une tôle froissée',
+        'Une peinture craquée ou écaillée',
+        'Les utilitaires autant que les voitures',
       ],
     },
     chapters: [
@@ -249,39 +273,184 @@ export const services: Service[] = [
         more: 'L’assureur peut nous payer directement, vous ne réglez alors que la franchise. L’article L211‑5‑2 du Code des assurances lui interdit de s’y opposer dans son contrat.',
       },
       {
-        q: 'Ma rayure part‑elle au polissage ou faut‑il repeindre ?',
-        a: 'Passez l’ongle dessus.',
-        more: 'S’il glisse, seul le vernis est touché et un polissage suffit en général. S’il accroche, la rayure est plus profonde et il faut repeindre la zone.',
-      },
-      {
         q: 'La couleur sera‑t‑elle la même ?',
         a: 'À l’œil, oui, la teinte se règle sur votre voiture.',
         more: 'Le code couleur ne suffit pas, une peinture change avec le soleil et les années. S’il reste un écart, on fond la couleur sur la pièce voisine et la limite disparaît.',
       },
+      {
+        q: 'Puis‑je demander une pièce d’occasion ?',
+        a: 'Oui, la loi vous laisse le choix entre une pièce neuve et une pièce de réemploi.',
+        more: 'Une portière, une aile ou un capot peut venir d’un centre agréé par l’État, s’il en existe un pour votre modèle. C’est souvent moins cher.',
+        link: { label: 'Lire les règles sur ces pièces', href: '/mentions-legales/#pieces' },
+      },
     ],
+    related: ['rayures-pare-chocs', 'debosselage-sans-peinture', 'pare-brise'],
   },
   {
-    slug: 'pneus-entretien',
-    name: 'Pneus et entretien',
-    summary: 'Montage, freins, climatisation, diagnostic. On reçoit vos pneus achetés en ligne.',
-    title: 'Pneus et entretien auto à Boulogne-Billancourt | Paris Car',
+    slug: 'rayures-pare-chocs',
+    name: 'Rayures et pare-chocs',
+    menu: 'Rayures, pare‑chocs',
+    group: 'carrosserie',
+    summary: 'Trait de clé, frottement, pare-chocs fendu. On polit, on répare ou on repeint.',
+    title: 'Rayures et pare-chocs à Boulogne-Billancourt | Paris Car',
     description:
-      'Montage et équilibrage de pneus, freins, climatisation, diagnostic au 57 rue Thiers. Vos pneus achetés en ligne peuvent être livrés à l’atelier.',
-    h1: 'Pneus et entretien auto',
-    lead: 'Montage, équilibrage, freins, climatisation, diagnostic. L’entretien courant, dans le même atelier que la carrosserie.',
+      'Trait de clé, frottement de parking, pare-chocs fendu ou enfoncé. On vous dit si un polissage suffit ou s’il faut repeindre. Devis gratuit, 57 rue Thiers.',
+    h1: 'Rayures et pare-chocs',
+    lead: 'Passez l’ongle sur la rayure, il dit s’il suffit de polir ou s’il faut repeindre. Un pare-chocs fendu ou enfoncé se répare souvent, lui aussi.',
+    drawing: 'rayures',
+    note: 'Dessin. Le même trait de clé, de plus en plus profond.',
+    photo: { heading: 'Montrez‑nous la rayure', intro: 'Dites-nous où elle est et ce que sent l’ongle. Vous avez tout de suite un premier avis.', subject: 'rayure' },
+    list: 'Ce qu’on reprend',
+    yes: {
+      items: [
+        'Un trait de clé sur une portière',
+        'Un frottement contre un mur ou un poteau',
+        'Un pare-chocs fendu, enfoncé ou décroché',
+        'Des éclats de peinture sur le capot',
+      ],
+    },
+    chapters: [
+      {
+        title: 'Un pare-chocs, de la fente à la teinte',
+        band: 'rayures',
+        items: [
+          { title: 'On regarde derrière', text: 'Le pare-chocs est déposé. Les fixations et les capteurs cachés comptent autant que ce qu’on voit.' },
+          { title: 'On répare le plastique', text: 'Une fente se soude ou se colle. Trop déchiré, il est remplacé, par du neuf ou par une pièce de réemploi.' },
+          { title: 'On repeint, on contrôle', text: 'La teinte est cherchée d’après la voiture, et les capteurs de stationnement sont vérifiés au remontage.' },
+        ],
+      },
+    ],
+    questions: [
+      {
+        q: 'Combien ça coûte ?',
+        a: 'Peu si on polit, davantage s’il faut repeindre.',
+        more: 'Un polissage ne consomme presque que du temps. Une peinture se compte par élément, une portière ou un pare-chocs entier. Le devis est gratuit, une photo suffit pour commencer.',
+        link: { label: 'Envoyer une photo', href: '#photo' },
+      },
+      {
+        q: 'Un stylo de retouche suffit‑il ?',
+        a: 'Il cache la rayure, il ne la répare pas.',
+        more: 'Sur un éclat minuscule, avec le bon code couleur, ça peut suffire. Méfiez-vous des pâtes à polir, trop appuyer abîme le vernis tout autour.',
+      },
+      {
+        q: 'Un pare‑chocs enfoncé peut‑il reprendre sa forme ?',
+        a: 'Souvent, s’il n’est ni déchiré ni plié net.',
+        more: 'Le plastique se chauffe puis se repousse. L’astuce de l’eau bouillante peut marquer la peinture, montrez-le-nous avant d’essayer.',
+      },
+      {
+        q: 'Les capteurs marcheront‑ils encore après ?',
+        a: 'Oui, à condition de les contrôler.',
+        more: 'Sur une voiture récente, un radar se cache parfois derrière le pare-chocs. Trop de peinture ou de mastic devant lui le gêne, et certains constructeurs l’interdisent. Dites-nous si la vôtre en a un.',
+      },
+      {
+        q: 'Puis‑je demander un pare‑chocs d’occasion ?',
+        a: 'Oui, la loi vous laisse le choix.',
+        more: 'S’il en existe un pour votre modèle, il vient d’un centre agréé par l’État et il est repeint à votre teinte.',
+        link: { label: 'Lire les règles sur ces pièces', href: '/mentions-legales/#pieces' },
+      },
+      {
+        q: 'On a rayé ma voiture, l’assurance paie‑t‑elle ?',
+        a: 'Oui, si votre contrat couvre le vandalisme ou les dommages tous accidents.',
+        more: 'Prenez des photos, déposez plainte, puis déclarez-le dans les 5\u00a0jours ouvrés. Comparez aussi le devis à votre franchise, elle est parfois plus élevée.',
+      },
+    ],
+    related: ['debosselage-sans-peinture', 'carrosserie-peinture', 'restitution-lld'],
+  },
+  {
+    slug: 'pare-brise',
+    name: 'Pare-brise et vitres',
+    menu: 'Pare‑brise, vitres',
+    group: 'carrosserie',
+    summary: 'Impact, fissure, vitre cassée. Un premier avis tout de suite, puis la pose.',
+    title: 'Pare-brise et vitres auto à Boulogne-Billancourt | Paris Car',
+    description:
+      'Impact, fissure ou vitre brisée. Montrez l’endroit touché pour savoir s’il se répare, et faites poser le verre au 57 rue Thiers, sans pause à midi.',
+    h1: 'Pare-brise et vitres auto',
+    lead: 'Un petit impact peut souvent s’arrêter là. Une fissure, une vitre brisée ou un éclat devant vos yeux, et il faut changer le verre.',
+    photos: [
+      { file: 'vitre', alt: 'Vitre arrière d’un utilitaire noir, tenue par des bandes adhésives orange, une ventouse de pose au milieu', caption: 'Pose d’une vitre' },
+      { sheet: 'eclat', alt: 'Dessin d’un impact dans le verre, des fissures partent en étoile et l’une file jusqu’au bord', caption: 'Impact, dessin' },
+    ],
+    photo: { heading: 'Réparer ou remplacer ?', intro: 'Montrez où est l’impact et sa taille. Vous avez un premier avis et un message prêt pour l’atelier.', kind: 'vitre' },
+    list: 'Ce qu’on remplace',
+    yes: {
+      items: [
+        'Le pare-brise',
+        'Une vitre de portière',
+        'La lunette arrière',
+        'Les vitres d’un utilitaire',
+      ],
+    },
+    chapters: [
+      {
+        title: 'La pose, étape par étape',
+        band: 'verre',
+        items: [
+          { title: 'On trouve la bonne vitre', text: 'Un même modèle en a plusieurs, avec capteur de pluie, caméra, verre teinté ou chauffant. La carte grise suffit pour chercher.' },
+          { title: 'On dépose, on colle', text: 'L’ancienne vitre est découpée et le cadre nettoyé. La nouvelle est posée sur un joint de colle neuf.' },
+          { title: 'On laisse prendre', text: 'La colle doit durcir avant de rouler. On vous dit à quelle heure reprendre la voiture.' },
+        ],
+      },
+    ],
+    questions: [
+      {
+        q: 'Un impact peut‑il se réparer ?',
+        a: 'Souvent, s’il est plus petit qu’une pièce de 2\u00a0€, à plus de 5\u00a0cm du bord et hors de votre champ de vision.',
+        more: 'En attendant, collez dessus un morceau d’adhésif transparent. La poussière et l’humidité rendent la réparation plus difficile.',
+      },
+      {
+        q: 'Est‑ce que je vais prendre un malus ?',
+        a: 'Non, pas pour un bris de glace seul.',
+        more: 'Regardez plutôt la franchise. Elle change d’un contrat à l’autre, et peut être plus basse pour une réparation que pour un remplacement.',
+      },
+      {
+        q: 'Mon assureur m’envoie ailleurs, puis‑je venir quand même ?',
+        a: 'Oui, vous choisissez votre réparateur.',
+        more: 'L’article L211‑5‑1 du Code des assurances le prévoit. Demandez simplement à votre assureur si la franchise change en dehors de son réseau.',
+      },
+      {
+        q: 'Une caméra derrière le pare‑brise, ça change quoi ?',
+        a: 'Elle doit être recalibrée après la pose.',
+        more: 'C’est elle qui commande le freinage d’urgence ou le maintien dans la voie. Signalez-la quand vous demandez le devis, pour que le calibrage soit prévu.',
+      },
+      {
+        q: 'Un pare‑brise abîmé passe‑t‑il au contrôle technique ?',
+        a: 'Pas toujours.',
+        more: 'Dans la zone balayée par les essuie-glaces, un impact de plus de 3\u00a0cm ou une fissure de plus de 30\u00a0cm oblige à une contre-visite.',
+        link: { label: 'Voir la règle des contrôleurs', href: 'https://fna.fr/wp-content/uploads/2023/05/IT-VL-F3E-VISIBILITE-051119.pdf' },
+      },
+      {
+        q: 'Puis‑je rouler en attendant ?',
+        a: 'Avec un petit impact, oui, sans tarder à le montrer.',
+        more: 'Évitez les coups de chaud et de froid, comme l’eau chaude sur un verre gelé, c’est ce qui fait filer la fissure. Si elle gêne votre vue, ne prenez pas la route.',
+      },
+    ],
+    related: ['carrosserie-peinture', 'grele', 'entretien'],
+  },
+  {
+    slug: 'pneus',
+    name: 'Montage de pneus',
+    menu: 'Pneus',
+    group: 'entretien',
+    summary: 'Montés et équilibrés. On reçoit aussi ceux que vous achetez en ligne.',
+    title: 'Montage de pneus à Boulogne-Billancourt | Paris Car',
+    description:
+      'Pneus montés et équilibrés au 57 rue Thiers. Achetez-les en ligne et faites-les livrer à l’atelier, vous ne venez que pour la pose. Jusqu’à 19 h 30.',
+    h1: 'Montage de pneus',
+    lead: 'Montage, équilibrage, géométrie. Les pneus achetés en ligne arrivent directement à l’atelier, vous ne venez que pour la pose.',
     photos: [
       { file: 'equilibrage', alt: 'Roue montée sur l’équilibreuse de l’atelier', caption: 'Équilibrage' },
       { file: 'pneus', alt: 'Deux pneus neufs posés devant un scooter à l’atelier', caption: 'Avant montage' },
     ],
+    quote: 'jerome',
     tyre: true,
-    list: 'Ce qu’on fait à l’atelier',
+    list: 'Ce qu’on fait sur vos roues',
     yes: {
       items: [
         'Pneus montés et équilibrés',
         'Pneus achetés en ligne et livrés chez nous',
-        'Freins et liquides',
-        'Recharge de climatisation',
-        'Diagnostic électronique',
+        'Pneus été, hiver, toutes saisons et runflat',
+        'Contrôle de la géométrie',
       ],
     },
     chapters: [
@@ -290,7 +459,7 @@ export const services: Service[] = [
         band: 'equilibre',
         items: [
           { title: 'Appelez-nous d’abord', text: 'On vérifie la taille avec vous et on vous donne une date.' },
-          { title: 'Faites-les livrer', text: 'Au 57 rue Thiers, à votre nom. L’atelier les reçoit pour vous.' },
+          { title: 'Faites-les livrer', text: 'Au 57 rue Thiers, à votre nom. L’atelier les reçoit pour vous.' },
           { title: 'Passez les faire monter', text: 'Montage, équilibrage, et vous repartez sur une roue qui tourne rond.' },
         ],
       },
@@ -302,11 +471,6 @@ export const services: Service[] = [
         more: 'On vous dit s’il reste une place dans la journée. Et si vous patientez sur place, il y a du café et du Wi‑Fi.',
       },
       {
-        q: 'Un voyant s’est allumé, puis‑je rouler ?',
-        a: 'Rouge, non. Orange, oui, le temps de venir.',
-        more: 'Avec un voyant rouge, arrêtez‑vous dès que vous pouvez le faire sans danger, coupez le moteur et appelez. Si le voyant moteur orange clignote, arrêtez‑vous aussi.',
-      },
-      {
         q: 'Mon pneu est crevé, peut‑on le réparer ?',
         a: 'Souvent, si le trou est petit et sur la bande de roulement.',
         more: 'Sur le flanc, il faut changer le pneu. Ne roulez pas à plat pour venir, cela détruit l’intérieur du pneu. Appelez‑nous d’abord.',
@@ -314,67 +478,138 @@ export const services: Service[] = [
       {
         q: 'Faut‑il changer les quatre pneus d’un coup ?',
         a: 'Non, deux suffisent, les deux de l’avant ou les deux de l’arrière.',
-        more: 'Sur un même essieu, les pneus doivent être identiques, avec 5 mm d’écart d’usure au maximum.',
+        more: 'Sur un même essieu, les pneus doivent être identiques, avec 5\u00a0mm d’écart d’usure au maximum.',
       },
       {
         q: 'Comment voir qu’un pneu est usé ?',
         a: 'Regardez au fond des rainures.',
-        more: 'De petits pavés de gomme y sont moulés, hauts de 1,6 mm. Quand la surface du pneu arrive à leur niveau, c’est la limite légale et il faut le changer.',
+        more: 'De petits pavés de gomme y sont moulés, hauts de 1,6\u00a0mm. Quand la surface du pneu arrive à leur niveau, c’est la limite légale et il faut le changer.',
+      },
+      {
+        q: 'Ma voiture tire d’un côté, d’où ça vient ?',
+        a: 'De la pression des pneus ou de l’angle des roues.',
+        more: 'Vérifiez d’abord la pression, à froid. Si ça continue, ou si un pneu s’use plus d’un côté, faites contrôler la géométrie. Un trottoir ou un nid-de-poule suffit à la dérégler.',
+      },
+    ],
+    related: ['entretien', 'debosselage-sans-peinture', 'pare-brise'],
+  },
+  {
+    slug: 'entretien',
+    name: 'Freins, clim et diagnostic',
+    menu: 'Entretien',
+    group: 'entretien',
+    summary: 'Un bruit au freinage, un voyant, de l’air tiède. On cherche la cause, puis on répare.',
+    title: 'Freins, clim et diagnostic à Boulogne-Billancourt | Paris Car',
+    description:
+      'Freins, liquides, climatisation et lecture des voyants au 57 rue Thiers. Votre garantie constructeur reste valable. Ouvert jusqu’à 19 h 30 en semaine.',
+    h1: 'Freins, climatisation et diagnostic',
+    lead: 'Un bruit au freinage, un voyant, de l’air tiède en plein été. On cherche la cause avant de changer une pièce.',
+    photos: [
+      { file: 'roue', alt: 'Clé à choc sur la roue d’une BMW, l’étrier de frein rouge visible entre les branches', caption: 'Roue et frein' },
+      { file: 'tableau', alt: 'Tableau de bord d’une Mini démonté, une boîte d’embouts posée sur le siège', caption: 'Tableau de bord ouvert' },
+    ],
+    list: 'Ce qu’on entretient',
+    yes: {
+      items: [
+        'Les freins, plaquettes et disques',
+        'La révision, vidange comprise',
+        'La climatisation et sa recharge',
+        'Les voyants, lus à la valise',
+      ],
+    },
+    chapters: [
+      {
+        title: 'Quand il faut s’arrêter tout de suite',
+        night: 'lignes',
+        plain: true,
+        items: [
+          { title: 'Un voyant rouge', text: 'Garez-vous dès que vous pouvez le faire sans danger, coupez le moteur, puis appelez.' },
+          { title: 'Une pédale de frein molle', text: 'Si elle s’enfonce plus que d’habitude, ne reprenez pas la route. Le circuit peut fuir.' },
+          { title: 'De la fumée', text: 'Arrêtez-vous à l’écart, coupez le moteur et éloignez-vous. S’il y a des flammes, appelez le\u00a0112.' },
+        ],
+      },
+      {
+        title: 'Avant de changer une pièce',
+        items: [
+          { title: 'Vous racontez', text: 'Quand ça arrive, à quelle vitesse, moteur froid ou chaud. Vos mots font gagner du temps.' },
+          { title: 'On cherche', text: 'La valise lit les défauts enregistrés par la voiture. Un code donne une piste, pas toujours la pièce à changer.' },
+          { title: 'Vous décidez', text: 'On vous dit ce qui presse et ce qui peut attendre. Rien n’est remplacé sans votre accord.' },
+        ],
+      },
+    ],
+    questions: [
+      {
+        q: 'Un voyant s’est allumé, puis‑je rouler ?',
+        a: 'Rouge, non. Orange, oui, le temps de venir.',
+        more: 'Avec un voyant rouge, arrêtez‑vous dès que vous pouvez le faire sans danger, coupez le moteur et appelez. Si le voyant moteur orange clignote, arrêtez‑vous aussi.',
+      },
+      {
+        q: 'Comment savoir si mes freins sont usés ?',
+        a: 'Ils grincent, la pédale vibre ou la voiture met plus de temps à s’arrêter.',
+        more: 'Un voyant peut aussi s’allumer. Des plaquettes avant tiennent en moyenne de 25\u00a0000 à 50\u00a0000\u00a0km, et moins si vous roulez surtout en ville.',
+      },
+      {
+        q: 'Faut‑il vraiment changer le liquide de frein ?',
+        a: 'Oui, en général tous les deux ans.',
+        more: 'Il absorbe l’humidité de l’air et finit par moins bien freiner quand il chauffe. L’intervalle exact est dans votre carnet d’entretien.',
+      },
+      {
+        q: 'Ma clim souffle tiède, suffit‑il de la recharger ?',
+        a: 'Pas toujours, le circuit peut fuir.',
+        more: 'Dans ce cas on répare d’abord la fuite. Recharger un circuit qui fuit est interdit, c’est l’article R543‑89 du Code de l’environnement.',
       },
       {
         q: 'Vais‑je perdre la garantie constructeur en venant ici ?',
         a: 'Non, l’entretien se fait dans le garage de votre choix.',
         more: 'Suivez le programme du constructeur et gardez les factures. Seule une panne couverte par la garantie se répare dans le réseau de la marque.',
       },
+      {
+        q: 'Combien ça va me coûter ?',
+        a: 'Vous le savez avant qu’on commence.',
+        more: 'Le devis sépare les pièces et la main-d’œuvre, et il est gratuit. Si on trouve autre chose en route, on vous appelle avant d’y toucher.',
+      },
     ],
+    related: ['pneus', 'nettoyage', 'pare-brise'],
   },
   {
-    slug: 'nettoyage-restitution',
-    name: 'Nettoyage et restitution',
-    summary: 'Avant de vendre ou de rendre une location longue durée. Intérieur, bosses, polissage.',
-    title: 'Nettoyage auto et restitution à Boulogne-Billancourt | Paris Car',
+    slug: 'nettoyage',
+    name: 'Nettoyage et polissage',
+    menu: 'Nettoyage',
+    group: 'propre',
+    summary: 'Taches, odeurs, poils d’animaux, peinture ternie, phares jaunis.',
+    title: 'Nettoyage auto et polissage à Boulogne-Billancourt | Paris Car',
     description:
-      'Fin de location longue durée ou vente, on nettoie l’intérieur, on efface les bosses et on polit la carrosserie. Devis gratuit à Boulogne-Billancourt.',
-    h1: 'Nettoyage auto avant vente ou restitution',
-    lead: 'Une fin de location longue durée ou une vente se joue sur les détails. On nettoie, on efface les bosses, on polit, tout au même endroit.',
+      'Taches, odeurs et poils à l’intérieur, peinture ternie et phares jaunis à l’extérieur. Montrez-nous ce qui vous gêne en deux photos, le devis est gratuit.',
+    h1: 'Nettoyage auto et polissage',
+    lead: 'À l’intérieur, les taches, les odeurs et les poils. À l’extérieur, la peinture ternie et les phares jaunis. Avant une vente, ou simplement pour vous.',
     drawing: 'poli',
     note: 'Dessin. Le polissage enlève le voile et les micro-rayures, le reflet redevient net. Faites glisser pour comparer.',
     photo: { heading: 'Montrez‑nous ce qui vous gêne', intro: 'Cochez, le message pour l’atelier se remplit tout seul. Il ne manque que vos photos.', kind: 'nettoyage' },
     list: 'Ce qu’on remet en état',
     yes: {
       items: [
-        'Les bosses et les coups de portière',
-        'Les taches, les odeurs et les poils d’animaux',
+        'Les taches et les odeurs',
+        'Les poils d’animaux',
         'La peinture ternie',
         'Les phares jaunis',
       ],
     },
     chapters: [
       {
-        title: 'Avant l’état des lieux',
+        title: 'Avant de nous la laisser',
         band: 'lustrage',
         items: [
-          { title: 'N’attendez pas la veille', text: 'Un devis, une réparation et un nettoyage demandent plusieurs jours.' },
-          { title: 'Faites chiffrer', text: 'Le devis est gratuit. Comparez-le à la grille de frais de votre loueur.' },
-          { title: 'Gardez les preuves', text: 'La facture et les photos après réparation, à présenter le jour de la restitution.' },
+          { title: 'Videz-la', text: 'La boîte à gants, le coffre, les portières. Retirez aussi les sièges enfant, c’est dessous que ça se cache.' },
+          { title: 'Dites ce qui a taché', text: 'Du café, du lait, de l’encre, et depuis quand. Chaque tache demande son produit.' },
+          { title: 'Laissez-lui le temps', text: 'Un siège lavé en profondeur met plusieurs heures à sécher. On vous dit quand la reprendre.' },
         ],
       },
     ],
     questions: [
       {
-        q: 'Faut‑il tout réparer avant de rendre la voiture ?',
-        a: 'Non, les petites marques d’usure sont tolérées.',
-        more: 'En leasing, LLD ou LOA, votre contrat fixe la taille à ne pas dépasser pour une rayure ou une bosse. On ne reprend que ce qui dépasse.',
-      },
-      {
-        q: 'Quand faut‑il venir ?',
-        a: 'Un mois avant la fin du contrat, si vous le pouvez.',
-        more: 'Certains loueurs font passer un expert avant la restitution. Mieux vaut que la voiture soit prête ce jour‑là.',
-      },
-      {
         q: 'Peut‑on faire seulement le nettoyage ?',
         a: 'Oui, avec ou sans réparation.',
-        more: 'Dites‑nous ce qui vous gêne, taches, odeurs ou poils. Certains loueurs facturent un forfait quand la voiture revient sale.',
+        more: 'Dites‑nous ce qui vous gêne, taches, odeurs ou poils, et on vous propose ce qui suffit.',
       },
       {
         q: 'Une tache ou une odeur part‑elle toujours ?',
@@ -382,12 +617,100 @@ export const services: Service[] = [
         more: 'Une tache récente part mieux qu’une ancienne, et une brûlure de cigarette ne se nettoie pas. On vous dit avant de commencer ce qu’on peut espérer.',
       },
       {
+        q: 'Le polissage enlève‑t‑il les rayures ?',
+        a: 'Les plus fines, oui.',
+        more: 'Il retire une couche très mince de vernis, et les traces de lavage partent avec. Une rayure où l’ongle accroche reste, il faut alors repeindre.',
+        link: { label: 'Voir rayures et pare-chocs', href: '/rayures-pare-chocs/' },
+      },
+      {
+        q: 'Des phares jaunis, est‑ce grave ?',
+        a: 'Oui, ils éclairent moins bien.',
+        more: 'S’ils sont trop opaques, ils peuvent aussi vous valoir une contre-visite au contrôle technique. Un polissage leur rend leur transparence.',
+      },
+      {
         q: 'Est‑ce que ça vaut le coup avant une vente ?',
         a: 'Comparez le devis au rabais qu’on vous demanderait.',
         more: 'Une bosse ou un siège taché se voient dès les photos de l’annonce, et l’acheteur s’en sert pour négocier.',
       },
     ],
+    related: ['restitution-lld', 'rayures-pare-chocs', 'entretien'],
+  },
+  {
+    slug: 'restitution-lld',
+    name: 'Retour de location',
+    menu: 'Retour de LLD',
+    group: 'propre',
+    summary: 'Fin de LLD ou de LOA. On reprend ce que le loueur vous facturerait.',
+    title: 'Restitution LLD et LOA à Boulogne-Billancourt | Paris Car',
+    description:
+      'Fin de location longue durée. Bosses, rayures et taches sont reprises avant l’inspection du loueur. Le devis est gratuit, comparez-le à sa grille de frais.',
+    h1: 'Rendre une voiture en LLD ou en LOA',
+    lead: 'Le loueur facture chaque dégât au prix de sa grille. On chiffre les mêmes réparations avant l’inspection, et vous gardez ce qui vaut la peine.',
+    pair: 'arete',
+    photo: { heading: 'Qu’est‑ce qui serait facturé ?', intro: 'Cochez ce que vous avez repéré et la date de retour. Le message pour l’atelier se remplit tout seul.', kind: 'retour' },
+    list: 'Ce qu’on reprend avant l’inspection',
+    yes: {
+      items: [
+        'Les bosses et les coups de portière',
+        'Les rayures et les pare-chocs frottés',
+        'Les taches, les odeurs et les poils',
+        'La peinture ternie et les phares jaunis',
+      ],
+    },
+    chapters: [
+      {
+        title: 'Un mois avant la fin du contrat',
+        band: 'bosse',
+        items: [
+          { title: 'Relisez votre contrat', text: 'La grille de frais ou le guide de restitution dit ce qui est accepté et ce qui est facturé.' },
+          { title: 'Faites chiffrer', text: 'Le devis est gratuit. Posez-le à côté de la grille du loueur, ligne par ligne.' },
+          { title: 'Gardez les preuves', text: 'La facture et les photos après réparation, à présenter le jour de la restitution.' },
+        ],
+      },
+      {
+        title: 'Le jour de l’inspection',
+        night: 'lignes',
+        plain: true,
+        items: [
+          { title: 'Venez avec une voiture propre', text: 'Sale, elle cache des défauts, et certains loueurs facturent un forfait de nettoyage.' },
+          { title: 'Restez pendant l’examen', text: 'Vous voyez ce qui est noté et vous pouvez répondre. Un examen fait sans vous se discute mal après coup.' },
+          { title: 'Lisez avant de signer', text: 'Faites écrire vos remarques sur le procès-verbal, et prenez vos propres photos.' },
+        ],
+      },
+    ],
+    questions: [
+      {
+        q: 'Faut‑il tout réparer avant de rendre la voiture ?',
+        a: 'Non, les petites marques d’usure sont tolérées.',
+        more: 'Que votre leasing soit une location longue durée (LLD) ou avec option d’achat (LOA), le contrat fixe la taille à ne pas dépasser pour une rayure ou une bosse. On ne reprend que ce qui dépasse.',
+      },
+      {
+        q: 'À partir de quelle taille une rayure est‑elle facturée ?',
+        a: 'Souvent à partir de 3 à 5\u00a0cm, selon le loueur.',
+        more: 'Le syndicat des loueurs prend pour repère une rayure de 3\u00a0cm ou un impact de la taille d’une pièce de 1\u00a0€. Seul le barème joint à votre contrat compte vraiment.',
+      },
+      {
+        q: 'Quand faut‑il venir ?',
+        a: 'Un mois avant la fin du contrat, si vous le pouvez.',
+        more: 'Certains loueurs font passer un expert avant la restitution. Mieux vaut que la voiture soit prête ce jour‑là.',
+      },
+      {
+        q: 'Ai‑je le droit de réparer hors du réseau du loueur ?',
+        a: 'En général oui, si le travail est bien fait.',
+        more: 'Une réparation mal faite peut être facturée à son tour. Vérifiez votre contrat et gardez la facture, elle montre qu’un professionnel s’en est chargé.',
+      },
+      {
+        q: 'Je conteste la facture du loueur, que faire ?',
+        a: 'Écrivez-lui d’abord, avec vos photos et le procès-verbal.',
+        more: 'Si sa réponse ne vous convient pas, vous pouvez saisir gratuitement le médiateur indiqué dans votre contrat.',
+      },
+    ],
+    related: ['debosselage-sans-peinture', 'rayures-pare-chocs', 'nettoyage'],
   },
 ];
 
-export const serviceBySlug = (slug: string) => services.find((s) => s.slug === slug)!;
+export const serviceBySlug = (slug: string) => {
+  const found = services.find((s) => s.slug === slug);
+  if (!found) throw new Error(`Le service « ${slug} » n’existe pas dans services.ts.`);
+  return found;
+};

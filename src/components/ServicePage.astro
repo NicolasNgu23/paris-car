@@ -4,24 +4,38 @@ import { Camera, Phone } from '@lucide/astro';
 import Checker from './Checker.astro';
 import Cleaning from './Cleaning.astro';
 import Compare from './Compare.astro';
+import Glass from './Glass.astro';
 import PairPhotos from './PairPhotos.astro';
 import Questions from './Questions.astro';
 import ServiceList from './ServiceList.astro';
 import { pairById } from '../data/pairs';
-import type { Service } from '../data/services';
+import { serviceBySlug, type Service } from '../data/services';
 import { site } from '../data/site';
+import { langOf, ui } from '../data/ui';
 import equilibrage from '../assets/photos/equilibrage.jpg';
 import pneus from '../assets/photos/pneus.jpg';
+import roue from '../assets/photos/roue.jpg';
+import tableau from '../assets/photos/tableau.jpg';
 import taille from '../assets/photos/pneu-taille.jpg';
+import vitre from '../assets/photos/vitre.jpg';
 
 interface Props { service: Service }
 const { service: s } = Astro.props;
-const shop = { equilibrage, pneus };
+const lang = langOf(Astro.url.pathname);
+const words = ui[lang];
+const t = words.page;
+const shop = { equilibrage, pneus, roue, tableau, vitre };
 // Les tôles dessinées vont par deux, une large et une étroite
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/reflets/*.webp', { eager: true });
 const sheet = (name: string) => ({ wide: files[`../assets/reflets/${name}-large.webp`].default, narrow: files[`../assets/reflets/${name}-etroit.webp`].default });
-const bands = { bosse: 'etapes', peinture: 'peinture', lustrage: 'lustrage', equilibre: 'equilibre' } as const;
-const pair = s.pair ? pairById(s.pair) : undefined;
+const bands = { bosse: 'etapes', peinture: 'peinture', lustrage: 'lustrage', equilibre: 'equilibre', rayures: 'rayures', verre: 'verre' } as const;
+// La même rayure à trois profondeurs. C'est elle qui décide du travail à faire.
+const depths = [
+  { sheet: 'rayure-vernis', name: 'Vernis', text: 'L’ongle glisse, un polissage suffit souvent.', alt: 'Un trait très fin sur la tôle bleue, à peine visible' },
+  { sheet: 'rayure-peinture', name: 'Peinture', text: 'L’ongle accroche, il faut repeindre la zone.', alt: 'Un trait gris et net, l’apprêt apparaît sous la couleur' },
+  { sheet: 'rayure-metal', name: 'Métal', text: 'La tôle est à nu, elle rouille vite.', alt: 'Un trait large et brillant, le métal est à nu' },
+];
+const pair = s.pair ? { ...pairById(s.pair), ...(s.part && { part: s.part }) } : undefined;
 const note = s.note ?? (pair && `${pair.part}. ${pair.note}`);
 const live = s.drawing === 'grele' || s.drawing === 'fissure' ? { kind: s.drawing, ...sheet(s.drawing) } : undefined;
 const alts = {
@@ -30,19 +44,18 @@ const alts = {
 };
 const quote = site.google.quotes.find((q) => q.id === s.quote);
 if (s.quote && !quote) throw new Error(`L’avis « ${s.quote} » n’existe pas dans site.ts.`);
-const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr-FR').format(site.google.count)} avis)`;
 ---
   <section class:list={['top', s.drawing && 'top--stage']} aria-labelledby="titre">
     <div class="grid">
-      <h1 class="t-display" id="titre">{s.h1} <span class="top__place">à&nbsp;Boulogne-Billancourt</span></h1>
+      <h1 class="t-display" id="titre">{s.h1} <span class="top__place">{t.place}</span></h1>
       <div class="top__side">
         <p class="top__lead">{s.lead}</p>
         <div class="top__cta">
           {s.photo
-            ? <Fragment><a class="btn" href="#photo"><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a> <a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a></Fragment>
-            : <Fragment><a class="btn" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a> <a class="btn btn--quiet" href={site.directions} rel="noopener">Voir l’itinéraire</a></Fragment>}
+            ? <Fragment><a class="btn" href="#photo"><Camera size={16} stroke-width={1.5} aria-hidden="true" />{t.photo}</a> <a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{words.phone}</a></Fragment>
+            : <Fragment><a class="btn" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{words.phone}</a> <a class="btn btn--quiet" href={site.directions} rel="noopener">{t.way}</a></Fragment>}
         </div>
-        <p class="top__facts"><span class="status medium" data-status>{site.hoursLabel}</span><br /><a class="link" href="/#avis">{reviews}</a></p>
+        <p class="top__facts"><span class="status medium" data-status>{words.hours}</span><br /><a class="link" href={t.ratingHref}>{t.rating}</a></p>
       </div>
       <div class="top__visual">
         {pair && <PairPhotos pair={pair} sizes="(min-width: 900px) 31vw, 45vw" first />}
@@ -50,7 +63,14 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
           <div class="duo">
             {s.photos.map((item) => (
               <figure>
-                <Picture src={shop[item.file]} formats={['avif', 'webp']} widths={[262, 480, 860]} sizes="(min-width: 900px) 31vw, 45vw" alt={item.alt} loading="eager" fetchpriority="high" />
+                {'file' in item
+                  ? <Picture src={shop[item.file]} formats={['avif', 'webp']} widths={[262, 480, 860]} sizes="(min-width: 900px) 31vw, 45vw" alt={item.alt} loading="eager" fetchpriority="high" />
+                  : (
+                    <picture>
+                      <source media="(min-width: 900px)" srcset={sheet(item.sheet).wide.src} width={sheet(item.sheet).wide.width} height={sheet(item.sheet).wide.height} />
+                      <img src={sheet(item.sheet).narrow.src} width={sheet(item.sheet).narrow.width} height={sheet(item.sheet).narrow.height} alt={item.alt} />
+                    </picture>
+                  )}
                 <figcaption>{item.caption}</figcaption>
               </figure>
             ))}
@@ -78,7 +98,20 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
             after={{ ...sheet('poli'), alt: 'La même tôle polie, le reflet de la lampe est net' }}
           />
         )}
-        {note && <p class:list={['top__note muted', s.drawing && 'top__note--alone']}>{note}</p>}
+        {s.drawing === 'rayures' && (
+          <ol class="depths">
+            {depths.map((d) => (
+              <li>
+                <picture>
+                  <source media="(min-width: 900px)" srcset={sheet(d.sheet).wide.src} width={sheet(d.sheet).wide.width} height={sheet(d.sheet).wide.height} />
+                  <img src={sheet(d.sheet).narrow.src} width={sheet(d.sheet).narrow.width} height={sheet(d.sheet).narrow.height} alt={d.alt} fetchpriority="high" />
+                </picture>
+                <p><span class="medium">{d.name}.</span> {d.text}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+        {note && <p class:list={['top__note muted', s.drawing && 'top__note--alone']}>{note}{pair && lang === 'fr' && <>{' '}<a class="link" href="/realisations/">{t.cases}</a></>}</p>}
       </div>
     </div>
   </section>
@@ -119,7 +152,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
       </section>
     )}
 
-    {s.chapters.map((chapter, n) => (
+    {s.chapters.map((chapter, n) => { const List = chapter.plain ? 'ul' : 'ol'; return (
       <section class:list={['steps section', chapter.night ? 'steps--night' : 'section--near', chapter.night === 'averse' && 'steps--storm']} aria-labelledby={`etapes-${n}`}>
         {chapter.night === 'averse' && (
           <picture class="steps__sky">
@@ -135,17 +168,19 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
               <img src={sheet(bands[chapter.band]).narrow.src} width={sheet(bands[chapter.band]).narrow.width} height={sheet(bands[chapter.band]).narrow.height} alt="" loading="lazy" decoding="async" />
             </picture>
           )}
-          <ol>
-            {chapter.items.map((step, i) => <li><h3 class="t-heading"><span class="steps__rank">{i + 1}{' '}</span>{step.title}</h3><p class="t-prose">{step.text}{step.source && <>{' '}<a class="link" href={step.source.href} rel="noopener">{step.source.label}</a></>}</p></li>)}
-          </ol>
+          <List class="steps__list">
+            {chapter.items.map((step, i) => <li><h3 class="t-heading">{!chapter.plain && <span class="steps__rank">{i + 1}{' '}</span>}{step.title}</h3><p class="t-prose">{step.text}{step.source && <>{' '}<a class="link" href={step.source.href} rel="noopener">{step.source.label}</a></>}</p></li>)}
+          </List>
         </div>
       </section>
-    ))}
+    ); })}
   </div>
 
-  {s.photo && (s.photo.kind === 'nettoyage'
-    ? <Cleaning heading={s.photo.heading} intro={s.photo.intro} />
-    : <Checker heading={s.photo.heading} intro={s.photo.intro} subject={s.photo.subject} cause={s.photo.cause} />)}
+  {s.photo && (s.photo.kind === 'vitre'
+    ? <Glass heading={s.photo.heading} intro={s.photo.intro} />
+    : s.photo.kind
+      ? <Cleaning heading={s.photo.heading} intro={s.photo.intro} back={s.photo.kind === 'retour'} />
+      : <Checker heading={s.photo.heading} intro={s.photo.intro} subject={s.photo.subject} cause={s.photo.cause} />)}
 
   {quote && (
     <section class="quote section section--near" aria-label="Un avis laissé sur Google">
@@ -160,7 +195,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
 
   <Questions items={s.questions} />
 
-  <ServiceList except={s.slug} heading="Nos autres services" />
+  <ServiceList items={s.related.map(serviceBySlug)} heading="À voir aussi" wide />
 
 <style>
   /* La hauteur de l'image laisse sa légende visible au premier écran */
@@ -177,6 +212,12 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
 
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .duo :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-in); background: var(--paint-deep); }
+  /* Au téléphone, les trois tôles sur une ligne et leur explication en liste dessous. Plus large, chacune sous la sienne. */
+  .depths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; }
+  .depths li { display: contents; }
+  .depths picture { grid-row: 1; height: 240px; border-radius: var(--radius-in); overflow: hidden; background: var(--paint-deep); }
+  .depths img { width: 100%; height: 100%; object-fit: cover; }
+  .depths p { grid-column: 1 / -1; padding-top: 12px; }
   .panel { position: relative; height: var(--visual); border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); -webkit-tap-highlight-color: transparent; }
   .panel :is(picture, img), .panel :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
   .panel img, .panel :global(canvas) { object-fit: cover; }
@@ -201,7 +242,7 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
 
   .steps__band { grid-column: 1 / -1; height: 144px; margin-top: 24px; border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); }
   .steps__band img, .steps__sky img { width: 100%; height: 100%; object-fit: cover; }
-  .steps ol { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+  .steps__list { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
   .steps__rank { display: inline-block; margin-right: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .steps .t-prose { margin-top: 4px; color: var(--muted); }
 
@@ -239,6 +280,9 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
     .duo { gap: var(--gutter); }
     .duo :global(img) { aspect-ratio: auto; height: var(--visual); border-radius: var(--radius); }
     .panel__go { left: 16px; bottom: 16px; min-height: 40px; }
+    .depths { gap: 0 var(--gutter); }
+    .depths picture { height: var(--visual); border-radius: var(--radius); }
+    .depths p { grid-column: auto; grid-row: 2; padding-right: 24px; }
 
     /* Une tôle dessinée prend toute la largeur, comme à l'accueil. Le texte passe au-dessus, sur les trois lignes de la page. */
     .top--stage { --visual: clamp(280px, 100svh - 520px, 520px); }
@@ -276,8 +320,8 @@ const reviews = `${site.google.rating}/5 sur Google (${new Intl.NumberFormat('fr
     .tyre dl > div:first-child { padding-top: 0; }
 
     .steps__band { height: 240px; margin-top: 32px; }
-    .steps ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px var(--gutter); margin-top: 32px; }
-    .steps ol .t-prose { padding-right: 24px; }
+    .steps__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px var(--gutter); margin-top: 32px; }
+    .steps__list .t-prose { padding-right: 24px; }
     .steps--night { margin-block: 32px; }
     .steps--storm { padding-top: 312px; }
     .steps__sky { height: 480px; mask-image: linear-gradient(#000 22%, transparent 80%); }

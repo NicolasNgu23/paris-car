@@ -1,0 +1,10 @@
+---
+import Access from '../../components/Access.astro';
+import ServicePage from '../../components/ServicePage.astro';
+import Base from '../../layouts/Base.astro';
+import { english } from '../../data/en';
+---
+<Base title={english.title} description={english.description} photoTarget="#photo">
+  <ServicePage service={english} />
+  <Access />
+</Base>

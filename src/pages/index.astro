@@ -7,16 +7,14 @@ import ServiceList from '../components/ServiceList.astro';
 import Reviews from '../components/Reviews.astro';
 import Insurance from '../components/Insurance.astro';
 import Access from '../components/Access.astro';
-import { site } from '../data/site';
-// Le nom que Google affiche au-dessus de l'adresse. Il ne le lit que sur l'accueil.
-const name = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, alternateName: site.shortName, url: `${site.url}/` };
+import { website } from '../data/schema';
 ---
 <Base
   title="Débosselage et carrosserie à Boulogne-Billancourt | Paris Car"
   description="Bosses, grêle, carrosserie et pneus au 57 rue Thiers. Envoyez une photo, on vous dit si la bosse part sans repeindre. Ouvert jusqu’à 19 h 30 en semaine."
   photoTarget="#photo"
+  data={[website]}
 >
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(name)} is:inline />
   <Scene />
   <Pairs />
   <Checker />

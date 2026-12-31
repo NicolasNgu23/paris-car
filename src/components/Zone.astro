@@ -1,0 +1,45 @@
+---
+// D'où l'on vient. Des distances vraies plutôt qu'une page par ville, que Google tient pour du remplissage.
+import { site } from '../data/site';
+---
+<section class="zone section section--near" aria-labelledby="zone">
+  <div class="grid">
+    <div class="zone__head">
+      <h2 class="t-title" id="zone">Depuis Paris et les Hauts-de-Seine</h2>
+      <p class="t-prose muted">Distances par la route, à peu près, depuis la mairie de chaque ville.</p>
+    </div>
+    <ul>
+      {site.near.map((n) => (
+        <li>
+          <h3 class="zone__city">{n.city}{n.from && <>{' '}<span class="muted zone__from">{n.from}</span></>}</h3>
+          <span class="zone__km tabular">{n.km}&nbsp;km</span>
+          <p class="muted">{n.way}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .zone__head, ul { grid-column: 1 / -1; }
+  .zone__head .t-prose { margin-top: 8px; }
+  ul { margin-top: 16px; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; padding-block: 12px; box-shadow: 0 1px 0 var(--hairline); }
+  .zone__city, .zone__km { font-weight: 500; }
+  .zone__from { font-weight: 400; }
+  li p { grid-column: 1 / -1; }
+
+  @media (min-width: 900px) {
+    .zone__head { grid-column: 1 / span 4; padding-right: 24px; }
+    .zone__head .t-prose { margin-top: 16px; }
+    ul { grid-column: 5 / -1; margin-top: 0; }
+    /* Ville, chemin, distance, sur les lignes de la page */
+    li { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--gutter); align-items: baseline; padding-block: 16px; }
+    li:first-child { padding-top: 4px; }
+    .zone__city, .zone__km { font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.015em; }
+    .zone__city { grid-column: 1 / span 4; }
+    .zone__from { display: block; font-size: 1rem; line-height: 1.5rem; letter-spacing: 0; }
+    li p { grid-column: 5 / span 3; grid-row: 1; }
+    .zone__km { grid-column: 8; justify-self: end; }
+  }
+</style>

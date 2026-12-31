@@ -18,33 +18,65 @@ export const zones: Zone[] = [
   { id: 'pare-chocs-arriere', label: 'Pare-chocs arrière', said: 'sur le pare-chocs arrière', plastic: true, at: [100, 404], d: 'M32 387l14-5c14 7 32 10 54 10s40-3 54-10l14 5c-3 19-29 29-68 29s-65-10-68-29z' },
 ];
 
-export const causes = [
+interface Option { id: string; label: string; said: string }
+/** Ce que demande le questionnaire. `said` est la même réponse, dite à l'atelier dans le message. */
+export interface Form { where: string; origin: string; feel: string; said: string; causes: Option[]; paints: Option[] }
+export type Subject = 'bosse' | 'bosses' | 'choc' | 'rayure' | 'degat';
+
+const unknown = 'Je ne sais pas';
+const causes: Option[] = [
   { id: 'portiere', label: 'Coup de portière', said: 'un coup de portière' },
   { id: 'grele', label: 'Grêle', said: 'la grêle' },
   { id: 'choc', label: 'Accident ou manœuvre', said: 'un accrochage' },
-  { id: 'inconnue', label: 'Je ne sais pas', said: '' },
-] as const;
-
-export const paints = [
+  { id: 'inconnue', label: unknown, said: '' },
+];
+const paints: Option[] = [
   { id: 'intacte', label: 'Lisse, intacte', said: 'La peinture semble intacte.' },
   { id: 'abimee', label: 'Rayée ou craquée', said: 'La peinture est rayée ou craquée.' },
-  { id: 'inconnue', label: 'Je ne sais pas', said: 'Je ne sais pas si la peinture est touchée.' },
-] as const;
+  { id: 'inconnue', label: unknown, said: 'Je ne sais pas si la peinture est touchée.' },
+];
+const dent = { feel: 'Et la peinture, sous le doigt\u00a0?', causes, paints };
 
-export type Subject = 'bosse' | 'bosses' | 'choc';
 /** Ce dont on parle, avec les accords qui vont avec. */
-export const subjects: Record<Subject, { where: string; origin: string; said: string }> = {
-  bosse: { where: 'Où est la bosse ?', origin: 'D’où vient‑elle ?', said: 'j’ai une bosse' },
-  bosses: { where: 'Où sont les bosses ?', origin: 'D’où viennent‑elles ?', said: 'j’ai des bosses' },
-  choc: { where: 'Où est le choc ?', origin: 'D’où vient‑il ?', said: 'ma voiture a pris un choc' },
+export const forms: Record<Subject, Form> = {
+  bosse: { ...dent, where: 'Où est la bosse\u00a0?', origin: 'D’où vient‑elle\u00a0?', said: 'j’ai une bosse' },
+  bosses: { ...dent, where: 'Où sont les bosses\u00a0?', origin: 'D’où viennent‑elles\u00a0?', said: 'j’ai des bosses' },
+  choc: { ...dent, where: 'Où est le choc\u00a0?', origin: 'D’où vient‑il\u00a0?', said: 'ma voiture a pris un choc' },
+  // Celui de la page en anglais, le même pour tous les dégâts
+  degat: { ...dent, where: 'Où est le dégât\u00a0?', origin: 'Que s’est‑il passé\u00a0?', said: 'ma voiture est abîmée' },
+  rayure: {
+    where: 'Où est la rayure\u00a0?', origin: 'D’où vient‑elle\u00a0?', feel: 'Et sous l’ongle\u00a0?', said: 'j’ai une rayure',
+    causes: [
+      { id: 'frottement', label: 'Un frottement', said: 'un frottement' },
+      { id: 'cle', label: 'Un coup de clé', said: 'un coup de clé' },
+      { id: 'choc', label: 'Accident ou manœuvre', said: 'un accrochage' },
+      { id: 'inconnue', label: unknown, said: '' },
+    ],
+    paints: [
+      { id: 'glisse', label: 'Il glisse', said: 'L’ongle glisse dessus.' },
+      { id: 'accroche', label: 'Il accroche', said: 'L’ongle accroche.' },
+      { id: 'metal', label: 'On voit le métal', said: 'On voit le métal.' },
+      { id: 'inconnue', label: unknown, said: 'Je ne sais pas si elle est profonde.' },
+    ],
+  },
 };
 
 export interface Answers { zone?: string; cause?: string; paint?: string }
+export interface Advice { title: string; text: string }
+export const labelOf = (zone?: string) => zones.find((z) => z.id === zone)?.label;
 
 /** Un premier avis, jamais un diagnostic. La photo ou la voiture tranche. */
-export function verdict({ zone, cause, paint }: Answers) {
-  const z = zones.find((item) => item.id === zone);
-  if (z?.plastic) return { title: 'Un pare-chocs se répare autrement', text: 'Il est en plastique, pas en tôle. Selon la déformation, il se reprend et se repeint, ou il se remplace.' };
+export function verdict({ zone, cause, paint }: Answers, subject: Subject = 'bosse'): Advice {
+  const plastic = zones.find((item) => item.id === zone)?.plastic;
+  if (subject === 'rayure') {
+    if (plastic && (paint === 'accroche' || paint === 'metal')) return { title: 'Plutôt une peinture', text: 'Un pare-chocs est en plastique, il ne rouille pas. Rien ne presse, sauf s’il est fendu.' };
+    if (paint === 'glisse') return { title: 'Un polissage devrait suffire', text: 'Seul le vernis est touché. Une photo de près, en lumière rasante, le confirmera.' };
+    if (paint === 'accroche') return { title: 'Plutôt une peinture', text: 'La couleur est entamée, un polissage ne la fera pas revenir. La photo dira sur quelle surface.' };
+    if (paint === 'metal') return { title: 'À faire sans trop attendre', text: 'La tôle est à nu et la rouille s’installe vite. En attendant, gardez l’endroit au sec.' };
+    if (paint === 'inconnue') return { title: 'Deux photos trancheront', text: 'Une de près, en lumière rasante, et une de plus loin pour situer la rayure.' };
+    return { title: 'L’ongle, puis une photo', text: 'Passez l’ongle en travers de la rayure. S’il accroche, la couleur est touchée.' };
+  }
+  if (plastic) return { title: 'Un pare-chocs se répare autrement', text: 'Il est en plastique, pas en tôle. Selon la déformation, il se reprend et se repeint, ou il se remplace.' };
   if (paint === 'abimee') return { title: 'Plutôt carrosserie et peinture', text: 'Une peinture craquée ne se rattrape pas sans repeindre. La photo dira sur quelle surface.' };
   if (paint === 'intacte' && cause === 'grele') return { title: 'Ça devrait partir, impact par impact', text: 'La peinture a tenu, chaque creux peut être repoussé. Pensez à déclarer la grêle à votre assureur sans attendre.' };
   if (paint === 'intacte') return { title: 'Ça devrait partir sans peinture', text: 'La peinture a tenu, c’est ce qui compte le plus. La photo confirmera la profondeur et l’accès.' };
@@ -54,16 +86,16 @@ export function verdict({ zone, cause, paint }: Answers) {
 
 export function message({ zone, cause, paint }: Answers, subject: Subject = 'bosse') {
   const z = zones.find((item) => item.id === zone);
-  const c = causes.find((item) => item.id === cause);
-  const p = paints.find((item) => item.id === paint);
+  const form = forms[subject];
+  const why = form.causes.find((item) => item.id === cause)?.said;
   // La grêle laisse toujours plusieurs bosses, quelle que soit la page
-  const topic = cause === 'grele' ? 'bosses' : subject;
-  const why = topic === 'choc' && cause === 'choc' ? '' : c?.said;
+  const said = cause === 'grele' ? forms.bosses.said : form.said;
+  const place = z ? ` ${z.said}` : subject === 'choc' || subject === 'degat' ? '' : ' sur ma voiture';
   return [
     'Bonjour,',
-    `${subjects[topic].said} ${z ? z.said : topic === 'choc' ? '' : 'sur ma voiture'}${why ? `, après ${why}` : ''}.`.replace(/ +([,.])/, '$1'),
-    p?.said,
-    'Voiture (marque et modèle) :',
+    `${said}${place}${why && !(subject === 'choc' && cause === 'choc') ? `, après ${why}` : ''}.`,
+    form.paints.find((item) => item.id === paint)?.said,
+    'Voiture (marque et modèle)\u00a0:',
     'Je joins une photo.',
   ].filter(Boolean).join('\n');
 }

@@ -1,0 +1,99 @@
+---
+// Le questionnaire du pare-brise, sur la même carte que celui des bosses. L'endroit d'abord, l'aspect ensuite.
+import Result from './Result.astro';
+import Tool from './Tool.astro';
+import { areas, glassAdvice, glassMessage, looks, panes } from '../data/glass';
+interface Props { heading: string; intro: string }
+const { heading, intro } = Astro.props;
+const [x, y, w, h] = [28, 2, 284, 220];
+---
+
+<Tool heading={heading} intro={intro} data-glass>
+  <fieldset class="tool__first" slot="first">
+    <legend class="t-heading">Où est l’impact&nbsp;?</legend>
+    <p class="glass__picked" data-picked>Choisissez l’endroit sur le pare-brise</p>
+    <div class="glass">
+      <svg viewBox={`${x} ${y} ${w} ${h}`} aria-hidden="true">
+        {areas.map((a) => <path class="glass__area" d={a.d} data-area={a.id} />)}
+        <path class="glass__mirror" d="M152 17h36c4 0 6 2 6 5s-2 6-6 6h-36c-4 0-6-3-6-6s2-5 6-5z" />
+        <g class="glass__wheel">
+          <path class="glass__halo" d="M76 186a32 32 0 1 0 64 0a32 32 0 1 0-64 0" />
+          <path d="M76 186a32 32 0 1 0 64 0a32 32 0 1 0-64 0M78 187h20M118 187h20M108 197v20" />
+          <circle cx="108" cy="187" r="10" />
+        </g>
+      </svg>
+      {areas.map((a) => (
+        <input class="glass__radio" type="radio" name="area" value={a.id} aria-label={a.label} style={`left:${((a.at[0] - x) / w) * 100}%;top:${((a.at[1] - y) / h) * 100}%`} />
+      ))}
+    </div>
+    <div class="chips glass__other">
+      {panes.map((p) => <label class="chip"><input type="radio" name="area" value={p.id} /><span>{p.label}</span></label>)}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend class="t-heading">À quoi ça ressemble&nbsp;?</legend>
+    <div class="chips">
+      {looks.map((l) => <><label class="chip"><input type="radio" name="look" value={l.id} /><span>{l.label}</span></label>{' '}</>)}
+    </div>
+  </fieldset>
+
+  <Result {...glassAdvice({})} body={glassMessage({})} />
+</Tool>
+
+<style>
+  .glass { position: relative; margin: 24px auto 16px; max-width: 340px; }
+  .glass svg { width: 100%; height: auto; overflow: visible; }
+  .glass__area { fill: #edf0f2; stroke: var(--light); stroke-width: 3; stroke-linejoin: round; cursor: pointer; transition: fill 150ms ease; }
+  .glass__area[data-area='bord'] { fill: #d5dce1; stroke: #7b8792; stroke-width: 1.25; }
+  .glass__area[data-on] { fill: var(--paint); }
+  .glass__area[data-focus] { stroke: var(--steel); }
+  .glass__mirror { fill: var(--steel); pointer-events: none; }
+  .glass__wheel { fill: none; stroke: var(--steel); stroke-width: 5; pointer-events: none; }
+  .glass__wheel circle { fill: var(--steel); stroke: none; }
+  .glass__wheel .glass__halo { stroke: var(--light); stroke-width: 11; }
+  .glass__radio { appearance: none; position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; cursor: pointer; }
+  .glass__radio:focus-visible { outline: 2px solid var(--steel); outline-offset: -2px; box-shadow: inset 0 0 0 4px var(--light); border-radius: 50%; }
+  .glass__picked { color: var(--muted); }
+  .glass__picked[data-set] { color: var(--steel); font-weight: 500; }
+  .glass__other { justify-content: center; }
+  @media (hover: hover) and (pointer: fine) {
+    .glass__area:not([data-on]):is(:hover, [data-over]) { fill: #c3d2e4; }
+  }
+</style>
+
+<script>
+  import { areas, glassAdvice, glassMessage, panes } from '../data/glass';
+  import { mountResult } from '../scripts/result';
+
+  const form = document.querySelector<HTMLFormElement>('[data-glass]');
+  if (form) {
+    const shapes = [...form.querySelectorAll<SVGPathElement>('[data-area]')];
+    const inputs = [...form.querySelectorAll<HTMLInputElement>('input[name="area"]')];
+    const picked = form.querySelector<HTMLElement>('[data-picked]')!;
+    const hint = picked.textContent!;
+    const result = mountResult(form);
+    const read = () => Object.fromEntries(new FormData(form)) as { area?: string; look?: string };
+    const say = (id?: string) => { picked.textContent = [...areas, ...panes].find((a) => a.id === id)?.label ?? hint; picked.toggleAttribute('data-set', !!id); };
+    const update = () => {
+      const answers = read();
+      result(glassAdvice(answers), glassMessage(answers));
+      say(answers.area);
+      shapes.forEach((s) => s.toggleAttribute('data-on', s.dataset.area === answers.area));
+    };
+    shapes.forEach((shape) => {
+      const id = shape.dataset.area!;
+      const input = inputs.find((i) => i.value === id)!;
+      shape.addEventListener('click', () => { input.checked = true; update(); });
+      // À la souris, la zone dit son nom avant le clic. Au clavier, elle se dessine quand on y arrive.
+      const over = (e: PointerEvent) => { if (e.pointerType === 'mouse') { shape.setAttribute('data-over', ''); say(id); } };
+      const out = () => { shape.removeAttribute('data-over'); say(read().area); };
+      for (const el of [shape, input]) { (el as Element).addEventListener('pointerenter', over as EventListener); (el as Element).addEventListener('pointerleave', out); }
+      input.addEventListener('focus', () => shape.toggleAttribute('data-focus', input.matches(':focus-visible')));
+      input.addEventListener('blur', () => shape.removeAttribute('data-focus'));
+    });
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update();
+  }
+</script>
