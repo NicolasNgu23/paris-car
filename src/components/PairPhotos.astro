@@ -48,8 +48,8 @@ const views = [
 
   .ring { position: absolute; }
   :global(html.motion) .ring { --turn: 0deg; }
-  :global(html.motion [data-seen]) .ring { --turn: 360deg; transition: --turn 700ms var(--ease-in-out) 200ms; }
-  :global(html.motion [data-seen]) .ring--after { transition-delay: 700ms; }
-  :global(html.motion) .photos--first .ring { animation: turn 700ms var(--ease-in-out) 500ms both; }
-  :global(html.motion) .photos--first .ring--after { animation-delay: 1000ms; }
+  :global(html.motion [data-seen]) .ring { --turn: 360deg; transition: --turn 500ms var(--ease-in-out) 100ms; }
+  :global(html.motion [data-seen]) .ring--after { transition-delay: 400ms; }
+  :global(html.motion) .photos--first .ring { animation: turn 500ms var(--ease-in-out) 300ms both; }
+  :global(html.motion) .photos--first .ring--after { animation-delay: 600ms; }
 </style>

@@ -136,20 +136,6 @@ h1, h2, h3, p, li, dd, blockquote { text-wrap: pretty; overflow-wrap: anywhere; 
 }
 .skip:focus-visible { translate: 0 0; }
 
-/* La lampe passe une fois sur le titre. Une copie du texte, muette pour les lecteurs d'écran, ne montre que la lumière prise dans les lettres. */
-.glint { position: relative; display: block; }
-@keyframes glint { from { background-position: 100% 0; } to { background-position: 0% 0; visibility: hidden; } }
-html.motion .glint::after {
-  content: attr(data-text) / '';
-  position: absolute;
-  inset: 0;
-  color: transparent;
-  background: linear-gradient(100deg, transparent 38%, rgb(74 104 140) 45%, rgb(190 206 222) 49%, rgb(190 206 222) 51%, rgb(74 104 140) 55%, transparent 62%) 100% 0 / 340% 100% no-repeat;
-  background-clip: text;
-  pointer-events: none;
-  animation: glint 1100ms linear 300ms both;
-}
-
 /* Le cercle au marqueur autour d'une bosse. Un masque tourne dans le sens du trait. */
 @property --turn { syntax: '<angle>'; inherits: true; initial-value: 360deg; }
 @keyframes turn { from { --turn: 0deg; } to { --turn: 360deg; } }
@@ -157,7 +143,7 @@ html.motion .glint::after {
 .marker path { fill: none; vector-effect: non-scaling-stroke; stroke: var(--light); stroke-width: 2.5; stroke-linecap: round; }
 .marker path:first-child { stroke: rgb(2 20 43 / 0.6); stroke-width: 6; }
 
-/* Boutons. Au survol, les lignes de la lampe glissent sur le bouton et s'y posent. */
+/* Boutons. Au survol, les lignes de la lampe glissent sur le bouton et s'y posent. Elles arrivent en 250 ms et repartent en 160. */
 .btn {
   position: relative;
   isolation: isolate;
@@ -182,7 +168,7 @@ html.motion .glint::after {
   z-index: -1;
   background: linear-gradient(90deg, transparent 12%, rgb(255 255 255 / 0.3) 50%, transparent 88%) 0 0 / 44px 100%;
   transform: translateX(-101%);
-  transition: transform 250ms var(--ease-out);
+  transition: transform 160ms var(--ease-out);
 }
 .btn:active { scale: 0.97; }
 .btn svg { flex: none; margin-left: -2px; }
@@ -192,20 +178,23 @@ html.motion .glint::after {
 
 @media (hover: hover) and (pointer: fine) {
   .link:hover { background-size: 100% 1px, 100% 1px; }
-  .btn:hover::before { transform: none; transition-duration: 450ms; }
+  .btn:hover::before { transform: none; transition-duration: 250ms; }
 }
 
 /* Passage d'une page à l'autre. Une bande de lumière traverse l'écran, l'ancienne page devant elle, la nouvelle derrière.
-   Les deux ne se superposent jamais, on ne lit donc jamais deux titres l'un sur l'autre. */
+   Les deux ne se superposent jamais, on ne lit donc jamais deux titres l'un sur l'autre. En revenant en arrière, elle repart dans l'autre sens. */
 @view-transition { navigation: auto; }
 @property --sweep { syntax: '<percentage>'; inherits: false; initial-value: -14%; }
 @keyframes sweep { to { --sweep: 101%; } }
 ::view-transition { background: var(--light); }
-::view-transition-old(root), ::view-transition-new(root) { animation: sweep 520ms var(--ease-in-out) both; mix-blend-mode: normal; }
-::view-transition-old(root) { mask-image: linear-gradient(100deg, transparent calc(var(--sweep) + 7%), #000 calc(var(--sweep) + 13%)); }
-::view-transition-new(root) { mask-image: linear-gradient(100deg, #000 var(--sweep), transparent calc(var(--sweep) + 6%)); }
+::view-transition-old(root), ::view-transition-new(root) { animation: sweep 400ms var(--ease-drawer) both; mix-blend-mode: normal; }
+html.back { --across: -100deg; }
+::view-transition-old(root) { mask-image: linear-gradient(var(--across, 100deg), transparent calc(var(--sweep) + 7%), #000 calc(var(--sweep) + 13%)); }
+::view-transition-new(root) { mask-image: linear-gradient(var(--across, 100deg), #000 var(--sweep), transparent calc(var(--sweep) + 6%)); }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
-  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; scroll-behavior: auto !important; }
+  /* Plus rien ne se déplace. Les couleurs et les fondus restent, ils aident à suivre ce qui change. */
+  *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+  :not(.menu), *::before, *::after { transition-property: opacity, color, background-color, box-shadow, fill !important; }
 }

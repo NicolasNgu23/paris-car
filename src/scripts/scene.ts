@@ -3,6 +3,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { calm } from './calm';
+import { pace } from './pace';
 import { createReflection } from './reflection';
 import { swap } from './swap';
 
@@ -63,6 +64,7 @@ export function mountScene(scene: HTMLElement) {
     origin = margin - gutter / 2 + pitch / 2 - left;
     cut = live ? intro.offsetTop + intro.offsetHeight : 0;
     stage.style.setProperty('--cut', `${cut}px`);
+    for (const el of next ? [push, next] : [push]) el.style.setProperty('--r', `${dent(0).r}px`);
     reflection!.resize(w, h, pitch, origin, quality);
   }
 
@@ -97,7 +99,7 @@ export function mountScene(scene: HTMLElement) {
       intro.style.visibility = p > 0.13 ? 'hidden' : '';
       veil.style.opacity = String(smooth(0.14, 0.24, p));
       const active = p < 0.2 ? -1 : p < 0.44 ? 0 : p < 0.74 ? 1 : 2; // la dernière étape attend que les lignes soient droites
-      steps.forEach((s, i) => s.toggleAttribute('data-active', i === active));
+      steps.forEach((s, i) => { s.toggleAttribute('data-active', i === active); s.toggleAttribute('data-past', i < active); });
     }
 
     // La pointe de l'outil. Elle suit le pointeur, sinon elle cherche la bosse toute seule.
@@ -113,14 +115,16 @@ export function mountScene(scene: HTMLElement) {
     const force = working > 0.01 ? working : pointer.inside ? pointer.drive : live ? 0.55 * smooth(0.04, 0.3, depth) * still : 0;
     tip.force += (force - tip.force) * (1 - Math.exp(-dt * 6));
 
-    for (const el of next && !next.hidden ? [push, next] : [push]) {
-      el.style.setProperty('--r', `${d.r}px`);
+    // Le cercle suit la bosse tant qu'on le voit. Ensuite, il n'y a plus rien à calculer pour lui.
+    const near = p <= 0.05;
+    if (next && push.hidden && 'done' in push.dataset) next.hidden = !near;
+    if (near) for (const el of next && !next.hidden ? [push, next] : [push]) {
       el.style.setProperty('--x', `${d.x + (live ? 0 : left)}px`);
       el.style.setProperty('--y', `${d.y + (live ? 0 : panel.offsetTop)}px`);
     }
-    if (next && p > 0.05) next.hidden = true;
-    push.toggleAttribute('data-hidden', p > 0.05);
-    push.tabIndex = p > 0.05 ? -1 : 0;
+    push.toggleAttribute('data-hidden', !near);
+    push.tabIndex = near ? 0 : -1;
+    if (p > 0.25 && press.depth < 1) renew();
 
     reflection!.draw({
       depth, radius: d.r,
@@ -140,6 +144,7 @@ export function mountScene(scene: HTMLElement) {
   let timer = 0;
   function onPush() {
     if (press.depth < 0.02) return;
+    push.dataset.hit = ''; // un appui pendant le choc coupe la fin du choc, le libellé doit venir quand même
     const target = press.depth > 0.4 ? press.depth - 0.36 : 0;
     if (live) {
       gsap.to(press, { depth: target, duration: 0.7, ease: 'power3.out', overwrite: true });
@@ -159,19 +164,19 @@ export function mountScene(scene: HTMLElement) {
     status.textContent = 'La bosse est partie, les lignes sont droites.';
     // On laisse voir le résultat, puis on propose de montrer la sienne
     timer = window.setTimeout(() => {
-      if (next && shown < 0.05) swap(push, next);
+      if (next) swap(push, next);
       if (!live) frame(0);
-      timer = window.setTimeout(again, 9000);
     }, 1800);
   }
-  /** Une autre voiture arrive, avec sa bosse. */
-  function again() {
-    if (next?.matches(':hover, :focus-visible')) { timer = window.setTimeout(again, 3000); return; }
+  /** Une autre voiture arrive, avec sa bosse. Toujours hors de la vue, rien ne revient tout seul sous les yeux. */
+  function renew() {
+    clearTimeout(timer);
+    gsap.killTweensOf(press);
+    Object.assign(press, { depth: 1, kick: 0 });
+    push.hidden = false;
+    push.dataset.hit = '';
     delete push.dataset.done;
-    if (next) swap(next, push);
     label.textContent = 'Appuyez sur la bosse';
-    if (live) hit();
-    else { press.depth = 1; frame(0); }
   }
 
   measure();
@@ -183,6 +188,12 @@ export function mountScene(scene: HTMLElement) {
     push.hidden = false;
     push.dataset.hit = '';
     new ResizeObserver(() => { measure(); frame(0); }).observe(panel);
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting || press.depth === 1) return;
+      if (next) next.hidden = true;
+      renew();
+      frame(0);
+    }).observe(panel);
     canvas.dataset.ready = '';
     return;
   }
@@ -208,21 +219,8 @@ export function mountScene(scene: HTMLElement) {
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(scene);
   document.fonts?.ready.then(measure);
 
-  // Sous 54 images par seconde, on baisse la définition du reflet plutôt que la fluidité, en trois crans au plus.
-  // Si au bout ça n'a rien changé, c'est l'écran qui bat plus lentement, on rend au reflet toute sa définition.
-  let slow = 0, counted = 0, start = 0, settled = false;
-  function watch(delta: number) {
-    if (settled) return;
-    slow += delta;
-    if (++counted < 40) return;
-    const average = slow / counted;
-    slow = counted = 0;
-    if (average < 18.5) return;
-    start ||= average;
-    if (quality > 0.5) quality *= 0.75;
-    else { settled = true; if (average < start * 0.97) return; quality = 1; }
-    measure();
-  }
+  // Sur un appareil lent, on baisse la définition du reflet plutôt que la fluidité, en trois crans au plus
+  const watch = pace(() => { if (quality > 0.5) { quality *= 0.75; measure(); } });
 
   let ready = false;
   gsap.ticker.add((_, delta) => {

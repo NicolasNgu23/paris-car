@@ -2,7 +2,6 @@
 import { Camera, Phone } from '@lucide/astro';
 import Push from './Push.astro';
 import { site } from '../data/site';
-const title = 'La bosse part, la\u00a0peinture reste';
 const steps = [
   { title: 'La lampe montre la bosse', text: 'Devant une tôle saine, les bandes de la lampe se reflètent droites. Là où elles se tordent, le métal est enfoncé.' },
   { title: 'On repousse de l’intérieur', text: 'Une tige passe derrière la tôle et remonte le métal, point par point. La peinture suit sans casser.' },
@@ -25,7 +24,7 @@ const steps = [
 
     <div class="scene__intro grid" data-intro>
       <h1 id="titre">
-        <span class="t-hero glint" data-text={title}>{title}</span>
+        <span class="t-hero">La bosse part, la&nbsp;peinture reste</span>
         <span class="scene__what t-heading">Débosselage sans peinture et carrosserie à&nbsp;Boulogne-Billancourt</span>
       </h1>
       <div class="scene__cta">
@@ -91,7 +90,7 @@ const steps = [
   }
   .scene__poster, .scene__canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .scene__poster { object-position: 50% 38%; }
-  .scene__canvas { opacity: 0; transition: opacity 300ms ease; }
+  .scene__canvas { opacity: 0; transition: opacity 250ms ease; }
   .scene__canvas[data-ready] { opacity: 1; }
   .scene__veil { display: none; }
   .scene__steps { padding-top: 40px; }
@@ -149,10 +148,12 @@ const steps = [
     grid-area: 1 / 1;
     align-self: end;
     opacity: 0;
-    translate: 0 12px;
-    transition: opacity 200ms ease, translate 250ms var(--ease-out);
+    translate: 0 16px;
+    transition: opacity 120ms var(--ease-out), translate 120ms var(--ease-out);
   }
-  :global(html.motion) .scene__steps li[data-active] { opacity: 1; translate: 0 0; transition-duration: 300ms; }
+  /* L'étape lue s'en va vers le haut, vite, et la suivante monte à sa place. En remontant la page, c'est l'inverse. Jamais deux textes l'un sur l'autre. */
+  :global(html.motion) .scene__steps li[data-past] { translate: 0 -16px; }
+  :global(html.motion) .scene__steps li[data-active] { opacity: 1; translate: 0 0; transition-duration: 250ms; transition-delay: 100ms; }
   :global(html.motion) .scene__steps .t-prose { color: rgb(255 255 255 / 0.82); }
   @media (min-width: 900px) {
     :global(html.motion) .scene__steps { inset: auto 0 64px; }

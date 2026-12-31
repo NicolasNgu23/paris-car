@@ -68,7 +68,7 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 - **Tôle.** Le bleu, les tubes blancs et leur halo (`--tube`, `--glow`). Sur l'accueil elle porte la bosse, en pied de page elle est redressée. Le site s'ouvre sur un défaut et se ferme sur des lignes droites.
 - **Avant et après** (`PairPhotos`). Deux photos de l'atelier. Le même cercle au marqueur montre la bosse, puis le même endroit redressé. La seconde photo est agrandie jusqu'à l'échelle de la première, les deux cercles ont donc la même taille et la même place. Sur téléphone, une photo passe sous l'autre dans la galerie, sinon la bosse ne se voit plus.
 - **Tôles dessinées.** Aucune photo de l'atelier ne montre la grêle, la peinture fendue ou le polissage. Ces trois pages portent donc une tôle calculée avec le même rendu que l'accueil. La légende dit toujours que c'est un dessin. Une vraie photo la remplacera dès que l'atelier en aura une. Le dessin prend toute la largeur, comme à l'accueil, et le texte passe au-dessus sur les trois lignes de la page.
-  - Grêle. La souris ou le doigt repousse les impacts, le bouton les efface tous. Une fois la tôle droite, un lien demande « Et la vôtre ? » et mène au questionnaire. Puis une autre averse tombe. L'accueil fait pareil avec sa bosse.
+  - Grêle. La souris ou le doigt repousse les impacts, le bouton les efface tous. Une fois la tôle droite, un lien demande « Et la vôtre ? » et mène au questionnaire. Les impacts reviennent quand la tôle a quitté l'écran, jamais sous les yeux de celui qui lit. L'accueil fait pareil avec sa bosse.
   - Peinture fendue. On déplace la lampe, la ligne se brise toujours au même endroit. Rien ne se redresse, il faut repeindre.
   - Polissage. On fait glisser la limite entre la tôle ternie et la tôle polie. Les lignes sont droites des deux côtés, seul le voile change.
   - Page introuvable. La bosse remonte sous le doigt puis revient, comme le texte l'annonce.
@@ -82,15 +82,29 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 ## Mouvement
 
 - Verbe unique, redresser. Au survol, les lignes de la lampe glissent sur le bouton ou la ligne et s'y posent. Un lien retrace son trait.
-- Interface, 150 à 250 ms, `cubic-bezier(0.23, 1, 0.32, 1)`. L'arrivée des lignes sur un bouton prend 450 ms.
+- Une animation a une raison, dire ce qui change, montrer d'où ça vient, répondre au geste ou expliquer. Sinon elle n'existe pas. Rien ne bouge au clavier, et rien ne revient tout seul sous les yeux de celui qui lit.
+- Trois courbes, dans `tokens.css`. `--ease-out` pour ce qui arrive ou repart, `--ease-in-out` pour ce qui se dessine ou se déplace sur place, `--ease-drawer` pour une grande surface qui traverse l'écran.
+
+| Geste | Durée |
+|---|---|
+| Appui | 160 ms |
+| Survol, à l'aller puis au retour | 250 puis 160 ms |
+| Couleur | 150 ms |
+| Menu et son voile, ouverture puis fermeture | 250 puis 200 ms |
+| Étape de l'accueil, celle qui part puis celle qui arrive | 120 puis 250 ms |
+| Cercle au marqueur, une fois par bosse | 500 ms |
+| Passage d'une page à l'autre | 400 ms |
+| Première démonstration du polissage | 1 s |
+
 - Une seule séquence liée au défilement, sur l'accueil. Le défilement reste celui du navigateur, la scène lisse elle-même son avancée. Lenis a été essayé puis retiré, il n'apportait rien.
-- À l'arrivée, les lignes sont droites, puis le choc les tord, et l'invitation à appuyer n'apparaît qu'ensuite. Au repos, le reflet respire. Une fois la tôle reprise, plus rien ne bouge. En mouvement réduit, tout est fixe et complet.
-- Sans geste du visiteur pendant cinq secondes, tout ce qui bouge seul s'arrête, et repart au premier geste. C'est la règle d'accessibilité sur les mouvements automatiques, et la batterie y gagne.
-- La lampe passe une fois sur le titre de l'accueil, à l'arrivée. La lumière ne se voit que dans les lettres.
-- D'une page à l'autre, une bande de lumière traverse l'écran, l'ancienne page devant elle, la nouvelle derrière. Les deux ne se superposent jamais.
+- À l'arrivée, les lignes sont droites, puis le choc les tord, et l'invitation à appuyer n'apparaît qu'ensuite. C'est la seule entrée de la page, rien d'autre ne bouge en même temps.
+- Le cercle se resserre quand on vise la bosse, un peu plus quand on appuie. Il ne disparaît jamais sous la souris.
+- D'une page à l'autre, une bande de lumière traverse l'écran, l'ancienne page devant elle, la nouvelle derrière. Les deux ne se superposent jamais. En revenant en arrière, elle repart dans l'autre sens.
+- Au repos, le reflet respire. Sans geste du visiteur pendant cinq secondes, tout ce qui bouge seul s'arrête, et repart au premier geste. C'est la règle d'accessibilité sur les mouvements automatiques, et la batterie y gagne.
 - Les tôles dessinées reprennent l'image fixe au pixel près avant de bouger. Au repos la lampe se balance d'un dixième d'intervalle, une image sur deux. Une image identique à la précédente n'est pas redessinée. Tout s'arrête hors de l'écran.
 - Les pages sans tôle vivante restent immobiles au repos. C'est voulu, on vient y lire.
-- Sous 54 images par seconde, la définition du reflet baisse pour garder la fluidité.
+- En mouvement réduit, plus rien ne se déplace, l'en-tête reste en place et la scène est fixe et complète. Les couleurs et les fondus restent, ils aident à suivre ce qui change.
+- Quand plus d'une image sur trois tarde, la définition du reflet baisse pour garder la fluidité (`pace.ts`).
 
 ## À éviter
 

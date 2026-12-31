@@ -187,7 +187,7 @@ const reviews = `${site.google.rating} sur 5 (${new Intl.NumberFormat('fr-FR').f
   .panel { position: relative; height: var(--visual); border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); -webkit-tap-highlight-color: transparent; }
   .panel :is(picture, img), .panel :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
   .panel img, .panel :global(canvas) { object-fit: cover; }
-  .panel :global(canvas) { opacity: 0; transition: opacity 400ms ease; }
+  .panel :global(canvas) { opacity: 0; transition: opacity 250ms ease; }
   .panel :global(canvas[data-ready]) { opacity: 1; }
   .panel__go { position: absolute; left: 12px; bottom: 12px; z-index: 1; min-height: 44px; }
 

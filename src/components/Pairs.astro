@@ -97,8 +97,9 @@ const heading = `${words[items.length] ?? items.length} ${items.length > 1 ? 'bo
     .pair { flex-basis: min(86%, 880px); }
     .pairs__index { display: grid; margin-top: 24px; justify-items: start; }
     .pairs__index { isolation: isolate; }
-    .pairs__index button { position: relative; display: flex; align-items: center; min-height: 40px; text-align: left; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.015em; font-weight: 500; color: var(--muted); transition: color 150ms ease; }
-    .pairs__index button::after { content: ''; position: absolute; inset: 0 -12px; z-index: -1; border-radius: var(--radius-in); background: linear-gradient(90deg, transparent 12%, rgb(10 58 120 / 0.13) 50%, transparent 88%) 0 0 / 44px 100%; clip-path: inset(0 100% 0 0 round var(--radius-in)); transition: clip-path 250ms var(--ease-out); }
+    .pairs__index button { position: relative; display: flex; align-items: center; min-height: 40px; text-align: left; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.015em; font-weight: 500; color: var(--muted); transition: color 150ms ease, scale 160ms var(--ease-out); }
+    .pairs__index button:active { scale: 0.98; }
+    .pairs__index button::after { content: ''; position: absolute; inset: 0 -12px; z-index: -1; border-radius: var(--radius-in); background: linear-gradient(90deg, transparent 12%, rgb(10 58 120 / 0.13) 50%, transparent 88%) 0 0 / 44px 100%; clip-path: inset(0 100% 0 0 round var(--radius-in)); transition: clip-path 160ms var(--ease-out); }
     .pairs__index button::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 1px; background: var(--paint); transform: scaleY(0); transition: transform 250ms var(--ease-out); }
     .pairs__index span { transition: translate 250ms var(--ease-out); }
     .pairs__index button[aria-current] { color: var(--steel); }
@@ -108,7 +109,7 @@ const heading = `${words[items.length] ?? items.length} ${items.length > 1 ? 'bo
   }
   @media (hover: hover) and (pointer: fine) {
     .pairs__index button:hover { color: var(--steel); }
-    .pairs__index button:hover::after { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 450ms; }
+    .pairs__index button:hover::after { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 250ms; }
     .pairs__index button:not([aria-current]):hover span { translate: 8px 0; }
     .pairs__index button[aria-current]:hover span { translate: 20px 0; }
     .pairs__arrows button:hover { box-shadow: 0 0 0 1px var(--paint); }

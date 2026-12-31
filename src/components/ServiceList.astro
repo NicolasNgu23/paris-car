@@ -54,10 +54,9 @@ const swaps = except ? {} : Object.fromEntries(await Promise.all(Object.entries(
   .services__photo { position: relative; isolation: isolate; grid-column: 1 / -1; margin-bottom: 48px; border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); aspect-ratio: 4 / 3; }
   .services__photo :global(:is(picture, img)) { width: 100%; height: 100%; }
   .services__photo :global(img) { object-fit: cover; object-position: 50% 46%; }
-  .services__photo figcaption { position: absolute; left: 12px; bottom: 12px; z-index: 3; padding: 4px 12px; border-radius: var(--radius-in); background: var(--light); }
-  /* L'image du service pointé glisse par-dessus, de gauche à droite, comme la ligne qu'on survole */
-  .services__photo :global(.view) { position: absolute; inset: 0; z-index: 1; clip-path: inset(0 100% 0 0); transition: clip-path 0s 450ms; }
-  .services__photo :global(.view[data-on]) { z-index: 2; clip-path: inset(0); transition: clip-path 450ms var(--ease-out); }
+  .services__photo figcaption { position: absolute; left: 12px; bottom: 12px; z-index: 1000; padding: 4px 12px; border-radius: var(--radius-in); background: var(--light); }
+  /* L'image du service pointé glisse par-dessus, de gauche à droite, en même temps que sa ligne. Le script la fait avancer. */
+  .services__photo :global(.view) { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); }
   .services__body { grid-column: 1 / -1; }
   .services__body h2 { max-width: 12em; margin-bottom: 24px; }
   .service {
@@ -69,11 +68,11 @@ const swaps = except ? {} : Object.fromEntries(await Promise.all(Object.entries(
     gap: 4px 16px;
     align-items: center;
     padding-block: 20px;
-    transition: color 150ms ease;
+    transition: color 150ms ease, scale 160ms var(--ease-out);
   }
   .service__name { overflow-wrap: anywhere; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.02em; }
   .service__text { grid-column: 1; color: var(--muted); text-wrap: pretty; transition: color 150ms ease; }
-  .service :global(.service__arrow) { grid-area: 1 / 2 / span 2; transition: translate 250ms var(--ease-out); }
+  .service :global(.service__arrow) { grid-area: 1 / 2 / span 2; transition: translate 160ms var(--ease-out); }
   /* La tôle bleue et ses lignes droites arrivent sous le nom du service */
   .service::before {
     content: '';
@@ -85,7 +84,7 @@ const swaps = except ? {} : Object.fromEntries(await Promise.all(Object.entries(
       linear-gradient(90deg, transparent, rgb(190 208 226 / 0.15) 44%, rgb(255 255 255 / 0.25) 50%, rgb(190 208 226 / 0.15) 56%, transparent) 0 0 / calc(var(--pitch) / 2) 100% repeat-x,
       var(--paint);
     clip-path: inset(0 100% 0 0 round var(--radius-in));
-    transition: clip-path 250ms var(--ease-out);
+    transition: clip-path 160ms var(--ease-out);
   }
   .service:active { scale: 0.99; }
 
@@ -110,12 +109,14 @@ const swaps = except ? {} : Object.fromEntries(await Promise.all(Object.entries(
   @media (hover: hover) and (pointer: fine) {
     .service:hover { color: var(--light); }
     .service:hover .service__text { color: var(--light); }
-    .service:hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); }
-    .service:hover :global(.service__arrow) { translate: 4px 0; }
+    .service:hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 250ms; }
+    .service:hover :global(.service__arrow) { translate: 4px 0; transition-duration: 250ms; }
   }
   .service:focus-visible { color: var(--light); outline-offset: 2px; }
   .service:focus-visible .service__text { color: var(--light); }
   .service:focus-visible::before { clip-path: inset(0 0 0 0 round var(--radius-in)); }
+  /* Au clavier, on passe vite d'une ligne à l'autre, tout change d'un coup. */
+  .services__body:has(.service:focus-visible) :is(.service, .service__text), .services__body:has(.service:focus-visible) .service::before { transition: none; }
 </style>
 
 <script>
@@ -140,18 +141,26 @@ const swaps = except ? {} : Object.fromEntries(await Promise.all(Object.entries(
       if (base.complete && base.currentSrc) start(); else base.addEventListener('load', start, { once: true });
       Object.entries(views).forEach(([slug, view]) => add(slug, view.src, view.at));
     }, { rootMargin: '200px' }).observe(photo);
-    let shown = '';
+    const live = document.documentElement.classList.contains('motion');
+    let shown = '', under = '', layer = 0;
+    let sweep: Animation | undefined;
     // Sans image à lui, un service garde la photo de départ
-    const show = (slug: string) => {
+    const show = (slug: string, now = false) => {
       const next = slug in views ? slug : '';
-      if (next === shown) return;
-      shown = next;
-      images.forEach((img, key) => img.toggleAttribute('data-on', key === next));
+      const img = images.get(next);
+      if (!img || next === shown) return;
+      // Si on revient aussitôt sur la ligne d'avant, l'image qui arrivait repart d'où elle est
+      if (next === under && sweep?.playState === 'running') sweep.reverse();
+      else {
+        img.style.zIndex = String(++layer);
+        sweep = img.animate({ clipPath: ['inset(0 100% 0 0)', 'inset(0)'] }, { duration: now || !live ? 0 : 250, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' });
+      }
+      [under, shown] = [shown, next];
       caption.textContent = views[next]?.caption ?? first;
     };
     document.querySelectorAll<HTMLElement>('[data-service]').forEach((row) => {
       row.addEventListener('pointerenter', () => show(row.dataset.service!));
-      row.addEventListener('focus', () => show(row.dataset.service!));
+      row.addEventListener('focus', () => show(row.dataset.service!, true));
     });
   }
 </script>

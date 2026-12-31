@@ -31,6 +31,7 @@ pnpm check      # vérifier les types
 | Les tôles des pages grêle et carrosserie | `src/scripts/panel.ts` |
 | La bosse de la page introuvable | `src/scripts/stubborn.ts` |
 | Au bout de combien de temps les tôles se posent | `src/scripts/calm.ts` |
+| La fluidité sur un appareil lent | `src/scripts/pace.ts` |
 
 Le produit est décrit dans `PRODUCT.md`, l'identité visuelle dans `DESIGN.md`.
 

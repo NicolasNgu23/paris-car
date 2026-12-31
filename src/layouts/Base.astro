@@ -77,6 +77,11 @@ const business = {
       // Une transition de page interrompue n'est pas une erreur, on évite qu'elle remonte en console
       addEventListener('unhandledrejection', (e) => { if (/view ?transition|transition was/i.test(e.reason?.message ?? '')) e.preventDefault(); });
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      // En revenant en arrière, la lumière traverse la page dans l'autre sens
+      addEventListener('pagereveal', (e) => {
+        const trip = window.navigation?.activation;
+        document.documentElement.classList.toggle('back', !!e.viewTransition && trip?.navigationType === 'traverse' && !!trip.from && trip.entry.index < trip.from.index);
+      });
     </script>
     <slot name="head" />
   </head>

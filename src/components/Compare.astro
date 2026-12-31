@@ -19,11 +19,11 @@ const { before, after, label } = Astro.props;
 </div>
 
 <style>
-  @property --at { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+  @property --at { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
   @keyframes compare { from { --at: 100%; } }
-  .compare { --at: 50%; position: relative; height: var(--visual); border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); isolation: isolate; }
-  /* À l'arrivée, le polissage passe une première fois et s'arrête au milieu */
-  :global(html.motion) .compare:not([data-used]) { animation: compare 1400ms var(--ease-in-out) 500ms backwards; }
+  .compare { position: relative; height: var(--visual); border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); isolation: isolate; }
+  /* À l'arrivée, le polissage passe une première fois et s'arrête au milieu. L'image et la ligne portent chacune leur valeur, même départ, même durée. */
+  :global(html.motion) .compare:not([data-used]) :is(.compare__before, .compare__line) { animation: compare 1000ms var(--ease-in-out) 300ms backwards; }
   picture, img { position: absolute; inset: 0; width: 100%; height: 100%; }
   img { object-fit: cover; }
   .compare__before { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
@@ -53,9 +53,10 @@ const { before, after, label } = Astro.props;
 <script>
   document.querySelectorAll<HTMLElement>('[data-compare]').forEach((root) => {
     const input = root.querySelector('input')!;
+    const parts = root.querySelectorAll<HTMLElement>('.compare__before, .compare__line');
     input.addEventListener('input', () => {
       root.dataset.used = '';
-      root.style.setProperty('--at', `${input.value}%`);
+      parts.forEach((el) => el.style.setProperty('--at', `${input.value}%`));
       input.setAttribute('aria-valuetext', `${input.value} % de tôle ternie, ${100 - Number(input.value)} % de tôle polie`);
     });
   });

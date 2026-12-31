@@ -53,7 +53,9 @@ const current = (href: string) => (path === href ? 'page' : undefined);
     background: var(--bands-light), rgb(241 243 240 / 0.998);
     transition: translate 250ms var(--ease-out);
   }
-  :global(html.header-away) .header:not(:focus-within) { translate: 0 -100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.header-away) .header:not(:focus-within) { translate: 0 -100%; }
+  }
   .header__grid { align-items: center; height: var(--header); }
   .brand {
     grid-column: 1 / span 6;
@@ -89,8 +91,9 @@ const current = (href: string) => (path === href ? 'page' : undefined);
     .header__menu { display: none; }
     .nav { display: block; grid-column: 5 / span 6; }
     .nav ul { display: flex; gap: clamp(16px, 1.7vw, 24px); }
-    .nav a { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 40px; font-weight: 500; }
-    .nav a::after {
+    .nav a { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 40px; font-weight: 500; transition: scale 160ms var(--ease-out); }
+    .nav a:active { scale: 0.97; }
+    .nav a[aria-current]::after {
       content: '';
       position: absolute;
       left: 0;
@@ -99,9 +102,6 @@ const current = (href: string) => (path === href ? 'page' : undefined);
       height: 2px;
       border-radius: 1px;
       background: var(--paint);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 250ms var(--ease-out);
     }
     .nav a::before {
       content: '';
@@ -111,13 +111,12 @@ const current = (href: string) => (path === href ? 'page' : undefined);
       border-radius: var(--radius-in);
       background: linear-gradient(90deg, transparent 12%, rgb(10 58 120 / 0.16) 50%, transparent 88%) 0 0 / 32px 100%;
       clip-path: inset(0 100% 0 0 round var(--radius-in));
-      transition: clip-path 200ms var(--ease-out);
+      transition: clip-path 160ms var(--ease-out);
     }
-    .nav a[aria-current]::after { transform: scaleX(1); }
     .header__call { display: inline-flex; grid-column: 11 / span 2; justify-self: end; }
   }
   @media (hover: hover) and (pointer: fine) {
-    .nav a:hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 400ms; }
+    .nav a:hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 250ms; }
   }
 
   .menu {
@@ -135,13 +134,18 @@ const current = (href: string) => (path === href ? 'page' : undefined);
     box-shadow: var(--lift);
     overflow: auto;
     transform-origin: top right;
+    --closed: scale(0.97);
     opacity: 0;
-    transform: scale(0.97);
+    transform: var(--closed);
     transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete;
   }
   .menu[open] { opacity: 1; transform: none; transition-duration: 250ms; }
-  @starting-style { .menu[open] { opacity: 0; transform: scale(0.97); } }
-  .menu::backdrop { background: rgb(2 20 43 / 0.32); }
+  @starting-style { .menu[open] { opacity: 0; transform: var(--closed); } }
+  /* Le voile accompagne le panneau, à l'aller comme au retour */
+  .menu::backdrop { background: rgb(2 20 43 / 0.32); opacity: 0; transition: opacity 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete; }
+  .menu[open]::backdrop { opacity: 1; transition-duration: 250ms; }
+  @starting-style { .menu[open]::backdrop { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .menu { --closed: none; } }
   .menu__top { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px 16px; }
   .menu__close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-in); transition: scale 160ms var(--ease-out), background-color 150ms ease; }
   .menu__close:active { scale: 0.97; }

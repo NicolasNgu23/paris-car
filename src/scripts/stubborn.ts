@@ -46,7 +46,7 @@ export function mountStubborn(root: HTMLElement) {
     last = now;
     time += dt;
     // Un ressort. Le métal remonte sous le doigt puis reprend sa mauvaise forme.
-    speed += ((goal - depth) * 150 - speed * 10) * dt;
+    speed += ((goal - depth) * 150 - speed * 12) * dt;
     depth += speed * dt;
     draw();
   }

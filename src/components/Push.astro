@@ -25,19 +25,18 @@ const { label, next } = Astro.props;
     border-radius: 50%;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    transition: opacity 200ms ease;
+    transition: opacity 200ms var(--ease-out);
   }
   .push[data-hidden] { opacity: 0; pointer-events: none; }
-  .push svg { width: 100%; height: 100%; transition: scale 160ms var(--ease-out); }
-  .push:active svg { scale: 0.95; }
+  .push svg { width: 100%; height: 100%; transition: scale 160ms var(--ease-out), opacity 200ms var(--ease-out); }
   .push path { stroke-width: 3; }
   .push path:first-child { stroke-width: 7; }
-  :global(html.motion) .push .marker { animation: turn 600ms var(--ease-in-out) 200ms both; }
+  :global(html.motion) .push .marker { animation: turn 500ms var(--ease-in-out) 200ms both; }
   .push__label {
     position: absolute;
     top: calc(100% + 4px);
     left: 50%;
-    translate: -50% 0;
+    translate: -50% -8px; /* il sort du cercle */
     padding: 4px 12px;
     border-radius: var(--radius-in);
     background: var(--light);
@@ -45,7 +44,7 @@ const { label, next } = Astro.props;
     white-space: nowrap;
     opacity: 0;
     overflow: hidden;
-    transition: opacity 200ms ease;
+    transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out);
   }
   /* Les lignes de la lampe, comme sur les autres boutons */
   .push__label::before {
@@ -54,9 +53,9 @@ const { label, next } = Astro.props;
     inset: 0;
     background: linear-gradient(90deg, transparent 12%, rgb(10 58 120 / 0.16) 50%, transparent 88%) 0 0 / 40px 100%;
     transform: translateX(-101%);
-    transition: transform 250ms var(--ease-out);
+    transition: transform 160ms var(--ease-out);
   }
-  .push[data-hit] .push__label { opacity: 1; }
+  .push[data-hit] .push__label { opacity: 1; translate: -50% 0; }
   .push__next {
     position: absolute;
     left: 0;
@@ -64,14 +63,11 @@ const { label, next } = Astro.props;
     z-index: 3;
     transform: translate(calc(var(--x, 50vw) - 50%), calc(var(--y, 70svh) + var(--r, 136px) * 0.65));
   }
-  :global(html.motion) .push__next { animation: arrive 300ms var(--ease-out); }
-  @keyframes arrive { from { opacity: 0; translate: 0 8px; } }
-  @keyframes retrace { from { --turn: 0deg; } to { --turn: 360deg; } }
+  /* Le cercle se resserre sur la bosse quand on la vise, un peu plus quand on appuie. L'appui passe après le survol, sinon il ne se verrait pas. */
   @media (hover: hover) and (pointer: fine) {
-    .push:hover .push__label::before { transform: none; transition-duration: 450ms; }
+    .push:hover .push__label::before { transform: none; transition-duration: 250ms; }
     .push:hover svg { scale: 0.94; }
-    /* Le marqueur repasse sur son trait. Un autre nom d'animation que l'arrivée, pour qu'elle reparte au survol. */
-    :global(html.motion) .push:hover .marker { animation: retrace 500ms var(--ease-in-out) both; }
   }
-  .push[data-done] svg { opacity: 0; transition: opacity 300ms ease; }
+  .push:active svg { scale: 0.88; }
+  .push[data-done] svg { opacity: 0; }
 </style>

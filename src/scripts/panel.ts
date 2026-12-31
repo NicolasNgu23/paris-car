@@ -2,6 +2,7 @@
 // on ne voit donc rien changer. Ensuite la lampe bouge un peu, comme tenue à la main.
 // Grêle : l'outil repousse les impacts là où on passe. Peinture fendue : on déplace la lampe, la ligne se brise toujours au même endroit.
 import { calm } from './calm';
+import { pace } from './pace';
 import { swap } from './swap';
 
 export type PanelKind = 'grele' | 'fissure';
@@ -124,8 +125,10 @@ export function mountPanel(root: HTMLElement) {
   const tip = { x: 0, y: 0, force: 0 };
   let spec = specs[kind].wide;
   let dents: Dent[] = [];
-  let time = 0, lamp = 0, quality = 1, idle = 0, flat = false, visible = false, frame = 0, last = 0;
-  let slow = 0, counted = 0, odd = false, drawn = 0;
+  let time = 0, lamp = 0, quality = 1, flat = false, visible = false, frame = 0, last = 0;
+  let odd = false, drawn = 0;
+  // Sur un appareil lent, on baisse la définition plutôt que la fluidité
+  const watch = pace(() => { if (quality > 0.5) { quality *= 0.75; size(); } });
 
   function setup() {
     spec = specs[kind][wide.matches ? 'wide' : 'narrow'];
@@ -163,33 +166,28 @@ export function mountPanel(root: HTMLElement) {
     pointer.y = (e.clientY - box.top - box.height / 2) / k + spec.h / 2;
   }
   const reach = (extra: number) => dents.forEach((d) => {
-    if (d.target && Math.hypot(d.x - pointer.x, d.y - pointer.y) < d.r * extra) { d.target = 0; d.wait = 0; idle = 0; }
+    if (d.target && Math.hypot(d.x - pointer.x, d.y - pointer.y) < d.r * extra) { d.target = 0; d.wait = 0; }
   });
 
   /** Tout reprendre, de gauche à droite. */
   function flatten() {
-    idle = 0;
     dents.forEach((d) => { d.wait = live ? (d.x / spec.w) * 1.5 + (d.y / spec.h) * 0.25 : 0; d.target = 0; });
     if (!live) { dents.forEach((d) => { d.depth = 0; }); draw(); settle(); }
   }
   function settle() {
     flat = true;
-    idle = 0;
     if (button) { button.dataset.done = ''; button.querySelector('span')!.textContent = 'C’est redressé'; }
     if (status) status.textContent = 'Les impacts sont partis, les lignes sont droites.';
     // On laisse voir le résultat, puis on propose de montrer la sienne
     setTimeout(() => { if (flat && button && next) swap(button, next); }, 1600);
-    if (!live) setTimeout(storm, 9000);
   }
-  /** Une autre averse. Les impacts retombent dans le désordre. */
-  function storm() {
-    if (next?.matches(':hover, :focus-visible')) { idle = 0; return; }
-    if (button && next) swap(next, button);
+  /** Les impacts reviennent quand la tôle a quitté l'écran. Rien ne retombe sous les yeux de celui qui lit. */
+  function refill() {
     flat = false;
-    idle = 0;
-    dents.forEach((d) => { d.wait = live ? Math.random() * 1.6 : 0; d.target = d.full; if (!live) d.depth = d.full; });
+    dents.forEach((d) => { d.depth = d.target = d.full; d.wait = 0; });
+    if (button && next) swap(next, button);
     if (button) { delete button.dataset.done; button.querySelector('span')!.textContent = button.dataset.label!; }
-    if (!live) draw();
+    draw();
   }
 
   function step(now: number) {
@@ -198,13 +196,7 @@ export function mountPanel(root: HTMLElement) {
     last = now;
     const dt = delta / 1000;
     time += dt;
-    idle += dt;
-    // Sur un appareil lent, on baisse la définition plutôt que la fluidité
-    slow += delta;
-    if (++counted === 40) {
-      if (time > 1.5 && slow / counted > 22 && quality > 0.5) { quality *= 0.75; size(); }
-      slow = counted = 0;
-    }
+    if (time > 1.5) watch(delta);
     let busy = pointer.inside || tip.force > 0.002;
     const sway = Math.sin(time * 0.6) * spec.pitch * 0.11 * calm();
     const aim = kind === 'fissure' && pointer.inside ? (pointer.x / spec.w - 0.5) * spec.pitch * 1.1 : sway;
@@ -217,12 +209,10 @@ export function mountPanel(root: HTMLElement) {
       if (pointer.inside) reach(1);
       dents.forEach((d) => {
         if (d.wait > 0) { d.wait -= dt; busy = true; return; }
-        // Un grêlon frappe d'un coup, l'outil repousse en douceur
-        d.depth += (d.target - d.depth) * (1 - Math.exp(-dt * (d.target ? 26 : 7)));
+        d.depth += (d.target - d.depth) * (1 - Math.exp(-dt * 7));
         if (Math.abs(d.target - d.depth) < 0.004) d.depth = d.target; else busy = true;
       });
       if (!flat && dents.every((d) => !d.target && !d.depth)) settle();
-      if (idle > 9 && !pointer.inside && dents.some((d) => !d.target)) storm();
     }
     // La lampe qui se balance se contente d'une image sur deux. Une fois posée, plus rien n'est redessiné.
     odd = !odd;
@@ -240,6 +230,11 @@ export function mountPanel(root: HTMLElement) {
   requestAnimationFrame(() => { canvas.dataset.ready = ''; });
   if (button) { button.hidden = false; button.addEventListener('click', flatten); }
   wide.addEventListener('change', () => { setup(); draw(); });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (!visible && dents.some((d) => d.target !== d.full || d.depth !== d.full)) refill();
+    if (live) run();
+  }).observe(root);
   if (!live) return;
 
   root.addEventListener('pointermove', (e) => {
@@ -256,6 +251,5 @@ export function mountPanel(root: HTMLElement) {
     place(e as PointerEvent);
     reach(1.5);
   });
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(root);
   document.addEventListener('visibilitychange', run);
 }
