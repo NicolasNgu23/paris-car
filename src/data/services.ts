@@ -11,8 +11,13 @@ export interface Chapter {
 }
 /** `a` répond en une phrase, `more` donne le détail, `link` mène plus loin. */
 export interface Question { q: string; a: string; more?: string; link?: { label: string; href: string } }
-/** Une photo de l'atelier (`file`) ou un dessin (`sheet`), avec sa légende. */
-export type Shot = { alt: string; caption: string } & ({ file: 'equilibrage' | 'pneus' | 'roue' | 'tableau' | 'vitre' } | { sheet: 'eclat' });
+/** L'image d'un service, la même dans la liste de l'accueil et en haut de sa page. `made` quand elle est générée, la légende le dit alors. */
+export interface Cover {
+  file: 'bosse' | 'grele' | 'peinture' | 'rayures' | 'pare-brise' | 'pneus' | 'freins' | 'polissage' | 'retour';
+  alt: string;
+  caption: string;
+  made?: boolean;
+}
 export interface Service {
   slug: string;
   name: string;
@@ -25,13 +30,13 @@ export interface Service {
   /** La ville est ajoutée par la page, sur sa propre ligne au téléphone. */
   h1: string;
   lead: string;
-  /** Une réparation avant et après, deux images, ou une tôle dessinée quand aucune photo ne montre le sujet. */
+  cover: Cover;
+  /** Ce que l'image du haut ne dit pas, juste en dessous. Une réparation avant et après (`pair`) ou une tôle dessinée (`drawing`). */
+  explain?: { title: string; text: string };
   pair?: string;
   /** Le nom de la pièce réparée, quand la page n'est pas en français. */
   part?: string;
-  photos?: Shot[];
   drawing?: 'grele' | 'fissure' | 'poli' | 'rayures';
-  note?: string;
   /** Le questionnaire. Sans `kind`, celui des bosses. Absent, la page propose d'appeler. */
   photo?: { heading: string; intro: string; kind?: 'nettoyage' | 'retour' | 'vitre'; subject?: Subject; cause?: string };
   /** Un avis laissé sur Google qui parle de ce service, par son `id` dans site.ts. */
@@ -64,7 +69,9 @@ export const services: Service[] = [
       'Coup de portière ou choc léger, la tôle est redressée sans mastic ni peinture au 57 rue Thiers. Envoyez une photo pour savoir si votre bosse s’y prête.',
     h1: 'Débosselage sans peinture',
     lead: 'Le débosselage sans peinture, ou DSP, repousse la tôle petit à petit jusqu’à ce qu’elle retrouve sa forme. La peinture d’origine reste en place.',
+    cover: { file: 'bosse', alt: 'Capot bleu sous la lampe à bandes, les lignes blanches et orange se tordent sur une petite bosse', caption: 'Une bosse sous la lampe' },
     pair: 'portiere',
+    explain: { title: 'La même portière, avant et\u00a0après', text: 'Une zone ondulée sous la poignée.' },
     quote: 'dragan',
     photo: { heading: 'Montrez‑nous la vôtre', intro: 'Dites-nous où elle est et si la peinture a tenu. Vous avez tout de suite un premier avis.' },
     list: 'Avec ou sans peinture',
@@ -142,8 +149,9 @@ export const services: Service[] = [
       'Toit, capot ou coffre marqués par la grêle, chaque impact est repoussé sans repeindre quand la peinture a tenu. Toutes assurances, devis gratuit.',
     h1: 'Réparer une\u00a0voiture grêlée',
     lead: 'Un orage laisse des dizaines de petits creux sur le toit, le capot et le coffre. On les reprend un\u00a0par\u00a0un. Si la peinture a tenu, elle reste.',
+    cover: { file: 'grele', alt: 'Capot bleu couvert de petits creux ronds, chacun tord les lignes de la lampe', caption: 'Un capot après la grêle', made: true },
     drawing: 'grele',
-    note: 'Dessin d’une tôle grêlée sous la lampe. Chaque rond est un impact à repousser.',
+    explain: { title: 'Une tôle grêlée sous\u00a0la\u00a0lampe', text: 'Sur ce dessin, chaque rond est un impact. Touchez-le, les lignes se redressent.' },
     quote: 'william',
     photo: { heading: 'Montrez‑nous les impacts', intro: 'Choisissez le panneau le plus touché. Le message pour l’atelier se remplit tout seul.', subject: 'bosses', cause: 'grele' },
     list: 'Ce qu’on fait pour vous',
@@ -219,8 +227,9 @@ export const services: Service[] = [
       'Accident, tôle froissée, peinture craquée. Réparation et peinture toutes marques et toutes assurances au 57 rue Thiers, ouvert jusqu’à 19 h 30.',
     h1: 'Carrosserie et peinture',
     lead: 'Quand la peinture a craqué ou que la tôle est trop abîmée, le débosselage ne suffit plus. On répare, on repeint, sur toutes les marques.',
+    cover: { file: 'peinture', alt: 'Aile masquée de papier, un pistolet couvre l’apprêt gris de peinture bleue', caption: 'Une aile qu’on repeint', made: true },
     drawing: 'fissure',
-    note: 'Dessin. Sur une bosse, la ligne se tord, on la redresse. Ici elle se brise, la peinture est fendue, il faut repeindre.',
+    explain: { title: 'Redresser ou\u00a0repeindre\u00a0?', text: 'Sur une bosse, la ligne se tord, on la redresse. Sur ce dessin elle se brise, la peinture est fendue, il faut repeindre.' },
     photo: { heading: 'Montrez‑nous les dégâts', intro: 'Trois réponses suffisent pour préparer le message. La photo dira le reste.', subject: 'choc' },
     list: 'Ce qu’on prend en charge',
     yes: {
@@ -297,8 +306,9 @@ export const services: Service[] = [
       'Trait de clé, frottement de parking, pare-chocs fendu ou enfoncé. On vous dit si un polissage suffit ou s’il faut repeindre. Devis gratuit, 57 rue Thiers.',
     h1: 'Rayures et\u00a0pare-chocs',
     lead: 'Passez l’ongle sur la rayure, il dit s’il suffit de polir ou s’il faut repeindre. Un pare-chocs fendu ou enfoncé se répare souvent, lui aussi.',
+    cover: { file: 'rayures', alt: 'Angle d’un pare-chocs bleu éraflé, la peinture est partie par endroits', caption: 'Un pare-chocs éraflé', made: true },
     drawing: 'rayures',
-    note: 'Dessin. Le même trait de clé, de plus en plus profond.',
+    explain: { title: 'Jusqu’où va la\u00a0rayure\u00a0?', text: 'Le même trait de clé, dessiné de plus en plus profond.' },
     photo: { heading: 'Montrez‑nous la rayure', intro: 'Dites-nous où elle est et ce que sent l’ongle. Vous avez tout de suite un premier avis.', subject: 'rayure' },
     list: 'Ce qu’on reprend',
     yes: {
@@ -367,10 +377,7 @@ export const services: Service[] = [
       'Impact, fissure ou vitre brisée. Montrez l’endroit touché pour savoir s’il se répare, et faites poser le verre au 57 rue Thiers, sans pause à midi.',
     h1: 'Pare-brise et\u00a0vitres auto',
     lead: 'Un petit impact peut souvent s’arrêter là. Une fissure, une vitre brisée ou un éclat devant vos yeux, et il faut changer le verre.',
-    photos: [
-      { file: 'vitre', alt: 'Vitre arrière d’un utilitaire noir, tenue par des bandes adhésives orange, une ventouse de pose au milieu', caption: 'Pose d’une vitre' },
-      { sheet: 'eclat', alt: 'Dessin d’un impact dans le verre, des fissures partent en étoile et l’une file jusqu’au bord', caption: 'Impact, dessin' },
-    ],
+    cover: { file: 'pare-brise', alt: 'Deux mains gantées posent un pare-brise avec des ventouses, un cordon de colle court le long du cadre', caption: 'La pose d’un pare-brise', made: true },
     photo: { heading: 'Réparer ou\u00a0remplacer\u00a0?', intro: 'Montrez où est l’impact et sa taille. Vous avez un premier avis et un message prêt pour l’atelier.', kind: 'vitre' },
     list: 'Ce qu’on remplace',
     yes: {
@@ -438,10 +445,7 @@ export const services: Service[] = [
       'Pneus montés et équilibrés au 57 rue Thiers. Achetez-les en ligne et faites-les livrer à l’atelier, vous ne venez que pour la pose. Jusqu’à 19 h 30.',
     h1: 'Montage de pneus',
     lead: 'Montage, équilibrage, géométrie. Les pneus achetés en ligne arrivent directement à l’atelier, vous ne venez que pour la pose.',
-    photos: [
-      { file: 'equilibrage', alt: 'Roue montée sur l’équilibreuse de l’atelier', caption: 'Équilibrage' },
-      { file: 'pneus', alt: 'Deux pneus neufs posés devant un scooter à l’atelier', caption: 'Avant montage' },
-    ],
+    cover: { file: 'pneus', alt: 'Un pneu neuf posé à la main sur sa jante, sur la machine de l’atelier', caption: 'Le montage d’un pneu' },
     quote: 'jerome',
     tyre: true,
     list: 'Ce qu’on fait sur vos roues',
@@ -504,10 +508,7 @@ export const services: Service[] = [
       'Freins, liquides, climatisation et lecture des voyants au 57 rue Thiers. Votre garantie constructeur reste valable. Ouvert jusqu’à 19 h 30 en semaine.',
     h1: 'Freins, climatisation et diagnostic',
     lead: 'Un bruit au freinage, un voyant, de l’air tiède en plein été. On cherche la cause avant de changer une pièce.',
-    photos: [
-      { file: 'roue', alt: 'Clé à choc sur la roue d’une BMW, l’étrier de frein rouge visible entre les branches', caption: 'Roue et frein' },
-      { file: 'tableau', alt: 'Tableau de bord d’une Mini démonté, une boîte d’embouts posée sur le siège', caption: 'Tableau de bord ouvert' },
-    ],
+    cover: { file: 'freins', alt: 'Roue retirée, on voit le disque de frein, son étrier et une clé sur la vis du bas', caption: 'Un disque et son étrier', made: true },
     list: 'Ce qu’on entretient',
     yes: {
       items: [
@@ -582,8 +583,9 @@ export const services: Service[] = [
       'Taches, odeurs et poils à l’intérieur, peinture ternie et phares jaunis à l’extérieur. Montrez-nous ce qui vous gêne en deux photos, le devis est gratuit.',
     h1: 'Nettoyage auto et polissage',
     lead: 'À l’intérieur, les taches, les odeurs et les poils. À l’extérieur, la peinture ternie et les phares jaunis. Avant une vente, ou simplement pour vous.',
+    cover: { file: 'polissage', alt: 'Capot bleu partagé par un ruban, terne et rayé à gauche, brillant à droite sous la polisseuse', caption: 'Un capot à moitié poli', made: true },
     drawing: 'poli',
-    note: 'Dessin. Le polissage enlève le voile et les micro-rayures, le reflet redevient net. Faites glisser pour comparer.',
+    explain: { title: 'Ce que change un\u00a0polissage', text: 'Le voile et les micro-rayures partent, le reflet redevient net. Faites glisser le dessin pour comparer.' },
     photo: { heading: 'Montrez‑nous ce qui vous gêne', intro: 'Cochez, le message pour l’atelier se remplit tout seul. Il ne manque que vos photos.', kind: 'nettoyage' },
     list: 'Ce qu’on remet en état',
     yes: {
@@ -645,7 +647,9 @@ export const services: Service[] = [
       'Fin de location longue durée. Bosses, rayures et taches sont traitées avant l’inspection du loueur. Le devis est gratuit, comparez-le à sa grille de frais.',
     h1: 'Remise en\u00a0état de\u00a0fin de\u00a0LLD ou\u00a0de\u00a0LOA',
     lead: 'Le loueur facture chaque dégât au prix de sa grille. On chiffre les mêmes réparations avant l’inspection, et vous gardez ce qui vaut la peine.',
+    cover: { file: 'retour', alt: 'Fiche posée sur un capot, deux défauts entourés en rouge sur le dessin de la voiture, la clé à côté', caption: 'Le contrôle avant de rendre la clé', made: true },
     pair: 'arete',
+    explain: { title: 'Le même flanc, avant et\u00a0après', text: 'Un creux allongé que l’œil nu repère mal.' },
     photo: { heading: 'Montrez‑nous ses défauts', intro: 'Cochez ce que vous avez repéré et la date de retour. Le message pour l’atelier se remplit tout seul.', kind: 'retour' },
     list: 'Ce qu’on répare avant l’inspection',
     yes: {

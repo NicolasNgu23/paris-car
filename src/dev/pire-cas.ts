@@ -23,8 +23,9 @@ const pireService: Service = {
   title: 'Pare-brise et calibrage', description: 'Essai',
   h1: 'Remplacement de pare-brise et calibrage des caméras d’aide à la conduite',
   lead: 'Le pare-brise est déposé, le cadre nettoyé, le joint refait, puis la caméra et les capteurs sont recalibrés à l’atelier avec le matériel du constructeur, sur toutes les marques, y compris les véhicules électriques et les utilitaires.',
+  cover: { file: 'pare-brise', alt: 'Essai', caption: 'La dépose d’un pare-brise chauffant et le calibrage de la caméra d’aide à la conduite', made: true },
   pair: 'portiere',
-  note: 'Portière arrière gauche, sous la poignée et le long de l’arête, une déformation ondulée de presque trente centimètres causée par un caddie sur le parking d’un supermarché.',
+  explain: { title: 'La même portière arrière gauche, avant et après le redressage complet', text: 'Portière arrière gauche, sous la poignée et le long de l’arête, une déformation ondulée de presque trente centimètres causée par un caddie sur le parking d’un supermarché.' },
   photo: {
     heading: 'Montrez-nous l’impact sur le pare-brise ou sur la vitre latérale ?',
     intro: 'Dites-nous où se trouve l’impact, depuis combien de temps il est là et si la fissure s’est agrandie depuis, puis envoyez la photo prise de l’intérieur et celle prise de l’extérieur.',
@@ -64,7 +65,7 @@ const pireService: Service = {
 };
 
 const courtService: Service = {
-  ...services[3], slug: 'clim', name: 'Clim', summary: 'Recharge.', h1: 'Clim', lead: 'Recharge.', note: undefined, list: 'Gaz',
+  ...services[3], slug: 'clim', name: 'Clim', summary: 'Recharge.', h1: 'Clim', lead: 'Recharge.', list: 'Gaz',
   yes: { items: ['Gaz'] }, chapters: [{ title: 'Étape', night: 'lignes', items: [{ title: 'Venez', text: 'Sans rendez-vous.' }] }],
   questions: [{ q: 'Prix ?', a: 'Au téléphone.' }],
 };

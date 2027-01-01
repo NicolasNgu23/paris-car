@@ -8,23 +8,18 @@ import Glass from './Glass.astro';
 import PairPhotos from './PairPhotos.astro';
 import Questions from './Questions.astro';
 import ServiceList from './ServiceList.astro';
+import { cover } from '../data/covers';
 import { pairById } from '../data/pairs';
 import { serviceBySlug, type Service } from '../data/services';
 import { site } from '../data/site';
 import { langOf, ui } from '../data/ui';
-import equilibrage from '../assets/photos/equilibrage.jpg';
-import pneus from '../assets/photos/pneus.jpg';
-import roue from '../assets/photos/roue.jpg';
-import tableau from '../assets/photos/tableau.jpg';
 import taille from '../assets/photos/pneu-taille.jpg';
-import vitre from '../assets/photos/vitre.jpg';
 
 interface Props { service: Service }
 const { service: s } = Astro.props;
 const lang = langOf(Astro.url.pathname);
 const words = ui[lang];
 const t = words.page;
-const shop = { equilibrage, pneus, roue, tableau, vitre };
 // Les tôles dessinées vont par deux, une large et une étroite
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/reflets/*.webp', { eager: true });
 const sheet = (name: string) => ({ wide: files[`../assets/reflets/${name}-large.webp`].default, narrow: files[`../assets/reflets/${name}-etroit.webp`].default });
@@ -36,7 +31,6 @@ const depths = [
   { sheet: 'rayure-metal', name: 'Métal', text: 'La tôle est à nu, elle rouille vite.', alt: 'Un trait large et brillant, le métal est à nu' },
 ];
 const pair = s.pair ? { ...pairById(s.pair), ...(s.part && { part: s.part }) } : undefined;
-const note = s.note ?? (pair && `${pair.part}. ${pair.note}`);
 const live = s.drawing === 'grele' || s.drawing === 'fissure' ? { kind: s.drawing, ...sheet(s.drawing) } : undefined;
 const alts = {
   grele: 'Tôle bleue criblée de petits creux ronds qui tordent les lignes de la lampe',
@@ -45,7 +39,7 @@ const alts = {
 const quote = site.google.quotes.find((q) => q.id === s.quote);
 if (s.quote && !quote) throw new Error(`L’avis « ${s.quote} » n’existe pas dans site.ts.`);
 ---
-  <section class:list={['top', s.drawing && 'top--stage']} aria-labelledby="titre">
+  <section class="top" aria-labelledby="titre">
     <div class="grid">
       <h1 class="t-display" id="titre">{s.h1} <span class="top__place">{t.place}</span></h1>
       <div class="top__side">
@@ -57,66 +51,63 @@ if (s.quote && !quote) throw new Error(`L’avis « ${s.quote} » n’existe pas
         </div>
         <p class="top__facts"><span class="status medium" data-status>{words.hours}</span><br /><a class="link" href={t.ratingHref}>{t.rating}</a></p>
       </div>
-      <div class="top__visual">
-        {pair && <PairPhotos pair={pair} sizes="(min-width: 900px) 31vw, 45vw" first />}
-        {s.photos && (
-          <div class="duo">
-            {s.photos.map((item) => (
-              <figure>
-                {'file' in item
-                  ? <Picture src={shop[item.file]} formats={['avif', 'webp']} widths={[262, 480, 860]} sizes="(min-width: 900px) 31vw, 45vw" alt={item.alt} loading="eager" fetchpriority="high" />
-                  : (
-                    <picture>
-                      <source media="(min-width: 900px)" srcset={sheet(item.sheet).wide.src} width={sheet(item.sheet).wide.width} height={sheet(item.sheet).wide.height} />
-                      <img src={sheet(item.sheet).narrow.src} width={sheet(item.sheet).narrow.width} height={sheet(item.sheet).narrow.height} alt={item.alt} />
-                    </picture>
-                  )}
-                <figcaption>{item.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
-        {live && (
-          <div class="panel" data-tole={live.kind}>
-            <picture>
-              <source media="(min-width: 900px)" srcset={live.wide.src} width={live.wide.width} height={live.wide.height} />
-              <img src={live.narrow.src} width={live.narrow.width} height={live.narrow.height} alt={alts[live.kind]} fetchpriority="high" />
-            </picture>
-            {live.kind === 'grele' && (
-              <Fragment>
-                <button class="panel__go btn btn--quiet btn--small" type="button" data-panel-go data-label="Redresser la tôle" hidden><span>Redresser la tôle</span></button>
-                <a class="panel__go btn btn--quiet btn--small" href="#photo" data-panel-next hidden>Et la vôtre&nbsp;?</a>
-                <p class="visually-hidden" role="status" data-panel-status></p>
-              </Fragment>
-            )}
-          </div>
-        )}
-        {s.drawing === 'poli' && (
-          <Compare
-            label="Comparer la tôle ternie et la tôle polie"
-            before={{ ...sheet('terni'), alt: 'Tôle ternie, le reflet de la lampe est voilé et rayé' }}
-            after={{ ...sheet('poli'), alt: 'La même tôle polie, le reflet de la lampe est net' }}
-          />
-        )}
-        {s.drawing === 'rayures' && (
-          <ol class="depths">
-            {depths.map((d) => (
-              <li>
-                <picture>
-                  <source media="(min-width: 900px)" srcset={sheet(d.sheet).wide.src} width={sheet(d.sheet).wide.width} height={sheet(d.sheet).wide.height} />
-                  <img src={sheet(d.sheet).narrow.src} width={sheet(d.sheet).narrow.width} height={sheet(d.sheet).narrow.height} alt={d.alt} fetchpriority="high" />
-                </picture>
-                <p><span class="medium">{d.name}.</span> {d.text}</p>
-              </li>
-            ))}
-          </ol>
-        )}
-        {note && <p class:list={['top__note muted', s.drawing && 'top__note--alone']}>{note}{pair && lang === 'fr' && <>{' '}<a class="link" href="/realisations/">{t.cases}</a></>}</p>}
-      </div>
+      <figure class="top__visual">
+        <Picture src={cover(s.cover.file, 'large')} formats={['avif', 'webp']} widths={[480, 760, 1080, 1600]} quality={66} sizes="(min-width: 900px) 64vw, 92vw" alt={s.cover.alt} loading="eager" fetchpriority="high" />
+        <figcaption class="muted">{s.cover.caption}, {s.cover.made ? t.made : t.real}</figcaption>
+      </figure>
     </div>
   </section>
 
   <div class:list={['order', s.chaptersFirst && 'order--steps']}>
+    {s.explain && (
+      <section class:list={['explain section section--near', s.drawing && 'explain--drawn', s.drawing === 'rayures' && 'explain--three']} aria-labelledby="explication">
+        <div class="grid">
+          <div class="explain__text">
+            <h2 class="t-title" id="explication">{s.explain.title}</h2>
+            <p class="t-prose muted">{s.explain.text}{pair && lang === 'fr' && <>{' '}<a class="link" href="/realisations/">{t.cases}</a></>}</p>
+          </div>
+          <div class="explain__visual">
+            {pair && <PairPhotos pair={pair} sizes="(min-width: 900px) 31vw, 45vw" />}
+            {live && (
+              <div class="panel" data-tole={live.kind}>
+                <picture>
+                  <source media="(min-width: 900px)" srcset={live.wide.src} width={live.wide.width} height={live.wide.height} />
+                  <img src={live.narrow.src} width={live.narrow.width} height={live.narrow.height} alt={alts[live.kind]} loading="lazy" decoding="async" />
+                </picture>
+                {live.kind === 'grele' && (
+                  <Fragment>
+                    <button class="panel__go btn btn--quiet btn--small" type="button" data-panel-go data-label="Redresser la tôle" hidden><span>Redresser la tôle</span></button>
+                    <a class="panel__go btn btn--quiet btn--small" href="#photo" data-panel-next hidden>Et la vôtre&nbsp;?</a>
+                    <p class="visually-hidden" role="status" data-panel-status></p>
+                  </Fragment>
+                )}
+              </div>
+            )}
+            {s.drawing === 'poli' && (
+              <Compare
+                label="Comparer la tôle ternie et la tôle polie"
+                before={{ ...sheet('terni'), alt: 'Tôle ternie, le reflet de la lampe est voilé et rayé' }}
+                after={{ ...sheet('poli'), alt: 'La même tôle polie, le reflet de la lampe est net' }}
+              />
+            )}
+            {s.drawing === 'rayures' && (
+              <ol class="depths">
+                {depths.map((d) => (
+                  <li>
+                    <picture>
+                      <source media="(min-width: 900px)" srcset={sheet(d.sheet).wide.src} width={sheet(d.sheet).wide.width} height={sheet(d.sheet).wide.height} />
+                      <img src={sheet(d.sheet).narrow.src} width={sheet(d.sheet).narrow.width} height={sheet(d.sheet).narrow.height} alt={d.alt} loading="lazy" decoding="async" />
+                    </picture>
+                    <p><span class="medium">{d.name}.</span> {d.text}</p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </div>
+      </section>
+    )}
+
     <section class="list section section--near" aria-labelledby="liste">
       <div class="grid">
         <h2 class="t-title" id="liste">{s.list}</h2>
@@ -205,13 +196,16 @@ if (s.quote && !quote) throw new Error(`L’avis « ${s.quote} » n’existe pas
   .top__lead { margin-top: 12px; }
   .top__cta { display: none; }
   .top__facts { margin-top: 16px; }
-  .top__visual { --photos-ratio: 4 / 5; margin-top: 24px; }
-  .top__visual :global(figcaption) { padding: 8px 0 0; font-weight: 500; }
-  .top__note { max-width: 60ch; }
-  .top__note--alone { margin-top: 12px; }
+  .top__visual { margin-top: 24px; }
+  .top__visual :global(img) { width: 100%; height: var(--visual); object-fit: cover; border-radius: var(--radius); background: var(--paint-deep); }
+  .top__visual figcaption { padding-top: 12px; }
 
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .duo :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-in); background: var(--paint-deep); }
+  /* Sous l'image du haut, ce qu'elle ne dit pas. Deux photos d'une même réparation, ou une tôle dessinée qu'on manipule. */
+  .explain { --visual: 300px; }
+  .explain__text, .explain__visual { grid-column: 1 / -1; }
+  .explain .t-prose { margin-top: 8px; max-width: 60ch; }
+  .explain__visual { --photos-ratio: 4 / 5; --photos-pad: 0px; margin-top: 24px; }
+
   /* Au téléphone, les trois tôles sur une ligne et leur explication en liste dessous. Plus large, chacune sous la sienne. */
   .depths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; }
   .depths li { display: contents; }
@@ -276,29 +270,19 @@ if (s.quote && !quote) throw new Error(`L’avis « ${s.quote} » n’existe pas
     .top__lead { margin-top: 0; padding-right: 24px; font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.015em; }
     .top__cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
     .top__facts { margin-top: 24px; }
-    .top__visual { --photos-gap: var(--gutter); --photos-radius: var(--radius); --photos-ratio: auto; --photos-height: var(--visual); grid-column: 5 / -1; margin-top: 40px; }
-    .duo { gap: var(--gutter); }
-    .duo :global(img) { aspect-ratio: auto; height: var(--visual); border-radius: var(--radius); }
+    .top__visual { grid-column: 5 / -1; margin-top: 40px; }
+
+    .explain { --visual: clamp(360px, 100svh - 392px, 560px); }
+    .explain--drawn { --visual: clamp(320px, 100svh - 480px, 400px); }
+    .explain__text { grid-column: 1 / span 4; padding-right: 24px; }
+    .explain .t-prose { margin-top: 16px; }
+    .explain__visual { --photos-gap: var(--gutter); --photos-radius: var(--radius); --photos-ratio: auto; --photos-height: var(--visual); grid-column: 5 / -1; margin-top: 0; }
+    /* Trois tôles côte à côte, chacune sur une des trois lignes de la page */
+    .explain--three .explain__visual { grid-column: 1 / -1; margin-top: 32px; }
     .panel__go { left: 16px; bottom: 16px; min-height: 40px; }
     .depths { gap: 0 var(--gutter); }
     .depths picture { height: var(--visual); border-radius: var(--radius); }
     .depths p { grid-column: auto; grid-row: 2; padding-right: 24px; }
-
-    /* Une tôle dessinée prend toute la largeur, comme à l'accueil. Le texte passe au-dessus, sur les trois lignes de la page. */
-    .top--stage { --visual: clamp(280px, 100svh - 520px, 520px); }
-    .top--stage .top__side { display: contents; }
-    .top--stage :is(.top__lead, .top__cta, .top__facts) { margin-top: 32px; }
-    .top--stage .top__lead { grid-column: 1 / span 4; }
-    .top--stage .top__cta { grid-column: 5 / span 4; align-content: start; }
-    .top--stage .top__facts { grid-column: 9 / -1; }
-    .top--stage .top__visual { grid-column: 1 / -1; margin-top: 32px; }
-    .top--stage .top__note { max-width: none; }
-    @media (max-width: 1119px) {
-      /* Trop étroit pour trois colonnes, les faits passent sous les boutons */
-      .top--stage .top__lead { grid-column: 1 / span 6; grid-row: span 2; }
-      .top--stage .top__cta { grid-column: 7 / -1; }
-      .top--stage .top__facts { grid-column: 7 / -1; margin-top: 16px; }
-    }
 
     .list h2 { grid-column: 1 / span 4; padding-right: 24px; }
     .list__body { grid-column: 5 / -1; margin-top: 0; }
@@ -332,6 +316,11 @@ if (s.quote && !quote) throw new Error(`L’avis « ${s.quote} » n’existe pas
 </style>
 
 <script>
+  // La tôle est sous l'image du haut. Son dessin vivant ne se charge qu'à son approche.
   const tole = document.querySelector<HTMLElement>('[data-tole]');
-  if (tole) import('../scripts/panel').then(({ mountPanel }) => mountPanel(tole));
+  if (tole) new IntersectionObserver((entries, near) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    near.disconnect();
+    import('../scripts/panel').then(({ mountPanel }) => mountPanel(tole));
+  }, { rootMargin: '400px' }).observe(tole);
 </script>

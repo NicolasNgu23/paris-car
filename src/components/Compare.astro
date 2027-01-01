@@ -9,7 +9,7 @@ const { before, after, label } = Astro.props;
   {[after, before].map((side, i) => (
     <picture class:list={[i === 1 && 'compare__before']}>
       <source media="(min-width: 900px)" srcset={side.wide.src} width={side.wide.width} height={side.wide.height} />
-      <img src={side.narrow.src} width={side.narrow.width} height={side.narrow.height} alt={side.alt} fetchpriority="high" />
+      <img src={side.narrow.src} width={side.narrow.width} height={side.narrow.height} alt={side.alt} loading="lazy" decoding="async" />
     </picture>
   ))}
   <span class="compare__tag medium" aria-hidden="true">Avant</span>
@@ -22,8 +22,9 @@ const { before, after, label } = Astro.props;
   @property --at { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
   @keyframes compare { from { --at: 100%; } }
   .compare { position: relative; height: var(--visual); border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); isolation: isolate; }
-  /* À l'arrivée, le polissage passe une première fois et s'arrête au milieu. L'image et la ligne portent chacune leur valeur, même départ, même durée. */
-  :global(html.motion) .compare:not([data-used]) :is(.compare__before, .compare__line) { animation: compare 1000ms var(--ease-in-out) 300ms backwards; }
+  /* Quand la tôle arrive à l'écran, le polissage passe une première fois et s'arrête au milieu. L'image et la ligne portent chacune leur valeur, même départ, même durée. */
+  :global(html.motion) .compare:not([data-used]) :is(.compare__before, .compare__line) { animation: compare 1000ms var(--ease-in-out) 100ms backwards paused; }
+  :global(html.motion) .compare[data-seen]:not([data-used]) :is(.compare__before, .compare__line) { animation-play-state: running; }
   picture, img { position: absolute; inset: 0; width: 100%; height: 100%; }
   img { object-fit: cover; }
   .compare__before { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
@@ -59,5 +60,10 @@ const { before, after, label } = Astro.props;
       parts.forEach((el) => el.style.setProperty('--at', `${input.value}%`));
       input.setAttribute('aria-valuetext', `${input.value} % de tôle ternie, ${100 - Number(input.value)} % de tôle polie`);
     });
+    new IntersectionObserver((entries, seen) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      root.dataset.seen = '';
+    }, { threshold: 0.6 }).observe(root);
   });
 </script>

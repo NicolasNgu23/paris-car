@@ -12,9 +12,10 @@ export const english: Service = {
     'Dents pushed out without repainting, hail, bodywork, windscreens and tyres at 57 rue Thiers, 1 km from Paris 16. Text us a photo, we speak English.',
   h1: 'Dent repair and car bodywork',
   lead: 'Dents pushed out without repainting, bodywork after an accident, tyres. One kilometre from Paris 16, and we speak English.',
+  cover: { file: 'bosse', alt: 'Blue bonnet under a striped lamp, the white and orange lines bend over a small dent', caption: 'A dent under the lamp' },
+  explain: { title: 'The same wing, before and\u00a0after', text: 'A small dent behind the fuel cap, under the same lamp.' },
   pair: 'aile-arriere',
   part: 'Rear wing',
-  note: 'Rear wing. A small dent behind the fuel cap, before and after, under the same lamp.',
   photo: { heading: 'Show us the damage', intro: 'Answer in English and get a first opinion. The message to the workshop is written in French for you, just add the model and the photo.', subject: 'degat' },
   list: 'What we do',
   yes: {

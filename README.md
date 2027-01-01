@@ -26,6 +26,7 @@ pnpm check      # vérifier les types
 | Les mots de l'interface, en français et en anglais | `src/data/ui.ts` |
 | Les villes voisines et leur distance | `near` dans `src/data/site.ts` |
 | Ce que lisent les moteurs (données structurées) | `src/data/schema.ts` |
+| L'image de chaque service | `cover` dans `src/data/services.ts`, et trois cadrages dans `src/assets/services/` |
 | Les réparations avant et après, et la place des cercles | `src/data/pairs.ts` et `src/assets/photos/` |
 | Le questionnaire des bosses, des chocs et des rayures | `src/data/checker.ts`, et `checker-en.ts` en anglais |
 | Celui du pare-brise | `src/data/glass.ts` |
@@ -49,7 +50,7 @@ Vercel Web Analytics, sans cookie et sans dépendance ajoutée. Elle ne tourne q
 1. Faire relire les textes et les faits par l'atelier.
 2. Compléter `legal` dans `src/data/site.ts` (email, médiateur). Tant qu'il en manque un, la construction refuse `indexable: true`.
 3. Demander leur accord aux clients cités dans `google.quotes`, en répondant à leur avis sur Google. Google l'exige pour reprendre un avis sur un site. Relire la note, le nombre d'avis et leur date le jour même, et ajouter le logo officiel de Google.
-4. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les dessins des pages grêle, carrosserie, rayures, pare-brise et nettoyage si l'atelier a des photos de ces travaux.
+4. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les visuels générés par de vraies photos dès que l'atelier en a de ces travaux, et retirer `made` de leur ligne, la légende suit.
 5. Passer `indexable` à `true`.
 6. Dans Vercel, ajouter `paris-car.com` au projet et y renvoyer `www.paris-car.com`, puis changer les DNS chez le vendeur du domaine. Vercel passe tout seul de `http` à `https`. L'ancienne page `/mentionslgales` renvoie déjà vers la nouvelle, comme les deux pages de service qui ont été partagées en deux (`vercel.json`).
 7. Déclarer le site dans Google Search Console et y envoyer `sitemap-index.xml`.
@@ -64,4 +65,4 @@ Le repo est relié au projet `paris-car` sur Vercel. Chaque envoi sur `main` met
 
 ## Licences
 
-Photos, Carrosserie Paris Car, tous droits réservés. Plan, BD TOPO de l'IGN, Licence Ouverte 2.0. Police Mona Sans, SIL OFL 1.1 (texte dans `public/fonts`). Icônes Lucide, ISC. GSAP, licence standard de GreenSock.
+Photos, Carrosserie Paris Car, tous droits réservés. Sept images de service sont générées (`made: true` dans `src/data/services.ts`) et signalées comme telles sur le site. Plan, BD TOPO de l'IGN, Licence Ouverte 2.0. Police Mona Sans, SIL OFL 1.1 (texte dans `public/fonts`). Icônes Lucide, ISC. GSAP, licence standard de GreenSock.
