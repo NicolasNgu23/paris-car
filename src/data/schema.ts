@@ -5,6 +5,11 @@ import { site } from './site.ts';
 const context = 'https://schema.org';
 const shop = { '@id': `${site.url}/#atelier` };
 const page = (path: string) => `${site.url}${path}`;
+/** Le prix de départ, quand l'atelier en affiche un. */
+const from = (slug: string) => {
+  const price = site.prices.find((p) => p.service === slug);
+  return price && { priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'EUR', minPrice: price.from } };
+};
 /** La ville de l'atelier, puis celles de la page Contact. */
 const area = [
   { '@type': 'City', name: site.address.city },
@@ -38,7 +43,7 @@ export const business = (image: string, full = false) => ({
   areaServed: area,
   sameAs: [site.instagram, ...site.listings],
   ...(full && {
-    makesOffer: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', '@id': `${page(`/${s.slug}/`)}#service`, name: s.name, url: page(`/${s.slug}/`) } })),
+    makesOffer: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', '@id': `${page(`/${s.slug}/`)}#service`, name: s.name, url: page(`/${s.slug}/`) }, ...from(s.slug) })),
   }),
 });
 
@@ -54,6 +59,7 @@ export const offer = (s: Service) => ({
   url: page(`/${s.slug}/`),
   provider: shop,
   areaServed: area,
+  ...(from(s.slug) && { offers: { '@type': 'Offer', ...from(s.slug) } }),
 });
 
 /** Accueil, puis la page. */

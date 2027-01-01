@@ -10,7 +10,7 @@ import ServiceList from './ServiceList.astro';
 import { cover, shot } from '../data/covers';
 import { pairById } from '../data/pairs';
 import { serviceBySlug, type Service } from '../data/services';
-import { site } from '../data/site';
+import { euros, site } from '../data/site';
 import { langOf, ui } from '../data/ui';
 import taille from '../assets/photos/pneu-taille.jpg';
 
@@ -20,6 +20,8 @@ const lang = langOf(Astro.url.pathname);
 const words = ui[lang];
 const t = words.page;
 const pair = s.pair ? { ...pairById(s.pair), ...(s.part && { part: s.part }) } : undefined;
+const start = lang === 'fr' && site.prices.find((p) => p.service === s.slug);
+const price = s.price ?? (start && `${start.name} dès ${euros(s.slug)}`);
 const quote = site.google.quotes.find((q) => q.id === s.quote);
 if (s.quote && !quote) throw new Error(`L’avis « ${s.quote} » n’existe pas dans site.ts.`);
 ---
@@ -33,7 +35,12 @@ if (s.quote && !quote) throw new Error(`L’avis « ${s.quote} » n’existe pas
             ? <Fragment><a class="btn" href="#photo"><Camera size={16} stroke-width={1.5} aria-hidden="true" />{t.photo}</a> <a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{words.phone}</a></Fragment>
             : <Fragment><a class="btn" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{words.phone}</a> <a class="btn btn--quiet" href={site.directions} rel="noopener">{t.way}</a></Fragment>}
         </div>
-        <p class="top__facts"><span class="status medium" data-status>{words.hours}</span><br /><a class="link" href={t.ratingHref}>{t.rating}</a></p>
+        <p class="top__facts">
+          {price && <span class="top__price medium">{price}</span>}
+          <span class="status medium" data-status>{words.hours}</span>
+          <a class="link" href={t.whereHref}>{site.address.street}</a>
+          <a class="link" href={t.ratingHref}>{t.rating}</a>
+        </p>
       </div>
       <div class="top__visual">
         <Picture src={cover(s.cover.file, 'large')} formats={['avif', 'webp']} widths={[480, 760, 1080, 1600]} quality={66} sizes="(min-width: 900px) 64vw, 92vw" alt={s.cover.alt} loading="eager" fetchpriority="high" />
@@ -140,7 +147,8 @@ if (s.quote && !quote) throw new Error(`L’avis « ${s.quote} » n’existe pas
   .top__place { display: block; font-size: min(1.5rem, 7.2vw); line-height: 1.34; line-height: round(up, 1.3em, 4px); letter-spacing: -0.015em; font-weight: 500; font-stretch: 100%; white-space: nowrap; }
   .top__lead { margin-top: 12px; }
   .top__cta { display: none; }
-  .top__facts { margin-top: 16px; }
+  .top__facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin-top: 16px; }
+  .top__facts .medium { flex-basis: 100%; }
   .top__visual { margin-top: 24px; }
   .top__visual :global(img) { width: 100%; height: var(--visual); object-fit: cover; border-radius: var(--radius); background: var(--paint-deep); }
 

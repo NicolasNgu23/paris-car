@@ -2,6 +2,7 @@
 // Banc d'essai, servi seulement par `pnpm dev` sur /essais/pire/. Voir astro.config.mjs.
 import Base from '../layouts/Base.astro';
 import Pairs from '../components/Pairs.astro';
+import Prices from '../components/Prices.astro';
 import Reviews from '../components/Reviews.astro';
 import ServiceList from '../components/ServiceList.astro';
 import ServicePage from '../components/ServicePage.astro';
@@ -15,6 +16,7 @@ const jeu = jeux[id];
 <Base title={`Essai ${id}`} description="Banc d'essai" noindex>
   {jeu.page && <ServicePage service={jeu.page} />}
   <Pairs items={jeu.pairs} />
+  <Prices items={jeu.prices} />
   <ServiceList items={jeu.services} />
   <Reviews google={jeu.google} />
   <nav class="essais" aria-label="Jeu de données">

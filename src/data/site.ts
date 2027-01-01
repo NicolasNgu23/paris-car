@@ -9,7 +9,12 @@ export interface Quote {
   text: string;
   /** La phrase montrée en grand sur la page du service. */
   short?: string;
+  /** Montré à l'accueil. Ceux qui parlent du prix et du devis d'abord, c'est la première crainte d'un client. */
+  home?: boolean;
 }
+
+/** Un prix de départ. `varies` dit ce qui le fait monter, sinon « dès » ne veut rien dire. */
+export interface Price { service: string; name: string; from: number; varies: string }
 
 // Tous les faits de l'enseigne. Une seule source, relue le 30 décembre 2026.
 export const site = {
@@ -32,6 +37,8 @@ export const site = {
     rating: '4,9',
     count: 34,
     checked: '31 décembre 2026',
+    // Le nombre d'avis auxquels l'atelier a répondu, compté le même jour.
+    replies: 29,
     url: 'https://maps.google.com/maps?cid=10024647723561864677',
     // Du plus récent au plus ancien, relus mot pour mot sur la fiche le jour du relevé.
     // Avant la mise en ligne, chaque client cité doit donner son accord. On le demande en répondant à son avis.
@@ -47,12 +54,29 @@ export const site = {
         short: 'On ne voit absolument rien',
       },
       {
-        id: 'william', author: 'William C.', about: 'une voiture grêlée', date: 'mai\u00a02025',
+        id: 'sneaker', author: 'Sneaker Head', about: 'deux ailes arrière', date: 'novembre\u00a02025', home: true,
+        text: 'J’ai déposé mon véhicule pour une réparation des deux ailes arrières\u00a0! Partout où j’allais on me facturait un remplacement des deux éléments alors que eux m’ont redressé les ailes du véhicule, je vous laisse du coup deviner la différence de prix entre une réparation et un changement d’élément\u00a0! […]',
+        short: 'Partout où j’allais on me facturait un remplacement […], eux m’ont redressé les\u00a0ailes',
+      },
+      {
+        id: 'maryna', author: 'Maryna M.', about: 'un accrochage', date: 'septembre\u00a02025', home: true,
+        text: '[…] Devis clair et sans surprise\u00a0: tout était détaillé, aucun frais caché. Réparation impeccable\u00a0: la carrosserie est comme neuve, peinture parfaitement assortie, alignement irréprochable. Délai respecté\u00a0: voiture rendue en avance, lavée et aspirée en bonus\u00a0! […]',
+      },
+      {
+        id: 'william', author: 'William C.', about: 'une voiture grêlée', date: 'mai\u00a02025', home: true,
         text: 'J’ai déposé ma voiture dans ce garage pour débosselage dû à la grêle. […] ils m’ont rendu la voiture toute neuve jusqu’à maintenant, j’essaie de trouver un défaut après tous les impacts qui il y a eu, je n’en trouve aucun […]',
         short: 'J’essaie de trouver un défaut […], je\u00a0n’en trouve aucun',
       },
     ] as Quote[],
   },
+  // Les prix que l'atelier affiche sur paris-car.com, « à partir de », relevés le 1er janvier 2027.
+  // À confirmer avant la mise en ligne, avec la TVA comprise et ce que chaque prix couvre.
+  prices: [
+    { service: 'debosselage-sans-peinture', name: 'Une bosse', from: 50, varies: 'Selon sa taille, sa profondeur et la place pour passer derrière la tôle.' },
+    { service: 'rayures-pare-chocs', name: 'Une rayure', from: 60, varies: 'Quand un polissage suffit. Une pièce à repeindre demande un devis.' },
+    { service: 'nettoyage', name: 'Un nettoyage', from: 80, varies: 'Selon la taille de la voiture et ce qu’il y a à enlever.' },
+    { service: 'entretien', name: 'Un diagnostic', from: 80, varies: 'Selon le temps qu’il faut pour trouver la cause.' },
+  ] as Price[],
   directions:
     'https://www.google.com/maps/dir/?api=1&destination=57+rue+Thiers+92100+Boulogne-Billancourt',
   // Par la route, depuis la mairie de la ville, ou depuis la porte de Saint-Cloud pour Paris. Calculé avec OpenStreetMap le 31 décembre 2026.
@@ -92,3 +116,10 @@ export const nav = [
   { label: 'Réalisations', href: '/realisations/' },
   { label: 'Contact', href: '/contact/' },
 ] as const;
+
+/** « 50 € », d'après `prices`. Un seul endroit à changer quand un prix change. */
+export const euros = (service: string) => {
+  const price = site.prices.find((p) => p.service === service);
+  if (!price) throw new Error(`Aucun prix pour « ${service} » dans site.ts.`);
+  return `${price.from}\u00a0€`;
+};

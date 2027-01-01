@@ -1,4 +1,5 @@
 import type { Subject } from './checker.ts';
+import { euros } from './site.ts';
 
 /** Une suite d'étapes. `night` occupe toute la largeur sur fond bleu. */
 export interface Chapter {
@@ -34,6 +35,8 @@ export interface Service {
   /** Ce que l'image du haut ne dit pas, juste en dessous. Une vraie réparation avant et après (`pair`) ou des images à comparer (`shots`). */
   explain?: { title: string; text: string; shots?: Shot[] };
   pair?: string;
+  /** La ligne de prix en haut de la page, quand elle n'est pas en français. Sinon elle vient de `prices`, dans site.ts. */
+  price?: string;
   /** Le nom de la pièce réparée, quand la page n'est pas en français. */
   part?: string;
   /** Le questionnaire. Sans `kind`, celui des bosses. Absent, la page propose d'appeler. */
@@ -104,8 +107,8 @@ export const services: Service[] = [
     questions: [
       {
         q: 'Combien ça coûte ?',
-        a: 'En général moins que de repeindre, puisqu’il n’y a ni apprêt, ni teinte, ni vernis.',
-        more: 'Le prix dépend de la taille du creux, de sa profondeur et de la place pour passer derrière la tôle. Une photo suffit pour une première idée, et le devis est gratuit.',
+        a: `Dès ${euros('debosselage-sans-peinture')}, en général moins que de repeindre.`,
+        more: 'Il n’y a ni apprêt, ni teinte, ni vernis. Le prix dépend de la taille du creux, de sa profondeur et de la place pour passer derrière la tôle. Une photo suffit pour une première idée, et le devis est gratuit.',
         link: { label: 'Envoyer une photo', href: '#photo' },
       },
       {
@@ -233,6 +236,7 @@ export const services: Service[] = [
       ],
     },
     photo: { heading: 'Montrez‑nous les dégâts', intro: 'Trois réponses suffisent pour préparer le message. La photo dira le reste.', subject: 'choc' },
+    quote: 'sneaker',
     list: 'Ce qu’on prend en charge',
     yes: {
       items: [
@@ -340,7 +344,7 @@ export const services: Service[] = [
     questions: [
       {
         q: 'Combien ça coûte ?',
-        a: 'Peu si on polit, davantage s’il faut repeindre.',
+        a: `Dès ${euros('rayures-pare-chocs')} si on polit, davantage s’il faut repeindre.`,
         more: 'Un polissage ne consomme presque que du temps. Une peinture se compte par élément, une portière ou un pare-chocs entier. Le devis est gratuit, une photo suffit pour commencer.',
         link: { label: 'Envoyer une photo', href: '#photo' },
       },
@@ -572,7 +576,7 @@ export const services: Service[] = [
       {
         q: 'Combien ça va me coûter ?',
         a: 'Vous le savez avant qu’on commence.',
-        more: 'Le devis sépare les pièces et la main-d’œuvre, et il est gratuit. Si on trouve autre chose en route, on vous appelle avant d’y toucher.',
+        more: `Chercher la cause est payant, dès ${euros('entretien')}. Le devis qui suit est gratuit, il sépare les pièces et la main-d’œuvre. Si on trouve autre chose en route, on vous appelle avant d’y toucher.`,
       },
     ],
     related: ['pneus', 'nettoyage', 'pare-brise'],
@@ -610,6 +614,12 @@ export const services: Service[] = [
       },
     ],
     questions: [
+      {
+        q: 'Combien ça coûte ?',
+        a: `Dès ${euros('nettoyage')}, selon la voiture et ce qu’il y a à enlever.`,
+        more: 'Des poils sur un tapis et un siège imprégné ne demandent pas le même travail. Deux photos suffisent pour une première idée, et le devis est gratuit.',
+        link: { label: 'Envoyer des photos', href: '#photo' },
+      },
       {
         q: 'Peut‑on faire seulement le nettoyage ?',
         a: 'Oui, avec ou sans réparation.',

@@ -1,0 +1,26 @@
+---
+// L'atelier en vrai, la façade puis la salle. Deux photos de sa fiche Google. La salle a deux cadrages, debout au téléphone, couché à l'ordinateur.
+import { Picture } from 'astro:assets';
+import front from '../assets/lieu/facade.jpg';
+import room from '../assets/lieu/salle.jpg';
+import wide from '../assets/lieu/salle-large.jpg';
+const alt = 'La salle de l’atelier, spots au plafond et carrelage gris, une Porsche grise garée au milieu';
+---
+<div class="place">
+  <Picture src={front} formats={['avif', 'webp']} widths={[360, 540, 900]} quality={66} sizes="(min-width: 900px) 32vw, 46vw" alt="La façade de l’atelier, rue Thiers, sous la bannière Paris Car" loading="lazy" />
+  <Picture pictureAttributes={{ class: 'place__tall' }} src={room} formats={['avif', 'webp']} widths={[360, 540]} quality={66} sizes="46vw" alt={alt} loading="lazy" />
+  <Picture pictureAttributes={{ class: 'place__wide' }} src={wide} formats={['avif', 'webp']} widths={[900, 1350, 1800]} quality={66} sizes="64vw" alt={alt} loading="lazy" />
+</div>
+
+<style>
+  .place { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-inline: var(--margin); }
+  .place :global(img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-in); background: var(--paint-deep); }
+  .place :global(.place__wide) { display: none; }
+  @media (min-width: 900px) {
+    .place { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+    .place > :global(picture) { grid-column: span 4; }
+    .place :global(img) { aspect-ratio: auto; height: clamp(360px, 100svh - 240px, 600px); border-radius: var(--radius); }
+    .place :global(.place__tall) { display: none; }
+    .place :global(.place__wide) { display: block; grid-column: span 8; }
+  }
+</style>

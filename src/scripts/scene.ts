@@ -218,7 +218,9 @@ export function mountScene(scene: HTMLElement) {
   }, { passive: true });
   stage.addEventListener('pointerleave', () => { pointer.inside = false; });
 
-  new ResizeObserver(measure).observe(stage);
+  // Le texte aussi, l'horaire se raccourcit une fois l'heure connue et la tôle remonte d'autant
+  const sizes = new ResizeObserver(measure);
+  [stage, intro].forEach((el) => sizes.observe(el));
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(scene);
   document.fonts?.ready.then(measure);
 

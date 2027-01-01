@@ -32,7 +32,8 @@ const steps = [
         <a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a>
       </div>
       <p class="scene__facts">
-        <span class="status medium" data-status>{site.hoursLabel}</span><br />
+        <span class="status medium" data-status>{site.hoursLabel}</span>
+        <a class="link" href="#venir">{site.address.street}</a>
         <a class="link" href="#avis">{site.google.rating}/5 sur Google ({new Intl.NumberFormat('fr-FR').format(site.google.count)} avis)</a>
       </p>
     </div>
@@ -73,7 +74,8 @@ const steps = [
   .scene__intro .t-hero { grid-column: 1 / -1; }
   .scene__what { grid-column: 1 / -1; }
   .scene__cta { display: none; }
-  .scene__facts { grid-column: 1 / -1; }
+  .scene__facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+  .scene__facts .status { flex-basis: 100%; }
   /* En attendant le rendu, la même tôle dessinée en CSS, avec ses lignes encore droites */
   .scene__panel {
     --from: calc(var(--gutter) / -2);
@@ -99,9 +101,9 @@ const steps = [
 
   @media (max-width: 899px) {
     .scene__what { font-size: 1rem; line-height: 1.5rem; letter-spacing: 0; }
-    .scene__facts br { display: none; }
-    .scene__facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
   }
+  /* Sur les plus petits écrans, la bosse et son invitation passent avant l'adresse, qui revient plus bas */
+  @media (max-width: 339px) { .scene__facts [href='#venir'] { display: none; } }
   @media (min-width: 900px) {
     .scene__intro { padding-block: 32px 40px; row-gap: 32px; align-items: start; }
     /* Le titre tient sur une ligne, d'une marge à l'autre. Tout ce qu'il ne prend pas en hauteur revient à la tôle. */

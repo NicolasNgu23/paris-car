@@ -1,9 +1,9 @@
 ---
 import { ArrowRight } from '@lucide/astro';
 import { site, type Quote } from '../data/site';
-interface Google { rating: string; count: number; checked: string; url: string; quotes: readonly Quote[] }
+interface Google { rating: string; count: number; checked: string; replies: number; url: string; quotes: readonly Quote[] }
 interface Props { google?: Google }
-const { google = site.google } = Astro.props;
+const { google = { ...site.google, quotes: site.google.quotes.filter((q) => q.home) } } = Astro.props;
 const count = new Intl.NumberFormat('fr-FR').format(google.count);
 const initial = (text: string) => ([...text][0] ?? '').toLocaleUpperCase('fr');
 const sentence = (text: string) => initial(text) + [...text].slice(1).join('');
@@ -40,7 +40,7 @@ const sentence = (text: string) => initial(text) + [...text].slice(1).join('');
     <div class="reviews__foot">
       <a class="reviews__all medium" href={google.url} rel="noopener"><span class="link">{google.count > 1 ? `Lire les ${count} avis` : 'Lire l’avis'} sur Google</span><ArrowRight size={16} stroke-width={1.5} aria-hidden="true" /></a>
       {/* L'ordre, la date et le contrôle des avis, demandés par l'article D111-17 du Code de la consommation */}
-      <p class="t-small muted">{google.quotes.length < google.count && google.quotes.length > 0 && `Choisis parmi les ${count}, du plus récent au plus ancien. `}Google filtre les avis automatiquement, l’atelier ne les vérifie pas.</p>
+      <p class="t-small muted">{google.quotes.length < google.count && google.quotes.length > 0 && `Choisis parmi les ${count}, du plus récent au plus ancien. `}{google.replies > 1 && `L’atelier a répondu à ${new Intl.NumberFormat('fr-FR').format(google.replies)} d’entre eux. `}Google filtre les avis automatiquement, l’atelier ne les vérifie pas.</p>
     </div>
   </div>
 </section>

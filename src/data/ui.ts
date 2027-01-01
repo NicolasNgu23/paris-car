@@ -17,7 +17,7 @@ const fr = {
   bar: { label: 'Contacter l’atelier', call: 'Appeler', callShop: 'Appeler l’atelier', photo: 'Envoyer une photo', way: 'Itinéraire' },
   page: {
     place: 'à\u00a0Boulogne-Billancourt', photo: 'Envoyer une photo', way: 'Voir l’itinéraire',
-    rating: `${site.google.rating}/5 sur Google (${site.google.count.toLocaleString('fr-FR')} avis)`, ratingHref: '/#avis',
+    rating: `${site.google.rating}/5 sur Google (${site.google.count.toLocaleString('fr-FR')} avis)`, ratingHref: '/#avis', whereHref: '/contact/',
     cases: 'Voir toutes les réalisations',
   },
   pair: {
@@ -61,7 +61,7 @@ const en: typeof fr = {
   bar: { label: 'Contact the workshop', call: 'Call', callShop: 'Call the workshop', photo: 'Send a photo', way: 'Directions' },
   page: {
     place: 'in\u00a0Boulogne-Billancourt', photo: 'Send a photo', way: 'Get directions',
-    rating: `${site.google.rating.replace(',', '.')}/5 on Google (${site.google.count.toLocaleString('en-GB')} reviews)`, ratingHref: site.google.url,
+    rating: `${site.google.rating.replace(',', '.')}/5 on Google (${site.google.count.toLocaleString('en-GB')} reviews)`, ratingHref: site.google.url, whereHref: '#venir',
     cases: 'See all our repairs',
   },
   pair: {

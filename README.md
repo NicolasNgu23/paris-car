@@ -21,6 +21,8 @@ pnpm check      # vérifier les types
 | Pour changer | Fichier |
 |---|---|
 | Téléphone, horaires, adresse, note et avis sur Google, mentions légales | `src/data/site.ts` |
+| Les prix de départ, à l'accueil, en haut des pages et dans leurs questions | `prices` dans `src/data/site.ts` |
+| Les avis montrés à l'accueil | `home: true` dans `google.quotes`, `src/data/site.ts` |
 | Les neuf services, leurs textes et leurs questions | `src/data/services.ts` |
 | La page en anglais | `src/data/en.ts` |
 | Les mots de l'interface, en français et en anglais | `src/data/ui.ts` |
@@ -28,6 +30,7 @@ pnpm check      # vérifier les types
 | Ce que lisent les moteurs (données structurées) | `src/data/schema.ts` |
 | L'image de chaque service | `cover` dans `src/data/services.ts`, et trois cadrages dans `src/assets/services/` |
 | Les images à comparer, sur les pages carrosserie et rayures | `shots` dans `src/data/services.ts`, et `src/assets/services/` |
+| La façade et la salle de l'atelier | `src/assets/lieu/` |
 | Les réparations avant et après, et la place des cercles | `src/data/pairs.ts` et `src/assets/photos/` |
 | Le questionnaire des bosses, des chocs et des rayures | `src/data/checker.ts`, et `checker-en.ts` en anglais |
 | Celui du pare-brise | `src/data/glass.ts` |
@@ -47,7 +50,7 @@ Vercel Web Analytics, sans cookie et sans dépendance ajoutée. Elle ne tourne q
 
 ## Avant la mise en ligne
 
-1. Faire relire les textes et les faits par l'atelier.
+1. Faire relire les textes et les faits par l'atelier. Trois d'abord, les prix de départ (`prices`, TVA comprise, et ce que chacun couvre), la règle « rien ne commence sans votre accord », et le devis gratuit alors que le diagnostic est payant.
 2. Compléter `legal` dans `src/data/site.ts` (email, médiateur). Tant qu'il en manque un, la construction refuse `indexable: true`.
 3. Demander leur accord aux clients cités dans `google.quotes`, en répondant à leur avis sur Google. Google l'exige pour reprendre un avis sur un site. Relire la note, le nombre d'avis et leur date le jour même, et ajouter le logo officiel de Google.
 4. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les visuels générés par de vraies photos dès que l'atelier en a de ces travaux, et retirer `made` de leur ligne, le pied de page et les mentions légales suivent. Tant qu'il en reste, vérifier que la mention en pied de page suffit. Depuis le 2 août 2026, le règlement européen sur l'IA demande une mention claire quand une image peut passer pour une vraie photo.

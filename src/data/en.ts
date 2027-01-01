@@ -1,5 +1,8 @@
 // The page in English. Same shape as a service page, so it uses the same layout. Every fact is also in site.ts or services.ts.
 import type { Service } from './services.ts';
+import { site } from './site.ts';
+
+const dent = `€${site.prices.find((p) => p.service === 'debosselage-sans-peinture')!.from}`;
 
 export const english: Service = {
   slug: 'en',
@@ -14,6 +17,7 @@ export const english: Service = {
   lead: 'Dents pushed out without repainting, bodywork after an accident, tyres. One kilometre from Paris 16, and we speak English.',
   cover: { file: 'bosse', alt: 'Blue bonnet under a striped lamp, the white and orange lines bend over a small dent' },
   explain: { title: 'The same wing, before and\u00a0after', text: 'A small dent behind the fuel cap, under the same lamp.' },
+  price: `One dent from ${dent}`,
   pair: 'aile-arriere',
   part: 'Rear wing',
   photo: { heading: 'Show us the damage', intro: 'Answer in English and get a first opinion. The message to the workshop is written in French for you, just add the model and the photo.', subject: 'degat' },
@@ -37,7 +41,7 @@ export const english: Service = {
       title: 'How it works',
       items: [
         { title: 'Send a photo', text: 'Taken at an angle, with a reflection in the panel. That is what shows how deep the dent is.' },
-        { title: 'Get a quote', text: 'We tell you if the original paint can stay. The quote is free.' },
+        { title: 'Get a quote', text: 'We tell you if the original paint can stay. The quote is free, and nothing starts until you agree.' },
         { title: 'Leave the car', text: 'Monday to Friday until 7.30\u00a0pm, open over lunch. Ask about a courtesy car when you book.' },
       ],
     },
@@ -54,7 +58,7 @@ export const english: Service = {
   questions: [
     {
       q: 'How much does it cost?',
-      a: 'Usually less than repainting, when the dent comes out without paint.',
+      a: `From ${dent} for one dent, usually less than repainting.`,
       more: 'It depends on the size, the depth and the room behind the panel. A photo is enough for a first idea.',
       link: { label: 'Send a photo', href: '#photo' },
     },
