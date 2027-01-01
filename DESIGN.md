@@ -59,6 +59,8 @@ Deux styles par bloc au plus. Une troisième nuance passe par la graisse ou la c
 
 Entre deux sections, 128 px sur téléphone et 192 px au-delà. Les pages de service sont plus serrées, 96 et 128 px.
 
+À l'accueil, les neuf services viennent juste après la scène. Qui vient pour un pneu ou un pare-brise ne le voit pas dans la bosse, il doit l'apprendre avant de repartir. Suivent les avant/après, les prix, l'outil, le lieu, les avis, l'assurance et le plan.
+
 ## Formes
 
 Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les boutons. Rayon intérieur = extérieur − marge, plancher à la moitié et à 6 px. Le bloc de résultat est déjà à 8 px, son message, son QR code et ses boutons sont donc à 6. Les bords sont des ombres d'un pixel, jamais des traits pleins.
