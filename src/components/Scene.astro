@@ -170,5 +170,14 @@ const steps = [
 <script>
   import { mountScene } from '../scripts/scene';
   const scene = document.querySelector<HTMLElement>('[data-scene]');
-  if (scene) mountScene(scene);
+  if (scene) {
+    const start = () => mountScene(scene);
+    // Quand on vient d'une autre page, la bande de lumière finit de traverser l'écran avant que la tôle se prépare.
+    // Préparer la tôle prend le processeur, et la bande s'arrêtait en route. `passage` est posé dans Base.astro, avant la première image.
+    if (document.hidden) start();
+    else requestAnimationFrame(() => {
+      const trip = (window as { passage?: Promise<void> }).passage;
+      if (trip) trip.then(start, start); else start();
+    });
+  }
 </script>

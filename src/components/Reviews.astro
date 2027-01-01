@@ -99,7 +99,7 @@ const sentence = (text: string) => initial(text) + [...text].slice(1).join('');
   }
   @media (min-width: 1200px) { .review { padding: 32px; } }
   @media (hover: hover) and (pointer: fine) {
-    :is(.score, .reviews__all):hover .link { background-size: 100% 1px, 100% 1px; }
+    :is(.score, .reviews__all):hover .link { background-size: 100% 1px, 100% 1px; transition-duration: 250ms; }
     .reviews__all:hover :global(svg) { translate: 4px 0; transition-duration: 250ms; }
   }
 </style>

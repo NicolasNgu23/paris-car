@@ -160,7 +160,7 @@ h1, h2, h3, legend { text-wrap: balance; } /* un titre ne laisse pas un mot seul
   color: var(--light);
   font-weight: 500;
   white-space: nowrap;
-  transition: scale 160ms var(--ease-out), background-color 200ms ease;
+  transition: scale 160ms var(--ease-out); /* un bouton qui change de rôle change d'un coup, sinon son texte disparaît pendant le fondu */
 }
 .btn::before {
   content: '';
@@ -202,5 +202,5 @@ html.back { --across: -100deg; }
   @view-transition { navigation: none; }
   /* Plus rien ne se déplace. Les couleurs et les fondus restent, ils aident à suivre ce qui change. */
   *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
-  :not(.menu), *::before, *::after { transition-property: opacity, color, background-color, box-shadow, fill !important; }
+  :not(.menu), *::before, *::after { transition-property: opacity, color, background-color, box-shadow, fill !important; transition-delay: 0s !important; }
 }

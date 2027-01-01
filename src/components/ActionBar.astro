@@ -26,6 +26,7 @@ const t = ui[langOf(Astro.url.pathname)].bar;
     transition: translate 250ms var(--ease-out);
   }
   :global(html.tool-open) .bar:not(:focus-within) { translate: 0 100%; }
+  @media (pointer: fine) { :global(html:has(:focus-visible)) .bar { transition: none; } } /* rien ne bouge au clavier */
   .btn { padding: 4px 12px; white-space: normal; }
   /* L'appareil photo mène au questionnaire. Une fois dedans, la bulle ouvre le message. */
   .btn :global(.is-sms), .btn[data-ready] :global(.is-photo) { display: none; }

@@ -8,8 +8,8 @@
 
 <style>
   .mark { flex: none; }
-  .mark__line { transition: d 200ms ease; }
+  .mark__line { transition: d 160ms var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
-    :global(.brand:hover) .mark__line { d: path('M12 3v3.5c0 3 0 3.2 0 5.8s0 2.6 0 5.2V21'); }
+    :global(.brand:hover) .mark__line { d: path('M12 3v3.5c0 3 0 3.2 0 5.8s0 2.6 0 5.2V21'); transition-duration: 250ms; }
   }
 </style>

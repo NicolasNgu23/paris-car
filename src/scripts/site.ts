@@ -3,10 +3,12 @@ import { status } from '../lib/hours';
 
 const root = document.documentElement;
 
-// Menu
+// Menu. Au clavier il s'ouvre et se ferme d'un coup, un clic fait au clavier ne compte aucun appui (`detail` vaut 0).
 const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
-document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu?.showModal());
-document.querySelector('[data-menu-close]')?.addEventListener('click', () => menu?.close());
+const keys = (on: boolean) => menu?.toggleAttribute('data-keys', on);
+document.querySelector<HTMLElement>('[data-menu-open]')?.addEventListener('click', (e) => { keys(!e.detail); menu?.showModal(); });
+document.querySelector<HTMLElement>('[data-menu-close]')?.addEventListener('click', (e) => { keys(!e.detail); menu?.close(); });
+menu?.addEventListener('keydown', (e) => { if (e.key === 'Escape') keys(true); });
 menu?.addEventListener('click', (e) => { if (e.target === menu || (e.target as Element).closest('a')) menu.close(); });
 
 // L'en-tête s'écarte quand on descend et revient quand on remonte
@@ -17,6 +19,18 @@ addEventListener('scroll', () => {
   root.classList.toggle('header-away', y > 120 && y > last);
   last = y;
 }, { passive: true });
+
+// Une ligne s'allume quand on la vise, pas quand la page défile sous une souris immobile
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let x = -1, y = -1, rolled = 0;
+  const still = (on: boolean) => { if (on !== 'still' in root.dataset) root.toggleAttribute('data-still', on); };
+  addEventListener('scroll', () => { rolled = performance.now(); still(true); }, { passive: true });
+  addEventListener('pointermove', (e) => {
+    const moved = e.clientX !== x || e.clientY !== y;
+    [x, y] = [e.clientX, e.clientY];
+    if (moved && performance.now() - rolled > 120) still(false);
+  }, { passive: true, capture: true });
+}
 
 // Ouvert ou fermé, à l'heure de Paris
 const labels = document.querySelectorAll<HTMLElement>('[data-status]');

@@ -107,6 +107,7 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 
 - Verbe unique, redresser. Au survol, les lignes de la lampe glissent sur le bouton ou la ligne et s'y posent. Un lien retrace son trait.
 - Une animation a une raison, dire ce qui change, montrer d'où ça vient, répondre au geste ou expliquer. Sinon elle n'existe pas. Rien ne bouge au clavier, et rien ne revient tout seul sous les yeux de celui qui lit.
+- Une ligne s'allume quand on la vise. Elle reste éteinte quand la page défile sous une souris immobile (`data-still`, posé par `site.ts`).
 - Trois courbes, dans `tokens.css`. `--ease-out` pour ce qui arrive ou repart, `--ease-in-out` pour ce qui se dessine ou se déplace sur place, `--ease-drawer` pour une grande surface qui traverse l'écran.
 
 | Geste | Durée |
@@ -114,6 +115,9 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 | Appui | 160 ms |
 | Survol, à l'aller puis au retour | 250 puis 160 ms |
 | Couleur | 150 ms |
+| Texte d'une ligne, au moment où la tôle passe dessus | 20 ms |
+| Bouton qui change de rôle | d'un coup |
+| En-tête et barre du bas | 250 ms |
 | Menu du téléphone et son voile, ouverture puis fermeture | 250 puis 200 ms |
 | Liste des services, ouverture puis fermeture | 200 puis 160 ms |
 | Étape de l'accueil, celle qui part puis celle qui arrive | 120 puis 250 ms |
@@ -126,7 +130,8 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 - Le cercle se resserre quand on vise la bosse, un peu plus quand on appuie. Il ne disparaît jamais sous la souris.
 - D'une page à l'autre, une bande de lumière traverse l'écran, l'ancienne page devant elle, la nouvelle derrière. Les deux ne se superposent jamais. En revenant en arrière, elle repart dans l'autre sens.
 - Au repos, le reflet respire. Sans geste du visiteur pendant cinq secondes, tout ce qui bouge seul s'arrête, et repart au premier geste. C'est la règle d'accessibilité sur les mouvements automatiques, et la batterie y gagne.
-- Une image du reflet identique à la précédente n'est pas redessinée. Tout s'arrête hors de l'écran.
+- Une image du reflet identique à la précédente n'est pas redessinée. Au repos et hors de l'écran, la boucle elle-même s'endort, et le premier geste la relance. L'accueil immobile ne demande plus rien au processeur.
+- Quand on arrive d'une autre page, la tôle attend que la bande de lumière ait fini de passer pour se préparer. Un seul mouvement à la fois.
 - Les pages sans tôle vivante restent immobiles au repos. C'est voulu, on vient y lire.
 - En mouvement réduit, plus rien ne se déplace, l'en-tête reste en place et la scène est fixe et complète. Les couleurs et les fondus restent, ils aident à suivre ce qui change.
 - Quand plus d'une image sur trois tarde, la définition du reflet baisse pour garder la fluidité (`pace.ts`).

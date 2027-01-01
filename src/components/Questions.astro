@@ -100,7 +100,7 @@ const t = words.questions;
     h3 { font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.015em; }
   }
   @media (hover: hover) and (pointer: fine) {
-    summary:hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 250ms; }
+    :global(html:not([data-still])) summary:hover::before { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 250ms; }
   }
   @media (prefers-reduced-motion: reduce) {
     .question::details-content { transition: none; }

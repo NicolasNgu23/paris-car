@@ -112,6 +112,8 @@ export function createReflection(canvas: HTMLCanvasElement) {
     },
     /** Une image identique à la précédente n'est pas redessinée, une tôle au repos ne coûte donc rien. */
     draw(s: ReflectionState) {
+      // Une pointe qui n'appuie pas ne se voit pas. Sans ceci, sa promenade ferait redessiner la même image sans fin.
+      if (s.tip < 0.005) s = { ...s, tip: 0, tipX: 0, tipY: 0 };
       const key = Object.values(s).map((v) => v.toFixed(2)).join();
       if (key === last) return;
       last = key;

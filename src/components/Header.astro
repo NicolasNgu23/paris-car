@@ -93,6 +93,8 @@ const links = lang === 'en'
   @media (prefers-reduced-motion: no-preference) {
     :global(html.header-away) .header:not(:focus-within, :has(:popover-open)) { translate: 0 -100%; }
   }
+  /* Rien ne bouge au clavier. Pas au doigt, un iPhone montre parfois le focus après un simple appui. */
+  @media (pointer: fine) { :global(html:has(:focus-visible)) .header { transition: none; } }
   .header__grid { align-items: center; height: var(--header); }
   .brand {
     grid-column: 1 / span 6;
@@ -227,6 +229,7 @@ const links = lang === 'en'
   .menu::backdrop { background: rgb(2 20 43 / 0.32); opacity: 0; transition: opacity 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete; }
   .menu[open]::backdrop { opacity: 1; transition-duration: 250ms; }
   @starting-style { .menu[open]::backdrop { opacity: 0; } }
+  .menu[data-keys], .menu[data-keys]::backdrop { transition: none; }
   @media (prefers-reduced-motion: reduce) { .menu, .all { --closed: none; } }
   .menu__top { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px 16px; }
   .menu li a { display: block; padding: 8px 16px; border-radius: var(--radius-in); }

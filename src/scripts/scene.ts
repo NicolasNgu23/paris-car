@@ -1,13 +1,10 @@
 // La signature du site. Une seule variable, la profondeur de la bosse, commande tout.
 // Elle vient du doigt (on appuie, la tôle remonte) puis du défilement.
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { calm } from './calm';
+import { calm, onWake } from './calm';
 import { pace } from './pace';
 import { createReflection } from './reflection';
 import { swap } from './swap';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (a: number, b: number, v: number) => {
@@ -50,8 +47,9 @@ export function mountScene(scene: HTMLElement) {
   const tip = { x: 0, y: 0, force: 0 };
   let progress = 0;
   let shown = 0;
-  let w = 0, h = 0, cut = 0, margin = 0, bar = 0, left = 0, pitch = 1, origin = 0;
+  let w = 0, h = 0, cut = 0, margin = 0, bar = 0, left = 0, pitch = 1, origin = 0, length = 1;
   let visible = true;
+  let running = false;
   let time = 0;
   let quality = 1;
 
@@ -66,10 +64,14 @@ export function mountScene(scene: HTMLElement) {
     pitch = (stage.clientWidth - 2 * margin + gutter) / css('--bands');
     origin = margin - gutter / 2 + pitch / 2 - left;
     cut = live ? intro.offsetTop + intro.offsetHeight : 0;
+    length = Math.max(1, scene.offsetHeight - stage.offsetHeight);
     stage.style.setProperty('--cut', `${cut}px`);
     for (const el of next ? [push, next] : [push]) el.style.setProperty('--r', `${dent(0).r}px`);
     reflection!.resize(w, h, pitch, origin, quality);
   }
+
+  /** Où en est la scène, de 0 en haut à 1 quand elle se décroche. La barre d'adresse du téléphone n'y change rien. */
+  const advance = () => clamp(-scene.getBoundingClientRect().top / length);
 
   /** La bosse est toujours posée sur une ligne de lumière, c'est ce qui la rend visible. */
   function dent(open: number) {
@@ -141,12 +143,14 @@ export function mountScene(scene: HTMLElement) {
 
   /** Le choc. La tôle s'enfonce d'un coup et les lignes se tordent. */
   function hit() {
+    run(visible);
     gsap.to(press, { depth: 1, duration: 0.55, ease: 'back.out(1.8)', overwrite: true, onComplete: () => { push.dataset.hit = ''; } });
   }
 
   let timer = 0;
   function onPush() {
     if (press.depth < 0.02) return;
+    if (live) run(true);
     push.dataset.hit = ''; // un appui pendant le choc coupe la fin du choc, le libellé doit venir quand même
     const target = press.depth > 0.4 ? press.depth - 0.36 : 0;
     if (live) {
@@ -168,7 +172,7 @@ export function mountScene(scene: HTMLElement) {
     // On laisse voir le résultat, puis on propose de montrer la sienne
     timer = window.setTimeout(() => {
       if (next) swap(push, next);
-      if (!live) frame(0);
+      if (live) run(visible); else frame(0); // le bouton qui arrive prend sa place, même si la tôle dort
     }, 1800);
   }
   /** Une autre voiture arrive, avec sa bosse. Toujours hors de la vue, rien ne revient tout seul sous les yeux. */
@@ -201,12 +205,7 @@ export function mountScene(scene: HTMLElement) {
     return;
   }
 
-  const trigger = ScrollTrigger.create({
-    trigger: scene, start: 'top top', end: 'bottom bottom', invalidateOnRefresh: true,
-    onUpdate: (self) => { progress = self.progress; },
-    onRefresh: (self) => { progress = self.progress; },
-  });
-  shown = progress = trigger.progress;
+  shown = progress = advance();
 
   stage.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
@@ -219,24 +218,38 @@ export function mountScene(scene: HTMLElement) {
   stage.addEventListener('pointerleave', () => { pointer.inside = false; });
 
   // Le texte aussi, l'horaire se raccourcit une fois l'heure connue et la tôle remonte d'autant
-  const sizes = new ResizeObserver(measure);
+  const fit = () => { measure(); run(visible); };
+  const sizes = new ResizeObserver(fit);
   [stage, intro].forEach((el) => sizes.observe(el));
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(scene);
-  document.fonts?.ready.then(measure);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(visible); }).observe(scene);
+  document.fonts?.ready.then(fit);
 
   // Sur un appareil lent, on baisse la définition du reflet plutôt que la fluidité, en trois crans au plus
   const watch = pace(() => { if (quality > 0.5) { quality *= 0.75; measure(); } });
 
   let ready = false;
-  gsap.ticker.add((_, delta) => {
-    if (!visible || document.hidden) return;
+  function tick(_: number, delta: number) {
     const dt = Math.min(delta, 64) / 1000;
     time += dt;
+    progress = advance();
     frame(dt);
-    if (ready) { if (time > 1.5) watch(delta); return; }
+    if (ready) {
+      if (time > 1.5) watch(delta);
+      // `isTweening` ignore un mouvement créé à l'instant, `getTweensOf` le voit déjà
+      if (!calm() && progress === shown && tip.force < 0.005 && !gsap.getTweensOf(press).length) run(false);
+      return;
+    }
     ready = true;
     canvas.dataset.ready = '';
     // Les lignes arrivent droites, puis la bosse les tord
     gsap.delayedCall(shown > 0.02 ? 0 : 0.25, () => { push.hidden = false; hit(); });
-  });
+  }
+  /** La boucle dort quand plus rien ne bouge et hors de l'écran. Le premier geste la relance. */
+  function run(on: boolean) {
+    if (on === running) return;
+    running = on;
+    gsap.ticker[on ? 'add' : 'remove'](tick);
+  }
+  onWake(() => run(visible));
+  run(true);
 }

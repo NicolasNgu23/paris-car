@@ -78,6 +78,7 @@ const measured = import.meta.env.VERCEL_ENV === 'production';
       addEventListener('pagereveal', (e) => {
         const trip = window.navigation?.activation;
         document.documentElement.classList.toggle('back', !!e.viewTransition && trip?.navigationType === 'traverse' && !!trip.from && trip.entry.index < trip.from.index);
+        window.passage = e.viewTransition?.finished;
       });
     </script>
     {measured && (

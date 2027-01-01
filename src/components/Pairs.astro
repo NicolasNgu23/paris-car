@@ -108,12 +108,14 @@ const heading = `${words[items.length] ?? items.length} ${items.length > 1 ? 'bo
     .pairs__index button[aria-current]::before { transform: scaleY(1); transition-duration: 250ms; }
     .pairs__index button[aria-current] span { translate: 16px 0; transition-duration: 250ms; }
     .pairs__arrows { display: none; }
+    /* Rien ne bouge au clavier */
+    .pairs__index:has(:focus-visible) :is(button, span), .pairs__index:has(:focus-visible) button::before, .pairs__index:has(:focus-visible) button::after { transition: none; }
   }
   @media (hover: hover) and (pointer: fine) {
-    .pairs__index button:hover { color: var(--steel); }
-    .pairs__index button:hover::after { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 250ms; }
-    .pairs__index button:not([aria-current]):hover span { translate: 8px 0; transition-duration: 250ms; }
-    .pairs__index button[aria-current]:hover span { translate: 20px 0; }
+    :global(html:not([data-still])) .pairs__index button:hover { color: var(--steel); }
+    :global(html:not([data-still])) .pairs__index button:hover::after { clip-path: inset(0 0 0 0 round var(--radius-in)); transition-duration: 250ms; }
+    :global(html:not([data-still])) .pairs__index button:not([aria-current]):hover span { translate: 8px 0; transition-duration: 250ms; }
+    :global(html:not([data-still])) .pairs__index button[aria-current]:hover span { translate: 20px 0; }
     .pairs__arrows button:hover { box-shadow: 0 0 0 1px var(--paint); }
   }
 </style>
@@ -127,12 +129,15 @@ const heading = `${words[items.length] ?? items.length} ${items.length > 1 ? 'bo
     const arrows = [...root.querySelectorAll<HTMLButtonElement>('[data-move]')];
     const count = root.querySelector<HTMLElement>('[data-count]');
     const calm = !document.documentElement.classList.contains('motion');
-    let current = 0;
+    // `aim` est la fiche demandée, `current` celle qu'on voit. Deux appuis rapprochés avancent donc de deux fiches, même pendant le glissement.
+    let current = 0, aim = 0, settle = 0;
 
-    const go = (i: number) => {
-      const item = items[Math.max(0, Math.min(items.length - 1, i))];
+    /** `jump` au clavier, la fiche arrive d'un coup. */
+    const go = (i: number, jump: boolean) => {
+      aim = Math.max(0, Math.min(items.length - 1, i));
+      const item = items[aim];
       const pad = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
-      track.scrollTo({ left: item.offsetLeft - track.offsetLeft - pad, behavior: calm ? 'auto' : 'smooth' });
+      track.scrollTo({ left: item.offsetLeft - track.offsetLeft - pad, behavior: calm || jump ? 'instant' : 'smooth' });
     };
     const mark = (i: number) => {
       current = i;
@@ -141,12 +146,15 @@ const heading = `${words[items.length] ?? items.length} ${items.length > 1 ? 'bo
       if (count) count.textContent = `${i + 1} sur ${items.length}`;
     };
 
-    buttons.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
-    arrows.forEach((a) => a.addEventListener('click', () => go(current + Number(a.dataset.move))));
+    // Un clic fait au clavier ne compte aucun appui, `detail` vaut 0
+    buttons.forEach((b) => b.addEventListener('click', (e) => go(Number(b.dataset.go), !e.detail)));
+    arrows.forEach((a) => a.addEventListener('click', (e) => go(aim + Number(a.dataset.move), !e.detail)));
 
     // La fiche la plus proche du bord gauche est la fiche en cours, la dernière en bout de course
     let queued = false;
     track.addEventListener('scroll', () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => { aim = current; }, 150);
       if (queued) return;
       queued = true;
       requestAnimationFrame(() => {

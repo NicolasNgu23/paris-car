@@ -1,5 +1,5 @@
 // La tôle de la page 404. On appuie, elle remonte un peu, puis la bosse revient. Celle-ci, on ne la redressera pas.
-import { calm } from './calm';
+import { calm, onWake } from './calm';
 import { createReflection } from './reflection';
 
 const answers = ['Elle revient', 'Encore raté', 'Rien à faire', 'Elle tient bon'];
@@ -49,11 +49,16 @@ export function mountStubborn(root: HTMLElement) {
     speed += ((goal - depth) * 150 - speed * 12) * dt;
     depth += speed * dt;
     draw();
+    if (!calm() && Math.abs(goal - depth) < 0.001 && Math.abs(speed) < 0.001) rest();
   }
+  /** La boucle dort quand plus rien ne bouge et hors de l'écran. Le premier geste la relance. */
+  const rest = () => { cancelAnimationFrame(frame); frame = 0; };
   const run = () => {
-    cancelAnimationFrame(frame);
-    if (live && visible && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(step); }
+    if (frame || !live || !visible || document.hidden) return;
+    last = performance.now();
+    frame = requestAnimationFrame(step);
   };
+  onWake(run);
 
   root.append(canvas);
   measure();
@@ -62,14 +67,16 @@ export function mountStubborn(root: HTMLElement) {
   requestAnimationFrame(() => { canvas.dataset.ready = ''; });
   push.addEventListener('click', () => {
     goal = 0.22;
+    run();
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       goal = 1;
+      run();
       label.textContent = status.textContent = answers[tries++ % answers.length];
       timer = window.setTimeout(() => { label.textContent = 'Appuyez quand même'; }, 2200);
     }, live ? 420 : 0);
   });
   new ResizeObserver(measure).observe(root);
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(root);
-  document.addEventListener('visibilitychange', run);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; visible ? run() : rest(); }).observe(root);
+  document.addEventListener('visibilitychange', () => (document.hidden ? rest() : run()));
 }
