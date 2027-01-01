@@ -40,7 +40,7 @@ const fr = {
     wait: 'Café et Wi-Fi', waitText: 'Si vous attendez votre voiture',
     near: 'Paris 16e à 1\u00a0km', nearText: 'Issy-les-Moulineaux, Sèvres et Saint-Cloud à 3\u00a0km, Meudon à 5\u00a0km',
     way: 'Voir l’itinéraire',
-    map: 'Plan du quartier. L’atelier est rue Thiers, au nord de l’avenue Édouard Vaillant, entre les stations Marcel Sembat et Porte de Saint-Cloud',
+    map: 'Plan du quartier. L’atelier est rue Thiers, au nord de l’avenue Édouard Vaillant, entre les stations Marcel Sembat et Porte de Saint-Cloud. Dans un coin, sa façade et sa bannière noire Paris Car',
   },
   footer: {
     line: 'On espère vous revoir le\u00a0moins possible', services: 'Services', infos: 'Informations',
@@ -84,7 +84,7 @@ const en: typeof fr = {
     wait: 'Coffee and Wi-Fi', waitText: 'If you wait for your car',
     near: 'Paris 16 is 1\u00a0km away', nearText: 'Issy-les-Moulineaux, Sèvres and Saint-Cloud are 3\u00a0km away, Meudon 5\u00a0km',
     way: 'Get directions',
-    map: 'Street map. The workshop is on rue Thiers, north of avenue Édouard Vaillant, between the Marcel Sembat and Porte de Saint-Cloud stations',
+    map: 'Street map. The workshop is on rue Thiers, north of avenue Édouard Vaillant, between the Marcel Sembat and Porte de Saint-Cloud stations. In one corner, its front with the black Paris Car banner',
   },
   footer: {
     line: 'We hope to see you as little as\u00a0possible', services: 'On this page', infos: 'More',

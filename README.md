@@ -30,7 +30,7 @@ pnpm check      # vérifier les types
 | Ce que lisent les moteurs (données structurées) | `src/data/schema.ts` |
 | L'image de chaque service | `cover` dans `src/data/services.ts`, et trois cadrages dans `src/assets/services/` |
 | Les images à comparer, sur les pages carrosserie et rayures | `shots` dans `src/data/services.ts`, et `src/assets/services/` |
-| La façade et la salle de l'atelier | `src/assets/lieu/` |
+| La façade de l'atelier, dans le coin du plan | `src/assets/lieu/facade.jpg` |
 | Les réparations avant et après, et la place des cercles | `src/data/pairs.ts` et `src/assets/photos/` |
 | Le questionnaire des bosses, des chocs et des rayures | `src/data/checker.ts`, et `checker-en.ts` en anglais |
 | Celui du pare-brise | `src/data/glass.ts` |

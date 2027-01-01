@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Access from '../components/Access.astro';
-import Place from '../components/Place.astro';
 import Checker from '../components/Checker.astro';
 import Zone from '../components/Zone.astro';
 import { crumbs } from '../data/schema';
@@ -13,7 +12,6 @@ import { crumbs } from '../data/schema';
   data={[crumbs('Contact', '/contact/')]}
 >
   <div class="contact"><Access as="h1" /></div>
-  <Place />
   <Zone />
   <Checker heading="Une photo avant de venir ?" intro="Pour une bosse, une image de biais suffit souvent à préparer votre passage. Le message se remplit ici, vous l’envoyez depuis votre téléphone." />
 </Base>
