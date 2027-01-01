@@ -55,10 +55,11 @@ const more: { label: string; href: string; lang?: string }[] = lang === 'en'
   /* Les liens ont une marge pour le doigt, la liste remonte d'autant pour partir de la même ligne que l'adresse */
   @media (min-width: 600px) and (max-width: 899px) { .footer__col { grid-column: span 6; } .footer__col ul { margin-top: -8px; } }
   @media (min-width: 900px) {
+    /* Le fondu se mesure depuis le haut, comme les liens. En pourcentage, une ligne de plus en bas éclaircissait la tôle derrière eux. */
     .footer {
       padding-block: 136px 40px;
       background:
-        linear-gradient(180deg, rgb(2 20 43 / 0) 30%, var(--paint-deep) 66%),
+        linear-gradient(180deg, rgb(2 20 43 / 0) 224px, var(--paint-deep) 504px),
         linear-gradient(90deg, rgb(2 20 43 / 0.96) 34%, rgb(2 20 43 / 0.8) 48%, rgb(2 20 43 / 0.24) 66%, rgb(2 20 43 / 0) 80%),
         var(--tube) var(--from) 0 / var(--pitch) 100% repeat-x,
         var(--glow) var(--from) 0 / var(--pitch) 100% repeat-x,
