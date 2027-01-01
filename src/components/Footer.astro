@@ -1,8 +1,9 @@
 ---
 import { site } from '../data/site';
+import { allReal, photographed } from '../data/covers';
 import { services } from '../data/services';
 import { langOf, ui } from '../data/ui';
-const year = 2026;
+const year = new Date().getFullYear();
 const lang = langOf(Astro.url.pathname);
 const t = ui[lang].footer;
 const main = lang === 'en'
@@ -26,7 +27,7 @@ const more: { label: string; href: string; lang?: string }[] = lang === 'en'
     <nav class="footer__col" aria-label={t.infos}>
       <ul>{more.map((l) => <li><a href={l.href} lang={l.lang} hreflang={l.lang} rel={l.href.startsWith('http') ? 'noopener' : undefined}>{l.label}</a></li>)}</ul>
     </nav>
-    <p class="footer__end muted">© {year} {site.name}{!site.indexable && t.draft}</p>
+    <p class="footer__end muted">© {year} {site.name}{!site.indexable && t.draft}{lang === 'fr' && !allReal && `. Images des services générées par IA, sauf ${photographed}`}</p>
   </div>
 </footer>
 

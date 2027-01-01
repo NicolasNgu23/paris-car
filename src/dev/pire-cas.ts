@@ -23,7 +23,7 @@ const pireService: Service = {
   title: 'Pare-brise et calibrage', description: 'Essai',
   h1: 'Remplacement de pare-brise et calibrage des caméras d’aide à la conduite',
   lead: 'Le pare-brise est déposé, le cadre nettoyé, le joint refait, puis la caméra et les capteurs sont recalibrés à l’atelier avec le matériel du constructeur, sur toutes les marques, y compris les véhicules électriques et les utilitaires.',
-  cover: { file: 'pare-brise', alt: 'Essai', caption: 'La dépose d’un pare-brise chauffant et le calibrage de la caméra d’aide à la conduite', made: true },
+  cover: { file: 'pare-brise', alt: 'Essai', made: true },
   pair: 'portiere',
   explain: { title: 'La même portière arrière gauche, avant et après le redressage complet', text: 'Portière arrière gauche, sous la poignée et le long de l’arête, une déformation ondulée de presque trente centimètres causée par un caddie sur le parking d’un supermarché.' },
   photo: {
@@ -40,13 +40,13 @@ const pireService: Service = {
     { text: 'La franchise.' },
     { text: 'Un pare-brise fêlé avant la souscription du contrat, une vitre latérale teintée après coup ou un toit panoramique non déclaré à l’assureur.', href: '/carrosserie-peinture/', link: 'Lire les conditions générales de votre contrat d’assurance automobile tous risques' },
   ] },
-  chapters: [{ title: 'De la déclaration du sinistre à la remise des clés, en cinq étapes', band: 'bosse', items: [
+  chapters: [{ title: 'De la déclaration du sinistre à la remise des clés, en cinq étapes', items: [
     { title: 'Déclarez le bris de glace à votre assureur, sans attendre', text: 'Par téléphone, sur son application ou sur son site, avec votre numéro de contrat et la date du choc.' },
     { title: 'Rendez-vous', text: 'Le jour même.' },
     { title: 'On dépose, on nettoie, on recolle', text: 'Comptez le temps de séchage de la colle, donné par le fabricant, avant de reprendre la route.' },
     { title: 'Calibrage', text: 'Statique puis dynamique.' },
     { title: 'Clés', text: 'Oui.' },
-  ] }, { title: 'Et si l’expert passe avant la réparation, voici dans quel ordre s’y prendre', night: 'averse', items: [
+  ] }, { title: 'Et si l’expert passe avant la réparation, voici dans quel ordre s’y prendre', night: true, items: [
     { title: 'Prévenez l’atelier du jour et de l’heure de son passage', text: 'Il faut la voiture, la carte grise, le constat et une copie du contrat.' },
     { title: 'Oui', text: 'Non.' },
   ] }],
@@ -66,7 +66,7 @@ const pireService: Service = {
 
 const courtService: Service = {
   ...services[3], slug: 'clim', name: 'Clim', summary: 'Recharge.', h1: 'Clim', lead: 'Recharge.', list: 'Gaz',
-  yes: { items: ['Gaz'] }, chapters: [{ title: 'Étape', night: 'lignes', items: [{ title: 'Venez', text: 'Sans rendez-vous.' }] }],
+  yes: { items: ['Gaz'] }, chapters: [{ title: 'Étape', night: true, items: [{ title: 'Venez', text: 'Sans rendez-vous.' }] }],
   questions: [{ q: 'Prix ?', a: 'Au téléphone.' }],
 };
 

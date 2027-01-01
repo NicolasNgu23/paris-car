@@ -12,7 +12,7 @@ export const english: Service = {
     'Dents pushed out without repainting, hail, bodywork, windscreens and tyres at 57 rue Thiers, 1 km from Paris 16. Text us a photo, we speak English.',
   h1: 'Dent repair and car bodywork',
   lead: 'Dents pushed out without repainting, bodywork after an accident, tyres. One kilometre from Paris 16, and we speak English.',
-  cover: { file: 'bosse', alt: 'Blue bonnet under a striped lamp, the white and orange lines bend over a small dent', caption: 'A dent under the lamp' },
+  cover: { file: 'bosse', alt: 'Blue bonnet under a striped lamp, the white and orange lines bend over a small dent' },
   explain: { title: 'The same wing, before and\u00a0after', text: 'A small dent behind the fuel cap, under the same lamp.' },
   pair: 'aile-arriere',
   part: 'Rear wing',
@@ -35,7 +35,6 @@ export const english: Service = {
   chapters: [
     {
       title: 'How it works',
-      band: 'bosse',
       items: [
         { title: 'Send a photo', text: 'Taken at an angle, with a reflection in the panel. That is what shows how deep the dent is.' },
         { title: 'Get a quote', text: 'We tell you if the original paint can stay. The quote is free.' },
@@ -44,7 +43,7 @@ export const english: Service = {
     },
     {
       title: 'If your insurer is paying',
-      night: 'lignes',
+      night: true,
       items: [
         { title: 'Tell them quickly', text: 'Within 5 working days in most cases. For hail it can be as short as 4\u00a0days, so check your policy.' },
         { title: 'Choose your garage', text: 'French law leaves the choice to you, even if the insurer suggests another one. It is article L211‑5‑1 of the Insurance Code.' },

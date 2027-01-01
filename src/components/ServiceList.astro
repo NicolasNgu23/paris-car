@@ -3,31 +3,23 @@ import { getImage, Picture } from 'astro:assets';
 import { ArrowRight } from '@lucide/astro';
 import { services, type Service } from '../data/services';
 import { cover } from '../data/covers';
-import { ui } from '../data/ui';
 interface Props { heading?: string; items?: Service[]; /** Toute la largeur et sans image, en bas d'une page de service. */ wide?: boolean }
 const { heading = 'Ce qu’on fait au 57\u00a0rue\u00a0Thiers', items: list = services, wide = false } = Astro.props;
 // Une image par service. À la souris, celle de gauche change avec la ligne pointée. Au téléphone, chaque ligne porte la sienne.
-const { real, made } = ui.fr.page;
-const caption = (s: Service) => `${s.cover.caption}, ${s.cover.made ? made : real}`;
 const [first] = list;
 const swaps = wide ? {} : Object.fromEntries(await Promise.all(list.slice(1).map(async (s) => {
   const { src } = await getImage({ src: cover(s.cover.file, 'portrait'), format: 'webp', width: 880 });
-  return [s.slug, { src, caption: caption(s) }];
+  return [s.slug, src];
 })));
-// Sous la liste du téléphone, où les images n'ont pas de légende
-const shot = list.filter((s) => !s.cover.made).map((s, i) => (i ? s.menu[0].toLowerCase() + s.menu.slice(1) : s.menu));
-const names = [shot.slice(0, -1).join(', '), shot.at(-1)].filter(Boolean).join(' et ');
-const credit = !shot.length ? 'Les images sont des visuels générés.' : shot.length < list.length ? `${names}, photos de l’atelier. Les autres images sont des visuels générés.` : '';
 ---
 
 {list.length > 0 && (
 <section class:list={['services section', wide && 'section--near']} id={wide ? undefined : 'services'} aria-labelledby="services-titre">
   <div class="grid">
     {!wide && (
-      <figure class="services__photo" data-views={JSON.stringify(swaps)}>
+      <div class="services__photo" data-views={JSON.stringify(swaps)}>
         <Picture src={cover(first.cover.file, 'portrait')} formats={['avif', 'webp']} widths={[440, 660, 880]} quality={66} sizes="32vw" alt={first.cover.alt} loading="lazy" />
-        <figcaption class="medium" data-caption>{caption(first)}</figcaption>
-      </figure>
+      </div>
     )}
     <div class:list={['services__body', wide ? 'services__body--wide' : 'services__body--shots']}>
       <h2 class="t-title" id="services-titre">{heading}</h2>
@@ -43,7 +35,6 @@ const credit = !shot.length ? 'Les images sont des visuels générés.' : shot.l
           </li>
         ))}
       </ul>
-      {!wide && credit && <p class="services__credit t-small muted">{credit}</p>}
     </div>
   </div>
 </section>
@@ -53,7 +44,6 @@ const credit = !shot.length ? 'Les images sont des visuels générés.' : shot.l
   .services__photo { display: none; position: relative; isolation: isolate; border-radius: var(--radius); overflow: hidden; background: var(--paint-deep); }
   .services__photo :global(:is(picture, img)) { position: absolute; inset: 0; width: 100%; height: 100%; }
   .services__photo :global(img) { object-fit: cover; }
-  .services__photo figcaption { position: absolute; left: 12px; bottom: 12px; z-index: 1000; max-width: calc(100% - 24px); padding: 4px 12px; border-radius: var(--radius-in); background: var(--light); }
   /* L'image du service pointé glisse par-dessus, de gauche à droite, en même temps que sa ligne. Le script la fait avancer. */
   .services__photo :global(.view) { clip-path: inset(0 100% 0 0); }
   .services__body { grid-column: 1 / -1; }
@@ -96,11 +86,9 @@ const credit = !shot.length ? 'Les images sont des visuels générés.' : shot.l
     .services__body--shots :global(picture) { display: block; grid-area: 1 / 2 / -1; align-self: center; height: 104px; border-radius: var(--radius-in); overflow: hidden; background: var(--paint-deep); }
     .services__body--shots :global(.service__arrow) { display: none; }
     .service :global(.service__image) { width: 100%; height: 100%; object-fit: cover; }
-    .services__credit { margin-top: 16px; }
   }
 
   @media (min-width: 900px) {
-    .services__credit { display: none; }
     /* La liste est longue, la photo l'accompagne pendant qu'on la parcourt */
     .services__photo { display: block; position: sticky; top: calc(var(--header) + 24px); align-self: start; grid-column: 1 / span 4; height: min(640px, 100svh - var(--header) - 48px); }
     .services__body { grid-column: 5 / -1; }
@@ -134,9 +122,7 @@ const credit = !shot.length ? 'Les images sont des visuels générés.' : shot.l
 <script>
   const photo = document.querySelector<HTMLElement>('[data-views]');
   if (photo && matchMedia('(hover: hover) and (min-width: 900px)').matches) {
-    const views: Record<string, { src: string; caption: string }> = JSON.parse(photo.dataset.views!);
-    const caption = photo.querySelector<HTMLElement>('[data-caption]')!;
-    const first = caption.textContent!;
+    const views: Record<string, string> = JSON.parse(photo.dataset.views!);
     const images = new Map<string, HTMLImageElement>();
     // Les images ne se chargent que si la liste arrive à l'écran, et jamais au téléphone
     new IntersectionObserver((entries, seen) => {
@@ -150,7 +136,7 @@ const credit = !shot.length ? 'Les images sont des visuels générés.' : shot.l
       const base = photo.querySelector('img')!;
       const start = () => add('', base.currentSrc);
       if (base.complete && base.currentSrc) start(); else base.addEventListener('load', start, { once: true });
-      Object.entries(views).forEach(([slug, view]) => add(slug, view.src));
+      Object.entries(views).forEach(([slug, src]) => add(slug, src));
     }, { rootMargin: '200px' }).observe(photo);
     const live = document.documentElement.classList.contains('motion');
     let shown = '', under = '', layer = 0;
@@ -167,7 +153,6 @@ const credit = !shot.length ? 'Les images sont des visuels générés.' : shot.l
         sweep = img.animate({ clipPath: ['inset(0 100% 0 0)', 'inset(0)'] }, { duration: now || !live ? 0 : 250, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' });
       }
       [under, shown] = [shown, next];
-      caption.textContent = views[next]?.caption ?? first;
     };
     document.querySelectorAll<HTMLElement>('[data-service]').forEach((row) => {
       row.addEventListener('pointerenter', () => show(row.dataset.service!));

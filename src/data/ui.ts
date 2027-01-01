@@ -18,7 +18,7 @@ const fr = {
   page: {
     place: 'à\u00a0Boulogne-Billancourt', photo: 'Envoyer une photo', way: 'Voir l’itinéraire',
     rating: `${site.google.rating}/5 sur Google (${site.google.count.toLocaleString('fr-FR')} avis)`, ratingHref: '/#avis',
-    cases: 'Voir toutes les réalisations', real: 'photo de l’atelier', made: 'visuel généré',
+    cases: 'Voir toutes les réalisations',
   },
   pair: {
     before: 'Avant', after: 'Après',
@@ -62,7 +62,7 @@ const en: typeof fr = {
   page: {
     place: 'in\u00a0Boulogne-Billancourt', photo: 'Send a photo', way: 'Get directions',
     rating: `${site.google.rating.replace(',', '.')}/5 on Google (${site.google.count.toLocaleString('en-GB')} reviews)`, ratingHref: site.google.url,
-    cases: 'See all our repairs', real: 'photo from the workshop', made: 'generated image',
+    cases: 'See all our repairs',
   },
   pair: {
     before: 'Before', after: 'After',

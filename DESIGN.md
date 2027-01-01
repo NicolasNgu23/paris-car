@@ -72,15 +72,12 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
   - Un seul sujet, à bout de bras, qui remplit les deux tiers du cadre. Un défaut ou un geste. Fond anthracite et rangé, lumière blanche et froide, une touche d'ambre qui vient de la lampe. Ni marque, ni plaque, ni visage, ni texte lisible. Un pneu neuf garde le nom de sa marque, c'est une vraie photo.
   - Trois cadrages par image, portrait pour la liste à l'ordinateur, large pour le haut de la page, carré de 104 px au téléphone. Le sujet reste au centre des trois.
   - Même réglage de lumière pour toutes. Les couleurs chaudes sont calmées, les ombres tirent vers le bleu nuit.
-  - La légende dit d'où vient l'image, « photo de l'atelier » ou « visuel généré ». Au téléphone, une ligne sous la liste le dit pour toutes. Une image générée n'entre jamais dans les réalisations.
-- **Tôles dessinées.** Une image montre, un dessin explique. Sous l'image du haut, certaines pages ajoutent une tôle calculée avec le même rendu que l'accueil, pour faire comprendre ce qu'une photo ne dit pas. Le texte dit toujours que c'est un dessin.
-  - Grêle. La souris ou le doigt repousse les impacts, le bouton les efface tous. Une fois la tôle droite, un lien demande « Et la vôtre ? » et mène au questionnaire. Les impacts reviennent quand la tôle a quitté l'écran, jamais sous les yeux de celui qui lit. L'accueil fait pareil avec sa bosse.
-  - Peinture fendue. On déplace la lampe, la ligne se brise toujours au même endroit. Rien ne se redresse, il faut repeindre.
-  - Polissage. On fait glisser la limite entre la tôle ternie et la tôle polie. Les lignes sont droites des deux côtés, seul le voile change. La démonstration attend que la tôle soit à l'écran.
-  - Rayures. La même rayure à trois profondeurs, vernis, peinture, métal. Trois images fixes, sur les trois lignes de la page, chacune avec ce que sent l'ongle.
-  - Débosselage et retour de location n'ont pas de dessin à cet endroit. Une vraie réparation, avant et après, explique mieux.
-  - Page introuvable. La bosse remonte sous le doigt puis revient, comme le texte l'annonce.
-- **Bandes d'étapes.** Une tôle qui change de gauche à droite au-dessus de trois étapes. Bosse puis lignes droites pour le débosselage, peinture fendue puis apprêt puis teinte neuve pour la carrosserie, roue qui tremble puis qui tourne rond pour les pneus, rayures qui s'effacent pour les pare-chocs, fissure qui s'arrête pour les vitres. Le nettoyage n'en a pas, sa page montre déjà le polissage en grand. Une page ne porte jamais deux fois le même dessin.
+  - Pas de légende. Décrire sous une image ce que l'œil voit déjà sonne faux. La description reste dans le texte alternatif, pour qui ne voit pas l'image. Le pied de page et les mentions légales disent quelles images sont générées. Une image générée n'entre jamais dans les réalisations.
+- **Images à comparer** (`shots`). Sous l'image du haut, deux ou trois images prises du même endroit, où une seule chose change. Le visiteur y reconnaît sa voiture. La peinture a tenu ou elle est partie, la rayure s'arrête au vernis, à la peinture ou au métal.
+  - Le texte sous chaque image dit ce qu'on fait dans ce cas. Il ne dit jamais ce qu'on voit.
+  - Une page qui a une vraie réparation montre l'avant et l'après à la place. Une page que l'image du haut explique déjà n'ajoute rien.
+  - Au téléphone, deux images tiennent côte à côte. Trois passent en lignes, le texte à gauche, l'image de 136 px à droite, assez grande pour que la profondeur se voie.
+- **Pas de dessin dans les pages de service.** Onze tôles dessinées y ont expliqué la grêle, la peinture ou les étapes, puis elles sont parties. On ne comprenait pas ce qu'elles montraient. Une image qui demande une explication ne reste pas. Le dessin garde trois places, l'accueil, où l'on appuie sur la bosse, la page introuvable, où elle revient sous le doigt, et le pied de page.
 - **Nuit.** Une section bleue sur toute la largeur, une seule par page, pour ce qui presse ou ce qui rassure. L'ordre à suivre après la grêle, l'assurance, quand s'arrêter tout de suite, le jour de l'inspection.
 - **Boutons.** Un seul bouton plein par vue, les autres sont blancs. Au téléphone, c'est celui de la barre du bas, ceux de la page passent en blanc (`btn--page`). Icône Lucide de 16 px, trait de 1,5.
 - **Questionnaires.** Une même carte (`Tool`) et un même bloc de résultat (`Result`). Pour une bosse, un choc ou une rayure, trois questions et un plan de la voiture. Pour un impact, le pare-brise vu du siège. Pour le nettoyage et le retour de location, des cases à cocher. Toujours un premier avis et un message prêt à partir. En anglais, l'avis est en anglais et le message en français, avec une ligne qui demande une réponse en anglais. Au téléphone, un bouton ouvre les SMS. Quand l'avis dit d'appeler, c'est le numéro qui devient le bouton plein, dans le bloc comme dans la barre. À l'ordinateur, un QR code passe le message au téléphone, là où se trouve l'appareil photo. Rien n'est enregistré.
@@ -118,14 +115,13 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 | Question, ouverture puis fermeture | 250 puis 200 ms |
 | Cercle au marqueur, une fois par bosse | 500 ms |
 | Passage d'une page à l'autre | 400 ms |
-| Première démonstration du polissage | 1 s |
 
 - Une seule séquence liée au défilement, sur l'accueil. Le défilement reste celui du navigateur, la scène lisse elle-même son avancée. Lenis a été essayé puis retiré, il n'apportait rien.
 - À l'arrivée, les lignes sont droites, puis le choc les tord, et l'invitation à appuyer n'apparaît qu'ensuite. C'est la seule entrée de la page, rien d'autre ne bouge en même temps.
 - Le cercle se resserre quand on vise la bosse, un peu plus quand on appuie. Il ne disparaît jamais sous la souris.
 - D'une page à l'autre, une bande de lumière traverse l'écran, l'ancienne page devant elle, la nouvelle derrière. Les deux ne se superposent jamais. En revenant en arrière, elle repart dans l'autre sens.
 - Au repos, le reflet respire. Sans geste du visiteur pendant cinq secondes, tout ce qui bouge seul s'arrête, et repart au premier geste. C'est la règle d'accessibilité sur les mouvements automatiques, et la batterie y gagne.
-- Les tôles dessinées reprennent l'image fixe au pixel près avant de bouger. Au repos la lampe se balance d'un dixième d'intervalle, une image sur deux. Une image identique à la précédente n'est pas redessinée. Tout s'arrête hors de l'écran.
+- Une image du reflet identique à la précédente n'est pas redessinée. Tout s'arrête hors de l'écran.
 - Les pages sans tôle vivante restent immobiles au repos. C'est voulu, on vient y lire.
 - En mouvement réduit, plus rien ne se déplace, l'en-tête reste en place et la scène est fixe et complète. Les couleurs et les fondus restent, ils aident à suivre ce qui change.
 - Quand plus d'une image sur trois tarde, la définition du reflet baisse pour garder la fluidité (`pace.ts`).

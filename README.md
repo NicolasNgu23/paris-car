@@ -27,6 +27,7 @@ pnpm check      # vérifier les types
 | Les villes voisines et leur distance | `near` dans `src/data/site.ts` |
 | Ce que lisent les moteurs (données structurées) | `src/data/schema.ts` |
 | L'image de chaque service | `cover` dans `src/data/services.ts`, et trois cadrages dans `src/assets/services/` |
+| Les images à comparer, sur les pages carrosserie et rayures | `shots` dans `src/data/services.ts`, et `src/assets/services/` |
 | Les réparations avant et après, et la place des cercles | `src/data/pairs.ts` et `src/assets/photos/` |
 | Le questionnaire des bosses, des chocs et des rayures | `src/data/checker.ts`, et `checker-en.ts` en anglais |
 | Celui du pare-brise | `src/data/glass.ts` |
@@ -34,9 +35,8 @@ pnpm check      # vérifier les types
 | Le QR code des questionnaires, sans dépendance | `src/lib/qr.ts` |
 | Couleurs, espacements, polices | `src/styles/tokens.css` |
 | Le reflet de l'accueil | `src/scripts/reflection.ts` (dessin) et `src/scripts/scene.ts` (mouvement) |
-| Les tôles des pages grêle et carrosserie | `src/scripts/panel.ts` |
 | La bosse de la page introuvable | `src/scripts/stubborn.ts` |
-| Au bout de combien de temps les tôles se posent | `src/scripts/calm.ts` |
+| Au bout de combien de temps le reflet se pose | `src/scripts/calm.ts` |
 | La fluidité sur un appareil lent | `src/scripts/pace.ts` |
 
 Le produit est décrit dans `PRODUCT.md`, l'identité visuelle dans `DESIGN.md`.
@@ -50,7 +50,7 @@ Vercel Web Analytics, sans cookie et sans dépendance ajoutée. Elle ne tourne q
 1. Faire relire les textes et les faits par l'atelier.
 2. Compléter `legal` dans `src/data/site.ts` (email, médiateur). Tant qu'il en manque un, la construction refuse `indexable: true`.
 3. Demander leur accord aux clients cités dans `google.quotes`, en répondant à leur avis sur Google. Google l'exige pour reprendre un avis sur un site. Relire la note, le nombre d'avis et leur date le jour même, et ajouter le logo officiel de Google.
-4. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les visuels générés par de vraies photos dès que l'atelier en a de ces travaux, et retirer `made` de leur ligne, la légende suit.
+4. Remplacer les photos par les originaux en pleine définition, sous les mêmes noms. Remplacer les visuels générés par de vraies photos dès que l'atelier en a de ces travaux, et retirer `made` de leur ligne, le pied de page et les mentions légales suivent. Tant qu'il en reste, vérifier que la mention en pied de page suffit. Depuis le 2 août 2026, le règlement européen sur l'IA demande une mention claire quand une image peut passer pour une vraie photo.
 5. Passer `indexable` à `true`.
 6. Dans Vercel, ajouter `paris-car.com` au projet et y renvoyer `www.paris-car.com`, puis changer les DNS chez le vendeur du domaine. Vercel passe tout seul de `http` à `https`. L'ancienne page `/mentionslgales` renvoie déjà vers la nouvelle, comme les deux pages de service qui ont été partagées en deux (`vercel.json`).
 7. Déclarer le site dans Google Search Console et y envoyer `sitemap-index.xml`.
@@ -65,4 +65,4 @@ Le repo est relié au projet `paris-car` sur Vercel. Chaque envoi sur `main` met
 
 ## Licences
 
-Photos, Carrosserie Paris Car, tous droits réservés. Sept images de service sont générées (`made: true` dans `src/data/services.ts`) et signalées comme telles sur le site. Plan, BD TOPO de l'IGN, Licence Ouverte 2.0. Police Mona Sans, SIL OFL 1.1 (texte dans `public/fonts`). Icônes Lucide, ISC. GSAP, licence standard de GreenSock.
+Photos, Carrosserie Paris Car, tous droits réservés. Douze images sont générées, sept images de service (`made: true` dans `src/data/services.ts`) et les cinq images à comparer (`shots`). Le pied de page et les mentions légales le disent. Plan, BD TOPO de l'IGN, Licence Ouverte 2.0. Police Mona Sans, SIL OFL 1.1 (texte dans `public/fonts`). Icônes Lucide, ISC. GSAP, licence standard de GreenSock.

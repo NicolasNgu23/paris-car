@@ -22,6 +22,6 @@ Direct, chaleureux, un peu complice. Phrases courtes, vouvoiement, mots de tous 
 
 ## Principes
 
-- La preuve avant le discours. Les vraies photos de l'atelier portent la preuve. Une image générée illustre un service, elle le dit, et ne passe jamais pour une réalisation.
+- La preuve avant le discours. Les vraies photos de l'atelier portent la preuve. Une image générée illustre un service, le site le dit, et elle ne passe jamais pour une réalisation.
 - Partir du dégât, pas du catalogue. Une page par besoin, neuf en tout, plus une page en anglais pour l'ouest de Paris.
 - Rien de ce que le client saisit n'est enregistré, le message part de son téléphone. Les visites sont comptées sans cookie, et chacun peut le refuser.
