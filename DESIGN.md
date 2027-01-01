@@ -49,7 +49,7 @@ Mona Sans variable, une seule famille, deux largeurs. Large (112 à 116 %) pour 
 | `t-heading` | 24/32 | chapeaux, étapes, noms des services, textes sur fond sombre, questions à l'ordinateur |
 | `t-title` | 36/40 | titres de section |
 | `t-display` | 36 à 81 | titres de page. De 36 à 54 pour une grande section et la note sur Google |
-| `t-hero` | 38 à 192 | accueil sur une ligne d'une marge à l'autre, 404 |
+| `t-hero` | 38 à 144 | accueil, la première ligne va d'une marge à l'autre, 404 |
 
 Deux styles par bloc au plus. Une troisième nuance passe par la graisse ou la couleur. Un titre se coupe en lignes équilibrées, et ce qui se lit d'un bloc, une adresse ou « à la teinte », reste collé par des espaces insécables. Avant le chargement de la police, deux replis calés sur ses mesures coupent les titres aux mêmes endroits, rien ne saute.
 
@@ -58,6 +58,8 @@ Deux styles par bloc au plus. Une troisième nuance passe par la graisse ou la c
 12 colonnes, marge de 16 px sur téléphone et 40 px au-delà. Le texte ne commence que sur trois lignes, colonnes 1, 5 et 9. La partie avis fait exception, son titre, sa note et son lien sont centrés, mais ses trois cartes suivent ces colonnes. Une grille imbriquée garde la gouttière de la page, sinon le texte se décale de quelques pixels. Les bandes de lumière du fond suivent la même grille, deux colonnes par bande, et se prolongent dans le panneau. Tous les espacements sont des multiples de 4.
 
 Entre deux sections, 128 px sur téléphone et 192 px au-delà. Les pages de service sont plus serrées, 96 et 128 px.
+
+Le titre de l'accueil nomme le métier, « Débosselage et carrosserie, on s'en occupe », et la ligne dessous donne le reste, chaque mot menant à sa page. C'est l'ordre de la bannière de l'atelier. « La bosse part, la peinture reste » disait mieux le savoir-faire mais laissait croire à un seul service.
 
 À l'accueil, les neuf services viennent juste après la scène. Qui vient pour un pneu ou un pare-brise ne le voit pas dans la bosse, il doit l'apprendre avant de repartir. Suivent les avant/après, les prix, l'outil, le lieu, les avis, l'assurance et le plan.
 

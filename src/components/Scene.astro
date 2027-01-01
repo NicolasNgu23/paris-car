@@ -24,8 +24,8 @@ const steps = [
 
     <div class="scene__intro grid" data-intro>
       <h1 id="titre">
-        <span class="t-hero">La bosse part, la&nbsp;peinture reste</span>
-        <span class="scene__what t-heading">Débosselage sans peinture et&nbsp;carrosserie à&nbsp;Boulogne-Billancourt</span>
+        <span class="t-hero">Débosselage et&nbsp;carrosserie, <span class="scene__turn">on&nbsp;s’en&nbsp;occupe</span></span>
+        <span class="scene__what t-heading">Et aussi <a class="link" href="/grele/">grêle</a>, <a class="link" href="/rayures-pare-chocs/">rayures</a>, <a class="link" href="/pare-brise/">vitres</a>, <a class="link" href="/pneus/">pneus</a>, <a class="link" href="/entretien/">entretien</a> et&nbsp;<a class="link" href="/nettoyage/">nettoyage</a>, à&nbsp;Boulogne&#8209;Billancourt</span>
       </h1>
       <div class="scene__cta">
         <a class="btn" href="#photo"><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a>
@@ -71,7 +71,10 @@ const steps = [
   .scene__stage { position: relative; display: flex; flex-direction: column; padding-top: var(--header); }
   .scene__intro { order: -1; position: relative; z-index: 1; padding-block: 16px 20px; row-gap: 16px; }
   .scene__intro h1 { grid-column: 1 / -1; grid-row: span 2; display: grid; grid-template: subgrid / subgrid; font-weight: inherit; }
-  .scene__intro .t-hero { grid-column: 1 / -1; }
+  /* Trois lignes au téléphone, deux au-delà. « on s'en occupe » a toujours la sienne. */
+  .scene__intro .t-hero { grid-column: 1 / -1; font-size: min((100cqw - 32px) / 7.6, 3.25rem); }
+  .scene__turn { display: block; }
+  @media (min-width: 600px) { .scene__intro .t-hero { font-size: calc((100cqw - 32px) / 13.3); white-space: nowrap; } }
   .scene__what { grid-column: 1 / -1; }
   .scene__cta { display: none; }
   .scene__facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
@@ -106,8 +109,8 @@ const steps = [
   @media (max-width: 339px) { .scene__facts [href='#venir'] { display: none; } }
   @media (min-width: 900px) {
     .scene__intro { padding-block: 32px 40px; row-gap: 32px; align-items: start; }
-    /* Le titre tient sur une ligne, d'une marge à l'autre. Tout ce qu'il ne prend pas en hauteur revient à la tôle. */
-    .scene__intro .t-hero { font-size: min((100cqw - 2 * var(--margin)) / 14.49, 12rem); white-space: nowrap; }
+    /* La première ligne va d'une marge à l'autre, comme la tôle dessous. Dans une fenêtre basse, le titre se réduit pour lui laisser sa place. */
+    .scene__intro .t-hero { font-size: min((100cqw - 2 * var(--margin)) / 13.3, 13svh, 9rem); }
     .scene__what { grid-column: 1 / span 4; }
     .scene__cta { grid-area: 2 / 5 / auto / span 4; display: flex; flex-wrap: wrap; gap: 8px; }
     .scene__facts { grid-area: 2 / 9 / auto / span 4; }

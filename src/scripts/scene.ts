@@ -25,6 +25,7 @@ export function mountScene(scene: HTMLElement) {
   const status = $<HTMLElement>('[data-push-status]');
   const next = scene.querySelector<HTMLAnchorElement>('[data-push-next]');
   const steps = [...scene.querySelectorAll<HTMLElement>('[data-step]')];
+  const actions = document.querySelector<HTMLElement>('.bar');
 
   const reflection = createReflection(canvas);
   if (!reflection) {
@@ -59,7 +60,7 @@ export function mountScene(scene: HTMLElement) {
     h = box.height;
     left = live ? 0 : box.left;
     margin = css('--margin');
-    bar = css('--bar');
+    bar = actions?.offsetHeight ?? 0; // mesurée, elle suit la taille de texte du visiteur et disparaît sur ordinateur
     const gutter = css('--gutter');
     pitch = (stage.clientWidth - 2 * margin + gutter) / css('--bands');
     origin = margin - gutter / 2 + pitch / 2 - left;
@@ -218,14 +219,15 @@ export function mountScene(scene: HTMLElement) {
   stage.addEventListener('pointerleave', () => { pointer.inside = false; });
 
   // Le texte aussi, l'horaire se raccourcit une fois l'heure connue et la tôle remonte d'autant
-  const fit = () => { measure(); run(visible); };
+  // Mesurer efface la tôle. On la redessine dans la même image, sinon elle clignote.
+  const fit = () => { measure(); frame(0); run(visible); };
   const sizes = new ResizeObserver(fit);
   [stage, intro].forEach((el) => sizes.observe(el));
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(visible); }).observe(scene);
   document.fonts?.ready.then(fit);
 
   // Sur un appareil lent, on baisse la définition du reflet plutôt que la fluidité, en trois crans au plus
-  const watch = pace(() => { if (quality > 0.5) { quality *= 0.75; measure(); } });
+  const watch = pace(() => { if (quality > 0.5) { quality *= 0.75; measure(); frame(0); } });
 
   let ready = false;
   function tick(_: number, delta: number) {
