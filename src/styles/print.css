@@ -1,0 +1,84 @@
+/* Sur papier, ce qu'on garde dans la boîte à gants. L'adresse, les horaires, les prix, les réponses. Ni menu, ni bouton, ni questionnaire.
+   Chaque composant a ses propres styles, plus précis que ceux-ci, d'où les `!important`. */
+@media print {
+  @page { margin: 14mm; }
+
+  :root { --steel: #000; --muted: #333; --hairline: #bbb; --header: 0px; --bar: 0px; --lift: none; --ring: none; --margin: 0px; --rule: #000; }
+  html { font-size: 14px; background: none; }
+  .page { padding: 0; }
+
+  .page__light, .skip, .bar, .menu, .crumbs.grid, .nav, .all, .header__menu, .header__call,
+  .scene__panel, .scene__veil, .scene__cta, .push, .push__next, .marker,
+  .services__photo, .service picture, .service__arrow, .services:has(.services__body--wide), .pairs, .tool, .refuse,
+  .top__visual, .top__cta, .shots picture, .quote, .question__link, .questions__other,
+  .reviews__foot, .map__go, .footer__line, .footer nav, .btn,
+  body:has(.access) .footer__col { display: none !important; } /* l'adresse est déjà juste au-dessus */
+
+  /* Une colonne, dans l'ordre. Un titre ne reste jamais seul en bas d'une feuille. */
+  .grid:not(.crumbs) { display: block !important; padding-inline: 0 !important; }
+  .section { padding-block: 16px !important; }
+  h1, h2, h3, .prices__rule, .score { break-after: avoid; }
+  li, figure, blockquote, .question, .map, .access__text, .case, .tyre__photo, .footer { break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+
+  /* En tête, le nom de l'atelier */
+  .header { position: static !important; translate: none !important; background: none !important; }
+  .header__grid { height: auto !important; padding-bottom: 12px; border-bottom: 1px solid #000; }
+
+  /* L'accueil ouvre sur son titre, puis les trois étapes, à plat */
+  .scene { height: auto !important; margin: 0 !important; }
+  .scene__stage { display: block !important; position: static !important; height: auto !important; min-height: 0 !important; padding: 0 !important; overflow: visible !important; }
+  .scene__intro { visibility: visible !important; transform: none !important; padding-block: 16px !important; }
+  .scene__what, .scene__facts { margin-top: 8px; }
+  .scene__steps { position: static !important; padding: 0 !important; color: #000 !important; }
+  .scene__steps ol { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 16px !important; }
+  .scene__steps li { grid-area: auto !important; align-self: start !important; opacity: 1 !important; translate: none !important; }
+  .scene__steps .t-prose { color: var(--muted) !important; }
+  .t-hero, .t-display { font-size: 2rem !important; line-height: 1.15 !important; white-space: normal !important; }
+  .t-title { font-size: 1.5rem !important; line-height: 1.2 !important; }
+
+  /* Encre noire, sans fond. Les sections bleues redeviennent du texte. */
+  .insurance, .steps--night, .footer { padding-block: 16px !important; margin: 0 !important; background: none !important; color: #000 !important; }
+  .insurance h2 { margin-bottom: 8px !important; }
+  .insurance p, .steps--night .t-prose, .steps--night .steps__rank, .footer .muted { color: var(--muted) !important; }
+  .service, .service__text { color: inherit !important; }
+  .service { padding-block: 8px !important; min-height: 0 !important; border-bottom: 1px solid var(--hairline); }
+  .prices__card, .score, .review, .questions__list { margin-inline: 0 !important; padding: 0 !important; box-shadow: none !important; }
+  .prices__card li { padding-block: 8px !important; }
+  .review__stars { fill: #000 !important; }
+  .review__initial { display: none !important; }
+  .link { background: none !important; text-decoration: underline; text-decoration-thickness: 0.5px; text-underline-offset: 0.2em; }
+
+  /* Les horaires, et non l'état du moment */
+  [data-hours] { font-size: 0; line-height: 0; }
+  [data-hours]::after { content: attr(data-hours); font-size: 1rem; line-height: 1.5rem; }
+  .status::before { display: none; }
+
+  /* Ce qui se fait glisser à l'écran se lit à la suite */
+  .reviews__list { display: grid !important; gap: 24px !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; margin: 16px 0 0 !important; padding: 0 !important; overflow: visible !important; }
+  .reviews__list li { min-width: 0; }
+
+  /* Toutes les réponses, même celles qui sont repliées à l'écran */
+  .question::details-content { display: block !important; content-visibility: visible !important; opacity: 1 !important; }
+  .question summary svg { display: none; }
+  .question summary, .question__fold p { min-height: 0 !important; padding: 0 !important; }
+  .question { padding-block: 8px; border-bottom: 1px solid var(--hairline); }
+
+  /* Le plan garde ses couleurs, sans elles les repères disparaissent. Recadré pour que l'atelier et le métro tiennent tous les deux.
+     Le numéro du bouton reste, en texte. */
+  .map { height: 272px !important; min-height: 0 !important; margin-top: 12px !important; border: 1px solid var(--hairline); break-before: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .map__plane { left: 0 !important; top: -76px !important; width: 100% !important; }
+  .access__cta .btn[href^='tel:'] { display: inline !important; padding: 0; background: none; color: #000; font-size: 1.5rem; }
+  .access__text ul { margin-block: 12px 8px !important; gap: 8px 24px !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zone ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; margin-top: 8px !important; }
+
+  .top, .intro, .legal { padding-block: 16px 0 !important; }
+  .list__body li { padding-block: 6px !important; }
+  .tyre__photo { width: 340px; margin-top: 12px !important; }
+  .legal section { margin-top: 16px; }
+  .case__photos { --photos-height: 300px !important; --photos-ratio: auto !important; }
+
+  .footer { margin-top: 12px !important; padding-block: 12px 0 !important; border-top: 1px solid #000; }
+  .footer__col { margin-bottom: 8px !important; }
+  .footer__end { margin: 0 !important; font-size: 0.8125rem; line-height: 1.25rem; }
+}

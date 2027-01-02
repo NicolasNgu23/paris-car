@@ -3,13 +3,12 @@ import Base from '../layouts/Base.astro';
 import Access from '../components/Access.astro';
 import Checker from '../components/Checker.astro';
 import Zone from '../components/Zone.astro';
-import { crumbs } from '../data/schema';
 ---
 <Base
   title="Contact, 57 rue Thiers à Boulogne-Billancourt | Paris Car"
   description="Carrosserie Paris Car, 57 rue Thiers, 92100 Boulogne-Billancourt. 07 67 38 88 88, du lundi au vendredi de 8 h 30 à 19 h 30. Métro Marcel Sembat, ligne 9."
   photoTarget="#photo"
-  data={[crumbs('Contact', '/contact/')]}
+  trail={[{ label: 'Contact' }]}
 >
   <div class="contact"><Access as="h1" /></div>
   <Zone />

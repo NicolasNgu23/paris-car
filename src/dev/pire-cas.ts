@@ -2,7 +2,7 @@
 // Aucune limite de longueur n'existe dans ce site écrit à la main, ces valeurs restent donc plausibles.
 import { pairs, type Pair } from '../data/pairs';
 import { services, type Service } from '../data/services';
-import { site, type Price } from '../data/site';
+import { site, type Person, type Price } from '../data/site';
 
 export type Cas = 'demo' | 'pire' | 'vide' | 'un' | 'beaucoup';
 export const cas: { id: Cas; label: string }[] = [
@@ -77,8 +77,8 @@ const pirePairs: Pair[] = [
 ];
 
 const google = site.google;
-export const jeux: Record<Cas, { services: Service[]; page?: Service; pairs: Pair[]; prices: Price[]; google: Parameters<typeof import('../components/Reviews.astro').default>[0]['google'] }> = {
-  demo: { services, page: services[0], pairs, prices: [...site.prices], google },
+export const jeux: Record<Cas, { services: Service[]; page?: Service; pairs: Pair[]; prices: Price[]; team: Person[]; google: Parameters<typeof import('../components/Reviews.astro').default>[0]['google'] }> = {
+  demo: { services, page: services[0], pairs, prices: [...site.prices], team: site.team, google },
   pire: {
     services: [pireService, courtService, ...services.slice(0, 2), { ...services[2], name: 'Anticorrosion/désoxydation/électrozingage' }],
     page: pireService, pairs: pirePairs,
@@ -86,18 +86,24 @@ export const jeux: Record<Cas, { services: Service[]; page?: Service; pairs: Pai
       { service: 'grele', name: 'Une remise en peinture complète de la carrosserie', from: 12800, varies: 'Selon la teinte, le nombre d’éléments à démonter, l’état de la tôle sous la peinture, la présence de capteurs derrière les pare-chocs et le délai demandé par l’assureur.' },
       { service: 'pneus', name: 'Anticorrosion/désoxydation/électrozingage', from: 5, varies: 'Oui.' },
     ],
+    team: [
+      { id: 'long', name: 'Aleksandra Wiśniewska-Kowalczyk', role: 'Cheffe d’atelier, débosseleuse et responsable des dossiers d’assurance', since: 1998, quote: 'sneaker', words: 'Aleksandra a pris le temps de tout m’expliquer, elle a appelé l’assurance à ma place, elle m’a prêté une voiture pendant une semaine et elle m’a rendu la mienne lavée, aspirée et sans la moindre trace.' },
+      { id: 'court', name: 'Jo', role: 'Apprenti', quote: 'maryna', words: 'Top' },
+      { id: 'trois', name: 'Jean-Baptiste', role: 'Peintre', quote: 'william', words: 'La teinte est parfaite.' },
+    ],
     google: { ...google, rating: '4,95', count: 12841, quotes: [
       { id: 'long', text: 'J’avais une bosse énorme sur la portière conducteur, vraiment pas belle du tout, et trois garages m’avaient dit qu’il fallait changer la porte entière et tout repeindre', author: 'Marie-Christine de La Rochefoucauld-Montbel', about: 'une portière avant et une aile arrière enfoncées par un caddie', date: 'septembre 2026' },
       { id: 'court', text: 'Top', author: 'Jo', about: 'une bosse', date: 'mai 2025' },
       { id: 'insecable', text: 'Anticorrosion/désoxydation/électrozingage impeccables', author: 'Aleksandra Wiśniewska-Kowalczyk', about: 'un bas de caisse', date: 'août 2026' },
     ] },
   },
-  vide: { services: [], pairs: [], prices: [], google: { ...google, quotes: [] } },
-  un: { services: [courtService], page: courtService, pairs: pairs.slice(0, 1), prices: site.prices.slice(0, 1), google: { ...google, rating: '5', count: 1, replies: 0, quotes: google.quotes.slice(0, 1) } },
+  vide: { services: [], pairs: [], prices: [], team: [], google: { ...google, quotes: [] } },
+  un: { services: [courtService], page: courtService, pairs: pairs.slice(0, 1), prices: site.prices.slice(0, 1), team: site.team.slice(0, 1), google: { ...google, rating: '5', count: 1, replies: 0, quotes: google.quotes.slice(0, 1) } },
   beaucoup: {
     services: Array.from({ length: 24 }, (_, i) => ({ ...services[i % services.length], slug: `${services[i % services.length].slug}-${i}` })),
     pairs: Array.from({ length: 24 }, (_, i) => pairs[i % 6]),
     prices: Array.from({ length: 12 }, (_, i) => site.prices[i % site.prices.length]),
+    team: Array.from({ length: 7 }, (_, i) => site.team[i % site.team.length]),
     google: { ...google, count: 1284, quotes: Array.from({ length: 8 }, (_, i) => google.quotes[i % google.quotes.length]) },
   },
 };

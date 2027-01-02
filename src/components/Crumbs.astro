@@ -1,0 +1,31 @@
+---
+// Le fil d'Ariane. Les moteurs lisent le même, fabriqué dans schema.ts à partir des mêmes étapes.
+import { ChevronRight } from '@lucide/astro';
+import type { Step } from '../data/schema';
+interface Props { trail: Step[] }
+const { trail } = Astro.props;
+const last = trail.length - 1;
+---
+<nav class="crumbs grid" aria-label="Fil d’Ariane">
+  <ol class="t-small muted">
+    {trail.map((step, i) => (
+      <li>{i > 0 && <ChevronRight size={16} stroke-width={1.5} aria-hidden="true" />}{i < last ? <a href={step.href}>{step.label}</a> : <span aria-current="page">{step.label}</span>}</li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .crumbs { padding-top: 8px; }
+  ol { grid-column: 1 / -1; display: flex; flex-wrap: wrap; }
+  li { display: flex; align-items: center; }
+  li :global(svg) { margin-inline: 2px; }
+  a { padding-block: 4px; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.25em; text-decoration-thickness: 1px; transition: color 150ms ease, text-decoration-color 150ms ease; }
+  span { padding-block: 4px; color: var(--steel); }
+  /* La page garde son titre à peu près où il était */
+  .crumbs + :global(main) { margin-top: -8px; }
+  @media (min-width: 900px) {
+    .crumbs { padding-top: 16px; }
+    .crumbs + :global(main) { margin-top: -20px; }
+  }
+  @media (hover: hover) and (pointer: fine) { a:hover { color: var(--steel); text-decoration-color: currentColor; } }
+</style>

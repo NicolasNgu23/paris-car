@@ -4,19 +4,19 @@ import { site } from '../data/site';
 import { photographed } from '../data/covers';
 const { legal } = site;
 // Ce qui manque ne s'affiche pas, mais empêche d'ouvrir le site aux moteurs
-const missing = [!legal.email && 'l’email', !legal.host && 'l’hébergeur', !legal.mediator && 'le médiateur'].filter(Boolean).join(', ');
+const missing = [!legal.host && 'l’hébergeur', !legal.mediator && 'le médiateur'].filter(Boolean).join(', ');
 if (missing) {
   const text = `Mentions légales incomplètes, il manque ${missing}. À renseigner dans src/data/site.ts avant la mise en ligne.`;
   if (site.indexable) throw new Error(text);
   console.warn(text);
 }
 ---
-<Base title="Mentions légales | Carrosserie Paris Car" description="Éditeur, hébergeur et données personnelles du site de Carrosserie Paris Car." noindex photoTarget="/#photo">
+<Base title="Mentions légales | Carrosserie Paris Car" description="Éditeur, hébergeur et données personnelles du site de Carrosserie Paris Car." noindex photoTarget="/#photo" trail={[{ label: 'Mentions légales' }]}>
   <article class="grid legal">
     <h1 class="t-display">Mentions légales</h1>
     <section>
       <h2 class="t-heading">Éditeur</h2>
-      <p class="t-prose">{site.name}, {legal.form}<br />{site.address.street}, {site.address.postalCode} {site.address.city}<br />SIREN {legal.siren}, {legal.rcs}<br />TVA {legal.vat}<br />Téléphone <a class="link" href={site.phone.href}>{site.phone.label}</a>{legal.email && <><br />Email <a class="link" href={`mailto:${legal.email}`}>{legal.email}</a></>}</p>
+      <p class="t-prose">{site.name}, {legal.form}<br />{site.address.street}, {site.address.postalCode} {site.address.city}<br />SIREN {legal.siren}, {legal.rcs}<br />TVA {legal.vat}<br />Téléphone <a class="link" href={site.phone.href}>{site.phone.label}</a><br />E‑mail <a class="link" href={site.email.href}>{site.email.label}</a></p>
       <p class="t-prose">Directeur de la publication, {legal.director}.</p>
     </section>
     {legal.host && (
@@ -28,9 +28,9 @@ if (missing) {
     <section>
       <h2 class="t-heading">Vos données</h2>
       <p class="t-prose">Ce site ne dépose aucun cookie et n’enregistre rien de ce que vous saisissez. Le message sur votre voiture part de votre propre téléphone. L’atelier s’en sert pour vous répondre et établir un devis.</p>
-      <p class="t-prose">Il compte les pages vues, les appels, les SMS et les itinéraires demandés, pour savoir ce qui sert. La mesure est faite par Vercel, notre hébergeur, aux États-Unis. Il reçoit la page, le site d’où vous venez, la ville approximative, l’appareil et le navigateur. Votre visite porte un code calculé pour l’occasion, effacé au bout de 24&nbsp;heures. Il ne permet ni de vous reconnaître, ni de vous suivre ailleurs.</p>
+      <p class="t-prose">Il compte les pages vues, les appels, les SMS, les e‑mails et les itinéraires demandés, pour savoir ce qui sert. La mesure est faite par Vercel, notre hébergeur, aux États-Unis. Il reçoit la page, le site d’où vous venez, la ville approximative, l’appareil et le navigateur. Votre visite porte un code calculé pour l’occasion, effacé au bout de 24&nbsp;heures. Il ne permet ni de vous reconnaître, ni de vous suivre ailleurs.</p>
       <p class="refuse" data-refuse hidden><button class="btn btn--quiet btn--small" type="button">Ne pas compter mes visites</button> <span class="muted" role="status"></span></p>
-      <p class="t-prose">Pour consulter ou faire effacer les informations vous concernant, écrivez à l’atelier, à l’adresse ci-dessus. Vous pouvez aussi saisir la <a class="link" href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
+      <p class="t-prose">Pour consulter ou faire effacer les informations vous concernant, écrivez à <a class="link" href={site.email.href}>{site.email.label}</a>, ou par courrier à l’adresse ci-dessus. Vous pouvez aussi saisir la <a class="link" href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
     </section>
     <section id="pieces">
       <h2 class="t-heading">Pièces issues de&nbsp;l’économie circulaire</h2>

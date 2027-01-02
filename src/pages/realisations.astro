@@ -2,14 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Checker from '../components/Checker.astro';
 import PairPhotos from '../components/PairPhotos.astro';
-import { crumbs } from '../data/schema';
 import { pairs } from '../data/pairs';
 ---
 <Base
   title="Réalisations avant et après, débosselage à Boulogne | Paris Car"
   description="Aile, capot, portière. Des bosses reprises sans peinture à l’atelier de Boulogne-Billancourt, photographiées avant et après sous la même lampe."
   photoTarget="#photo"
-  data={[crumbs('Réalisations', '/realisations/')]}
+  trail={[{ label: 'Réalisations' }]}
 >
   <section class="intro" aria-labelledby="titre">
     <div class="grid">

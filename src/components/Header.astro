@@ -76,7 +76,7 @@ const links = lang === 'en'
     </ul>
   </nav>
   <p class="menu__foot">
-    <a class="medium" href={site.phone.href}>{words.phone}</a><br />
+    <a class="medium" href={site.phone.href}>{words.phone}</a> <a class="medium" href={site.email.href}>{site.email.label}</a><br />
     <span class="muted">{words.hours}</span>
   </p>
 </dialog>
@@ -241,7 +241,7 @@ const links = lang === 'en'
   .menu__more a { display: flex; align-items: center; min-height: 44px; font-weight: 500; }
   .menu__services li a { display: flex; align-items: center; min-height: 40px; padding: 4px 16px; }
   .menu__foot { padding: 12px 16px 16px; }
-  .menu__foot a { display: inline-block; padding-block: 4px; }
+  .menu__foot a { display: inline-block; margin-right: 12px; padding-block: 4px; }
   @media (hover: hover) and (pointer: fine) {
     .menu li a:hover, .all a:hover { background: var(--lamp); }
   }

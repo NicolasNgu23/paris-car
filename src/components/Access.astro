@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import { CircleLetterP, Clock, Coffee, Milestone, TrainFront } from '@lucide/astro';
+import { CircleLetterP, Clock, Coffee, Mail, Milestone, TrainFront } from '@lucide/astro';
 import StreetMap from './StreetMap.astro';
 import front from '../assets/lieu/facade.jpg';
 import { site } from '../data/site';
@@ -22,7 +22,8 @@ const rows = [
     <Title class="access__title t-display" id="venir-titre">57 rue Thiers, <span class="access__place">{t.place}</span></Title>
     <div class="access__text">
       <ul>
-        <li><Clock size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium" data-status>{words.hours}</span><br /><span class="muted">{t.hours}</span></p></li>
+        <li><Clock size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium" data-status>{t.open}</span><br /><span class="muted">{t.hours}</span></p></li>
+        <li><Mail size={16} stroke-width={1.5} aria-hidden="true" /><p><a class="link medium" href={site.email.href}>{site.email.label}</a><br /><span class="muted">{t.mailText}</span></p></li>
         {rows.map(({ icon: Icon, title, text }) => <li><Icon size={16} stroke-width={1.5} aria-hidden="true" /><p><span class="medium">{title}</span><br /><span class="muted">{text}</span></p></li>)}
       </ul>
       <div class="access__cta">
@@ -65,8 +66,8 @@ const rows = [
   .map__stop i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--steel); color: var(--light); font-style: normal; font-size: 0.75rem; line-height: 1.25rem; font-weight: 600; box-shadow: 0 0 0 3px var(--light); }
   .map__stop b { font-weight: 500; background: var(--light); padding-inline: 4px; border-radius: 4px; }
   .map__stop--left { flex-direction: row-reverse; translate: calc(-100% + 10px) -50%; }
-  /* La seconde station ne s'affiche que si son nom tient en entier */
-  @container (max-width: 819px) { .map__stop--left { display: none; } }
+  /* La seconde station ne s'affiche que si son nom tient en entier. Un cadre trop haut pour sa largeur la pousse dehors. */
+  @container (max-width: 819px) or (max-aspect-ratio: 166 / 100) { .map__stop--left { display: none; } }
   .map__here { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--paint); box-shadow: 0 0 0 5px var(--light), 0 4px 16px 4px rgb(10 30 60 / 0.25); }
   .map__here b { position: absolute; right: 32px; top: 50%; translate: 0 -50%; padding: 6px 12px; border-radius: var(--radius-in); background: var(--paint); color: var(--light); white-space: nowrap; }
   .map__go { grid-column: 1 / -1; position: relative; height: 380px; margin-top: -380px; border-radius: var(--radius); transition: box-shadow 150ms ease; }

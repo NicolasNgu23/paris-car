@@ -13,12 +13,14 @@ const smooth = (a: number, b: number, v: number) => {
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
+/** Les pixels à défiler avant la première étape. */
+const START = 96;
+
 export function mountScene(scene: HTMLElement) {
   const $ = <T extends Element>(s: string) => scene.querySelector<T>(s)!;
   const stage = $<HTMLElement>('[data-stage]');
   const panel = $<HTMLElement>('[data-panel]');
   const intro = $<HTMLElement>('[data-intro]');
-  const veil = $<HTMLElement>('[data-veil]');
   const canvas = $<HTMLCanvasElement>('[data-canvas]');
   const push = $<HTMLButtonElement>('[data-push]');
   const label = $<HTMLElement>('[data-push-label]');
@@ -48,7 +50,9 @@ export function mountScene(scene: HTMLElement) {
   const tip = { x: 0, y: 0, force: 0 };
   let progress = 0;
   let shown = 0;
-  let w = 0, h = 0, cut = 0, margin = 0, bar = 0, left = 0, pitch = 1, origin = 0, length = 1;
+  let w = 0, h = 0, cut = 0, room = 0, margin = 0, bar = 0, left = 0, pitch = 1, origin = 0, length = 1;
+  // Où commence chaque étape, sur une course qui va de 0 à 1
+  let step1 = 0, step2 = 0, step3 = 0;
   let visible = true;
   let running = false;
   let time = 0;
@@ -65,7 +69,16 @@ export function mountScene(scene: HTMLElement) {
     pitch = (stage.clientWidth - 2 * margin + gutter) / css('--bands');
     origin = margin - gutter / 2 + pitch / 2 - left;
     cut = live ? intro.offsetTop + intro.offsetHeight : 0;
+    room = h - bar - cut;
     length = Math.max(1, scene.offsetHeight - stage.offsetHeight);
+    // La première étape arrive au premier geste, pendant que le titre est encore là. On a donc toujours quelque chose à lire.
+    // Sur un écran bas, elle attend que le titre lui laisse la place, sinon elle s'écrirait au-dessus de la tôle.
+    const third = (length - START) / 3;
+    const top = (steps[0].offsetParent as HTMLElement | null)?.offsetTop ?? h;
+    const clear = 1 - (top + steps[0].offsetTop - 16) / Math.max(1, cut);
+    step2 = (START + third) / length;
+    step3 = (START + 2 * third) / length;
+    step1 = Math.max(START / length, step2 * Math.min(0.9, clear));
     stage.style.setProperty('--cut', `${cut}px`);
     for (const el of next ? [push, next] : [push]) el.style.setProperty('--r', `${dent(0).r}px`);
     reflection!.resize(w, h, pitch, origin, quality);
@@ -78,9 +91,9 @@ export function mountScene(scene: HTMLElement) {
   function dent(open: number) {
     const wide = w >= 860;
     const x = origin + (wide ? 4 : 1) * pitch + pitch * 0.05;
-    const from = live ? mix(cut, h - bar, wide ? 0.44 : 0.42) : h * 0.45;
+    const from = live ? cut + room * (wide ? 0.44 : 0.42) : h * 0.45;
     // Le rayon suit l'écart entre deux lignes, la boucle garde ainsi la même allure à toutes les largeurs
-    const r = Math.min(pitch * mix(wide ? 0.59 : 0.67, wide ? 0.91 : 0.87, open), (live ? mix(h - bar - cut, h, open) : h) * 0.42);
+    const r = Math.min(pitch * mix(wide ? 0.59 : 0.67, wide ? 0.91 : 0.87, open), (live ? mix(Math.max(room, 60), h, open) : h) * 0.42);
     return { x, y: mix(from, h * (wide ? 0.45 : 0.33), open), r };
   }
 
@@ -88,28 +101,30 @@ export function mountScene(scene: HTMLElement) {
     shown += (progress - shown) * (1 - Math.exp(-dt * 9));
     if (Math.abs(progress - shown) < 0.0004) shown = progress;
     const p = live ? shown : 0;
-
-    const open = smooth(0.02, 0.2, p);
-    const scrolled = 1 - smooth(0.42, 0.72, p);
+    // Le titre et le bord de la tôle suivent le doigt, comme une page ordinaire. Seul ce qui arrive au métal est lissé.
+    const touch = live ? progress : 0;
+    const open = clamp(touch / step2);
+    const scrolled = 1 - smooth(step2, step3 - 0.02, p);
     const d = dent(open);
     // Au repos, la main qui tient la lampe bouge un peu, le reflet respire
     const still = calm();
     const breath = live ? Math.sin(time * 1.1) * still : 0;
-    const depth = mix(press.depth, scrolled, smooth(0.05, 0.18, p)) * (1 + breath * 0.045);
+    const depth = mix(press.depth, scrolled, smooth(step1 / 2, step2 * 0.8, p)) * (1 + breath * 0.045);
 
     if (live) {
-      const inset = mix(margin, 0, open), radius = mix(16, 0, open);
+      // Les côtés touchent l'écran avant que le premier texte arrive, sinon il collerait au bord de la tôle
+      const inset = mix(margin, 0, clamp(touch / step1)), radius = mix(16, 0, open);
       panel.style.clipPath = `inset(${mix(cut, 0, open)}px ${inset}px 0 round ${radius}px ${radius}px 0 0)`;
-      intro.style.transform = `translate3d(0, ${-open * 80}px, 0)`;
-      intro.style.opacity = String(1 - smooth(0.02, 0.12, p));
-      intro.style.visibility = p > 0.13 ? 'hidden' : '';
-      veil.style.opacity = String(smooth(0.14, 0.24, p));
-      const active = p < 0.2 ? -1 : p < 0.44 ? 0 : p < 0.74 ? 1 : 2; // la dernière étape attend que les lignes soient droites
+      // La tôle pousse le titre devant elle, elle ne passe jamais dessus
+      intro.style.transform = `translate3d(0, ${-cut * open}px, 0)`;
+      intro.style.visibility = open === 1 ? 'hidden' : '';
+      const active = touch < step1 ? -1 : touch < step2 ? 0 : touch < step3 ? 1 : 2; // la dernière étape attend que les lignes soient droites
+      stage.toggleAttribute('data-told', active >= 0);
       steps.forEach((s, i) => { s.toggleAttribute('data-active', i === active); s.toggleAttribute('data-past', i < active); });
     }
 
     // La pointe de l'outil. Elle suit le pointeur, sinon elle cherche la bosse toute seule.
-    const working = smooth(0.4, 0.46, p) * (1 - smooth(0.72, 0.78, p));
+    const working = smooth(step2 - 0.03, step2 + 0.03, p) * (1 - smooth(step3 - 0.03, step3 + 0.03, p));
     const wander = { x: d.x + Math.cos(time * 0.55) * d.r * 0.75, y: d.y + Math.sin(time * 0.83) * d.r * 0.55 };
     const under = { x: d.x + Math.cos(p * 90) * d.r * 0.3, y: d.y + Math.sin(p * 70) * d.r * 0.3 };
     const aim = working > 0.01 ? under : pointer.inside ? pointer : wander;
@@ -122,7 +137,8 @@ export function mountScene(scene: HTMLElement) {
     tip.force += (force - tip.force) * (1 - Math.exp(-dt * 6));
 
     // Le cercle suit la bosse tant qu'on le voit. Ensuite, il n'y a plus rien à calculer pour lui.
-    const near = p <= 0.05;
+    // Sur un téléphone couché, il n'a pas la place de s'afficher sous le titre, la scène commence alors au défilement.
+    const near = touch < step1 && (!live || room > 110);
     if (next && push.hidden && 'done' in push.dataset) next.hidden = !near;
     if (near) for (const el of next && !next.hidden ? [push, next] : [push]) {
       el.style.setProperty('--x', `${d.x + (live ? 0 : left)}px`);
@@ -130,7 +146,7 @@ export function mountScene(scene: HTMLElement) {
     }
     push.toggleAttribute('data-hidden', !near);
     push.tabIndex = near ? 0 : -1;
-    if (p > 0.25 && press.depth < 1) renew();
+    if (p > step2 && press.depth < 1) renew();
 
     reflection!.draw({
       depth, radius: d.r,
@@ -214,7 +230,7 @@ export function mountScene(scene: HTMLElement) {
     pointer.x = e.clientX - box.left;
     pointer.y = e.clientY - box.top;
     pointer.drive = 1;
-    pointer.inside = pointer.y > cut * (1 - smooth(0.02, 0.2, shown));
+    pointer.inside = pointer.y > cut * (1 - clamp(progress / step2));
   }, { passive: true });
   stage.addEventListener('pointerleave', () => { pointer.inside = false; });
 

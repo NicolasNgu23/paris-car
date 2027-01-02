@@ -25,6 +25,7 @@ export const business = (image: string, full = false) => ({
   url: page('/'),
   image,
   telephone: site.phone.intl,
+  email: site.email.label,
   address: {
     '@type': 'PostalAddress',
     streetAddress: site.address.street,
@@ -62,12 +63,12 @@ export const offer = (s: Service) => ({
   ...(from(s.slug) && { offers: { '@type': 'Offer', ...from(s.slug) } }),
 });
 
-/** Accueil, puis la page. */
-export const crumbs = (name: string, path: string) => ({
+/** Une étape du fil d'Ariane. La dernière est la page elle-même. */
+export interface Step { label: string; href: string }
+
+/** Le même chemin que celui affiché en haut de la page. */
+export const crumbs = (trail: Step[]) => ({
   '@context': context,
   '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Accueil', item: page('/') },
-    { '@type': 'ListItem', position: 2, name, item: page(path) },
-  ],
+  itemListElement: trail.map(({ label, href }, i) => ({ '@type': 'ListItem', position: i + 1, name: label, item: page(href) })),
 });

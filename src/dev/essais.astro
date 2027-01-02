@@ -6,6 +6,7 @@ import Prices from '../components/Prices.astro';
 import Reviews from '../components/Reviews.astro';
 import ServiceList from '../components/ServiceList.astro';
 import ServicePage from '../components/ServicePage.astro';
+import Team from '../components/Team.astro';
 import { cas, jeux, type Cas } from './pire-cas';
 
 export const prerender = true;
@@ -16,6 +17,7 @@ const jeu = jeux[id];
 <Base title={`Essai ${id}`} description="Banc d'essai" noindex>
   {jeu.page && <ServicePage service={jeu.page} />}
   <Pairs items={jeu.pairs} />
+  <Team items={jeu.team} />
   <Prices items={jeu.prices} />
   <ServiceList items={jeu.services} />
   <Reviews google={jeu.google} />

@@ -7,6 +7,7 @@ const steps = [
   { title: 'On repousse de l’intérieur', text: 'Une tige passe derrière la tôle et remonte le métal, point par point. La peinture suit sans casser.' },
   { title: 'Les lignes repassent droit', text: 'Quand le reflet coule d’un trait, la tôle a repris sa forme. Ni mastic, ni peinture.' },
 ];
+const lowest = Math.min(...site.prices.map((p) => p.from));
 ---
 
 <section class="scene" aria-labelledby="titre" data-scene>
@@ -19,7 +20,7 @@ const steps = [
           <img class="scene__poster" src="/reflet-etroit.webp" alt="" width="780" height="1334" />
         </picture>
       </noscript>
-      <div class="scene__veil" data-veil></div>
+      <div class="scene__veil"></div>
     </div>
 
     <div class="scene__intro grid" data-intro>
@@ -32,7 +33,9 @@ const steps = [
         <a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a>
       </div>
       <p class="scene__facts">
-        <span class="status medium" data-status>{site.hoursLabel}</span>
+        {/* Un libellé court, de la longueur de celui qui le remplace, sinon la ligne se recompose au chargement */}
+        <span class="status medium" data-status data-hours={site.hoursLabel}>{site.hoursShort}</span>
+        <a class="link" href="#prix">Prix <span class="scene__from">dès {lowest}&nbsp;€</span></a>
         <a class="link" href="#venir">{site.address.street}</a>
         <a class="link" href="#avis">{site.google.rating}/5 sur Google ({new Intl.NumberFormat('fr-FR').format(site.google.count)} avis)</a>
       </p>
@@ -78,7 +81,6 @@ const steps = [
   .scene__what { grid-column: 1 / -1; }
   .scene__cta { display: none; }
   .scene__facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
-  .scene__facts .status { flex-basis: 100%; }
   /* En attendant le rendu, la même tôle dessinée en CSS, avec ses lignes encore droites */
   .scene__panel {
     --from: calc(var(--gutter) / -2);
@@ -103,10 +105,12 @@ const steps = [
   .scene__steps .t-prose { margin-top: 8px; color: var(--muted); }
 
   @media (max-width: 899px) {
-    .scene__what { font-size: 1rem; line-height: 1.5rem; letter-spacing: 0; }
+    .scene__what { font-size: 1rem; line-height: 1.5rem; letter-spacing: -0.01em; text-wrap: wrap; } /* un rien plus serré et sans équilibrage, la police de repli coupe ainsi la ligne au même mot */
   }
-  /* Sur les plus petits écrans, la bosse et son invitation passent avant l'adresse, qui revient plus bas */
-  @media (max-width: 339px) { .scene__facts [href='#venir'] { display: none; } }
+  /* L'horaire et le prix tiennent sur une ligne, l'adresse et la note sur la suivante. Plus étroit, le prix se réduit à son lien. */
+  @media (max-width: 389px) { .scene__from { display: none; } }
+  /* Sur les plus petits écrans, la bosse et son invitation passent avant l'adresse et les prix, qui reviennent plus bas */
+  @media (max-width: 339px) { .scene__facts :is([href='#venir'], [href='#prix']) { display: none; } }
   @media (min-width: 900px) {
     .scene__intro { padding-block: 32px 40px; row-gap: 32px; align-items: start; }
     /* La première ligne va d'une marge à l'autre, comme la tôle dessous. Dans une fenêtre basse, le titre se réduit pour lui laisser sa place. */
@@ -122,9 +126,10 @@ const steps = [
     .scene__steps .t-title { max-width: 9em; }
   }
 
-  /* La cloche du mouvement, une scène collante que le défilement traverse */
-  :global(html.motion) .scene { height: 340svh; }
-  :global(html.motion) .scene__stage { display: block; position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip; }
+  /* La cloche du mouvement, une scène collante que le défilement traverse. Trois phrases à lire, donc un écran et un peu plus d'un demi, pas davantage.
+     Les services attendent juste après. */
+  :global(html.motion) .scene { height: calc(160svh + 400px); }
+  :global(html.motion) .scene__stage { display: block; position: sticky; top: 0; height: 100svh; min-height: 340px; overflow: clip; }
   :global(html.motion) .scene__panel {
     --from: calc(var(--margin) - var(--gutter) / 2);
     position: absolute;
@@ -139,8 +144,11 @@ const steps = [
     position: absolute;
     inset: 0;
     opacity: 0;
-    background: linear-gradient(0deg, rgb(2 20 43 / 0.96) 28%, rgb(2 20 43 / 0.7) 46%, transparent 70%);
+    /* Il s'arrête au-dessus du texte, la bosse reste en pleine lumière */
+    background: linear-gradient(0deg, rgb(2 20 43 / 0.96) 13rem, rgb(2 20 43 / 0.7) 20rem, transparent 29rem);
+    transition: opacity 250ms var(--ease-out);
   }
+  :global(html.motion) .scene__stage[data-told] .scene__veil { opacity: 1; }
   :global(html.motion) .scene__steps {
     position: absolute;
     inset: auto 0 calc(var(--bar) + 32px);

@@ -6,9 +6,10 @@ import { site } from '../data/site';
 import { langOf, ui } from '../data/ui';
 import { qrPath } from '../lib/qr';
 interface Props { title: string; text: string; body: string; /** Taille minimale du QR code, pour qu'elle ne change pas d'un message à l'autre. */ version?: number; /** Ce qu'il reste à joindre. */ attach?: string }
-const t = ui[langOf(Astro.url.pathname)].result;
+const lang = langOf(Astro.url.pathname);
+const { phone, hours, result: t } = ui[lang];
+const reply = site.reply?.[lang];
 const { title, text, body, version = 9, attach = t.attach } = Astro.props;
-const phone = ui[langOf(Astro.url.pathname)].phone;
 const code = qrPath(smsCode(site.phone.intl, body), version);
 ---
 
@@ -28,7 +29,8 @@ const code = qrPath(smsCode(site.phone.intl, body), version);
       </button>
       <a class="btn btn--quiet" href={site.phone.href} data-tel><Phone size={16} stroke-width={1.5} aria-hidden="true" />{phone}</a>
     </div>
-    <p class="result__note">{t.note}</p>
+    {/* Avant d'envoyer, on veut savoir si quelqu'un est là pour répondre */}
+    <p class="result__note"><span class="status medium" data-status>{hours}</span>{reply && <>{' '}<span class="medium">{reply}</span></>} <span class="muted">{t.note}</span></p>
   </div>
   <div class="result__scan">
     <svg viewBox={`0 0 ${code.size} ${code.size}`} role="img" aria-label={t.code} data-code><path d={code.d} /></svg>
@@ -45,7 +47,7 @@ const code = qrPath(smsCode(site.phone.intl, body), version);
   .result__message { margin-top: 16px; padding: 12px 16px; border-radius: var(--radius-in); background: var(--light); box-shadow: var(--ring); white-space: pre-line; overflow-wrap: anywhere; }
   .result__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .result__actions .btn { padding-block: 8px; text-align: center; white-space: normal; } /* texte très agrandi, le libellé passe à la ligne au lieu de pousser la carte */
-  .result__note { margin-top: 12px; color: var(--muted); }
+  .result__note { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 12px; }
   .result__copy :global(.is-done), .result__copy[data-copied] :global(.is-copy) { display: none; }
   .result__copy[data-copied] :global(.is-done) { display: block; }
 

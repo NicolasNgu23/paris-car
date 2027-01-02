@@ -1,0 +1,57 @@
+---
+// Qui s'occupe de la voiture. Un nom, un rôle, et ce qu'un client en dit.
+// La photo et l'année des débuts s'ajoutent d'elles-mêmes le jour où l'atelier les donne. Ni initiales ni silhouette en attendant.
+import { Picture } from 'astro:assets';
+import { site, type Person } from '../data/site';
+interface Props { items?: readonly Person[] }
+const { items = site.team } = Astro.props;
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/equipe/*.jpg', { eager: true });
+const people = items.map((person) => {
+  const from = site.google.quotes.find((q) => q.id === person.quote);
+  if (!from) throw new Error(`L’avis « ${person.quote} » n’existe pas dans site.ts.`);
+  return { ...person, from, photo: photos[`../assets/equipe/${person.id}.jpg`]?.default };
+});
+---
+{people.length > 0 && (
+<section class="team section" id="equipe" aria-labelledby="equipe-titre">
+  <div class="grid">
+    <h2 class="t-display" id="equipe-titre">Qui s’occupe de&nbsp;votre voiture</h2>
+    <ul>
+      {people.map((p) => (
+        <li>
+          {p.photo && <Picture src={p.photo} formats={['avif', 'webp']} widths={[288, 432, 760, 1100]} quality={66} sizes="(min-width: 900px) 31vw, (min-width: 600px) 46vw, 144px" alt={`${p.name} au travail`} loading="lazy" />}
+          <h3 class="t-heading">{p.name}</h3>
+          <p class="medium">{p.role}{p.since && ` depuis ${p.since}`}</p>
+          <blockquote>
+            <p>«&nbsp;{p.words}&nbsp;»</p>
+            <footer class="muted">{p.from.author}, {p.from.date}, <a class="link" href={site.google.url} rel="noopener">avis sur Google</a></footer>
+          </blockquote>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+)}
+
+<style>
+  h2, ul { grid-column: 1 / -1; }
+  ul { display: grid; gap: 40px; margin-top: 24px; }
+  li :global(img) { width: 100%; aspect-ratio: 4 / 5; margin-bottom: 20px; object-fit: cover; border-radius: var(--radius); background: var(--paint-deep); }
+  /* Au téléphone, le portrait est à droite du texte, comme dans la liste des services */
+  @media (max-width: 599px) {
+    li:has(:global(picture)) { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) 144px; column-gap: 16px; }
+    li :global(picture) { grid-area: 1 / 2 / -1; }
+    li :global(img) { margin-bottom: 0; }
+  }
+  blockquote { margin-top: 16px; }
+  blockquote footer { margin-top: 4px; }
+  blockquote .link { white-space: nowrap; }
+
+  @media (min-width: 600px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); } }
+  @media (min-width: 900px) {
+    h2 { grid-column: 1 / span 4; font-size: clamp(2.25rem, 1rem + 2.3vw, 3.375rem); }
+    ul { grid-column: 5 / -1; margin-top: 8px; } /* le prénom est sur la première ligne du titre */
+    h3 { font-family: var(--font-wide); font-size: 2.25rem; line-height: 2.5rem; letter-spacing: -0.025em; font-weight: 560; font-stretch: 112%; }
+    blockquote { padding-right: 24px; }
+  }
+</style>

@@ -44,7 +44,7 @@ Mona Sans variable, une seule famille, deux largeurs. Large (112 à 116 %) pour 
 
 | Style | Taille sur interligne | Usage |
 |---|---|---|
-| `t-small` | 13/20 | étiquettes du plan, sujet et date d'un avis, mention sous les avis |
+| `t-small` | 13/20 | étiquettes du plan, sujet et date d'un avis, mention sous les avis, fil d'Ariane |
 | corps, `t-prose` | 16/24 | textes, boutons, listes, questions au téléphone |
 | `t-heading` | 24/32 | chapeaux, étapes, noms des services, textes sur fond sombre, questions à l'ordinateur |
 | `t-title` | 36/40 | titres de section |
@@ -61,7 +61,7 @@ Entre deux sections, 128 px sur téléphone et 192 px au-delà. Les pages de ser
 
 Le titre de l'accueil nomme le métier, « Débosselage et carrosserie, on s'en occupe », et la ligne dessous donne le reste, chaque mot menant à sa page. C'est l'ordre de la bannière de l'atelier. « La bosse part, la peinture reste » disait mieux le savoir-faire mais laissait croire à un seul service.
 
-À l'accueil, les neuf services viennent juste après la scène. Qui vient pour un pneu ou un pare-brise ne le voit pas dans la bosse, il doit l'apprendre avant de repartir. Suivent les avant/après, les prix, l'outil, le lieu, les avis, l'assurance et le plan.
+À l'accueil, les neuf services viennent juste après la scène, puis leurs prix. Qui vient pour un pneu ou un pare-brise ne le voit pas dans la bosse, il doit l'apprendre avant de repartir, et savoir aussitôt ce que ça coûte. Suivent les avant/après, l'équipe, l'outil, les avis, l'assurance et le plan. Le premier écran donne déjà l'état d'ouverture, le prix de départ, l'adresse et la note, chacun mène à sa partie.
 
 ## Formes
 
@@ -83,7 +83,13 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
   - Au téléphone, deux images tiennent côte à côte. Trois passent en lignes, le texte à gauche, l'image de 136 px à droite, assez grande pour que la profondeur se voie.
 - **Pas de dessin dans les pages de service.** Onze tôles dessinées y ont expliqué la grêle, la peinture ou les étapes, puis elles sont parties. On ne comprenait pas ce qu'elles montraient. Une image qui demande une explication ne reste pas. Le dessin garde trois places, l'accueil, où l'on appuie sur la bosse, la page introuvable, où elle revient sous le doigt, et le pied de page.
 - **Prix de départ** (`Prices`). La règle de la maison à gauche, les prix dans une carte à droite, comme les questions. Une ligne par prix, le nom, ce qui fait monter le prix, puis « dès 50 € ». La dernière ligne dit que le reste se fait sur devis. Le même prix revient en haut de la page du service, avec l'adresse et la note, et dans sa question sur le prix. Un prix n'utilise pas les chiffres tabulaires, la police y barre le zéro.
-- **Photo du lieu.** La façade, dans le coin du plan, là où on cherche la porte. Un grand bloc avec la façade et la salle a été essayé puis retiré. Il montrait surtout la voiture d'un client, et une salle où personne ne travaille ressemble à un magasin. Une photo de l'équipe au travail prendrait sa place.
+- **Photo du lieu.** La façade, dans le coin du plan, là où on cherche la porte. Un grand bloc avec la façade et la salle a été essayé puis retiré. Il montrait surtout la voiture d'un client, et une salle où personne ne travaille ressemble à un magasin.
+- **Équipe** (`Team`). Un prénom, un rôle, et une phrase d'un client qui parle de cette personne. Le titre du site dit « on s'en occupe », ce bloc dit qui est « on ».
+  - On n'écrit que ce que les avis ou le registre disent. L'année des débuts et la photo manquent encore, leur place est prête. Le portrait passe au-dessus du prénom à l'ordinateur, à droite du texte au téléphone.
+  - En attendant la photo, ni initiales, ni silhouette, ni visage généré. Un faux visage coûterait plus que l'absence.
+- **Joindre l'atelier.** Téléphone, e-mail et adresse en pied de chaque page, dans le menu du téléphone et sur la page Contact. Les horaires complets restent toujours écrits, l'état du moment (« Fermé, ouvre lundi ») s'ajoute au-dessus. Sous le bouton d'envoi, il dit si quelqu'un est là pour répondre. Un délai de réponse est une promesse, il ne s'affiche que si l'atelier l'a donné.
+- **Fil d'Ariane** (`Crumbs`). En haut de chaque page intérieure, en petit. Au téléphone, où le menu est replié, c'est lui qui dit où l'on est. Les moteurs lisent le même chemin.
+- **Papier** (`print.css`). Le nom de l'atelier, puis le texte, en noir et sur une colonne. Ni menu, ni bouton, ni questionnaire, ni image de service. Les réponses repliées s'impriment en entier, les horaires remplacent l'état du moment. La page Contact tient sur une feuille, avec le plan.
 - **Avis.** Les trois de l'accueil répondent à trois craintes, payer pour rien, une facture surprise, un résultat qui se voit. Les autres sont sur la page du service dont ils parlent. L'ordre reste celui de Google, du plus récent au plus ancien.
 - **Nuit.** Une section bleue sur toute la largeur, une seule par page, pour ce qui presse ou ce qui rassure. L'ordre à suivre après la grêle, l'assurance, quand s'arrêter tout de suite, le jour de l'inspection.
 - **Boutons.** Un seul bouton plein par vue, les autres sont blancs. Au téléphone, c'est celui de la barre du bas, ceux de la page passent en blanc (`btn--page`). Icône Lucide de 16 px, trait de 1,5.
@@ -122,12 +128,13 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 | En-tête et barre du bas | 250 ms |
 | Menu du téléphone et son voile, ouverture puis fermeture | 250 puis 200 ms |
 | Liste des services, ouverture puis fermeture | 200 puis 160 ms |
-| Étape de l'accueil, celle qui part puis celle qui arrive | 120 puis 250 ms |
+| Étape de l'accueil, celle qui part puis celle qui arrive, et le voile derrière elles | 120 puis 250 ms |
 | Question, ouverture puis fermeture | 250 puis 200 ms |
 | Cercle au marqueur, une fois par bosse | 500 ms |
 | Passage d'une page à l'autre | 400 ms |
 
-- Une seule séquence liée au défilement, sur l'accueil. Le défilement reste celui du navigateur, la scène lisse elle-même son avancée. Lenis a été essayé puis retiré, il n'apportait rien.
+- Une seule séquence liée au défilement, sur l'accueil. Le défilement reste celui du navigateur. Lenis a été essayé puis retiré, il n'apportait rien.
+- Elle ne retient jamais le contenu. Trois phrases, un écran et un peu plus d'un demi de défilement, puis les services. Le titre s'en va comme dans une page ordinaire, poussé par le bord de la tôle, et la première phrase arrive avant qu'il ait disparu. Il y a toujours quelque chose à lire. Le bord et le titre suivent le doigt au pixel près, seule la bosse est lissée.
 - À l'arrivée, les lignes sont droites, puis le choc les tord, et l'invitation à appuyer n'apparaît qu'ensuite. C'est la seule entrée de la page, rien d'autre ne bouge en même temps.
 - Le cercle se resserre quand on vise la bosse, un peu plus quand on appuie. Il ne disparaît jamais sous la souris.
 - D'une page à l'autre, une bande de lumière traverse l'écran, l'ancienne page devant elle, la nouvelle derrière. Les deux ne se superposent jamais. En revenant en arrière, elle repart dans l'autre sens.
