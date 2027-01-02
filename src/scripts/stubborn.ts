@@ -37,7 +37,7 @@ export function mountStubborn(root: HTMLElement) {
     reflection!.draw({
       depth: depth * (1 + breath * 0.045), radius: dent.r, x: dent.x, y: dent.y + breath * dent.r * 0.035,
       tipX: dent.x + Math.cos(time * 0.55) * dent.r * 0.7, tipY: dent.y + Math.sin(time * 0.83) * dent.r * 0.5, tip: 0.5 * still,
-      top: 0, height: h,
+      height: h, grain: 0,
     });
   }
   function step(now: number) {

@@ -8,8 +8,8 @@ export interface ReflectionState {
   tipX: number;    // pointe de l'outil derrière la tôle
   tipY: number;
   tip: number;     // force de la pointe, 0 à 1
-  top: number;     // haut visible du panneau
-  height: number;  // hauteur visible du panneau
+  height: number;  // hauteur visible de la tôle
+  grain: number;   // où commence le grain de la peinture
 }
 
 const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -17,7 +17,7 @@ const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAG = `
 precision highp float;
 uniform vec2 uSize;
-uniform float uScale, uPitch, uOrigin, uDepth, uRadius, uTip, uTop, uHeight;
+uniform float uScale, uPitch, uOrigin, uDepth, uRadius, uTip, uHeight, uGrain;
 uniform vec2 uDent, uTipPos;
 
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -45,25 +45,26 @@ void main(){
   shift-=uDepth*1.5*push(d-vec2(r*.12,-r*.2), r*.17, 1.8, -.9);
   shift-=uTip*1.15*push(p-uTipPos, 15., 1., 0.);
   // La tôle n'est jamais parfaitement plane, et la peinture a son grain
-  shift+=(noise(vec2(p.x*.004,p.y*.007))-.5)*10.*uDepth;
-  shift+=(noise(p*.045)-.5)*1.1;
+  vec2 g=p+vec2(0.,uGrain);
+  shift+=(noise(vec2(g.x*.004,g.y*.007))-.5)*10.*uDepth;
+  shift+=(noise(g*.045)-.5)*1.1;
 
   float u=(p.x+shift-uOrigin)/uPitch;
   float l=.5+.5*cos(6.28318*u);
   float core=smoothstep(.86,.995,l);
   float halo=smoothstep(.0,1.,l); halo*=halo;
 
-  float v=clamp((p.y-uTop)/uHeight,0.,1.);
+  float v=clamp(p.y/uHeight,0.,1.);
   float fade=mix(1.,.42,smoothstep(.35,1.1,v));
 
   vec3 deep=vec3(.008,.055,.135), lit=vec3(.045,.225,.47);
-  float body=.18+.42*noise(vec2(p.x*.0014,p.y*.002)+3.)+.18*(1.-v);
+  float body=.18+.42*noise(vec2(g.x*.0014,g.y*.002)+3.)+.18*(1.-v);
   vec3 col=mix(deep,lit,body);
   // La lampe elle-même, un panneau pâle dont les tubes sont plus clairs
   col=mix(col,vec3(.47,.57,.68),halo*.78*fade);
   col=mix(col,vec3(.985,.995,.985),core*mix(1.,.62,smoothstep(.4,1.1,v)));
   // Paillettes métalliques, seulement là où la lumière les touche
-  col+=step(.992,hash(floor(p*1.7)))*.07*(halo+.1);
+  col+=step(.992,hash(floor(g*1.7)))*.07*(halo+.1);
   gl_FragColor=vec4(col,1.);
 }`;
 
@@ -91,7 +92,7 @@ export function createReflection(canvas: HTMLCanvasElement) {
   gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
 
   const at = Object.fromEntries(
-    ['uSize', 'uScale', 'uPitch', 'uOrigin', 'uDepth', 'uRadius', 'uTip', 'uTop', 'uHeight', 'uDent', 'uTipPos'].map(
+    ['uSize', 'uScale', 'uPitch', 'uOrigin', 'uDepth', 'uRadius', 'uTip', 'uHeight', 'uGrain', 'uDent', 'uTipPos'].map(
       (n) => [n, gl.getUniformLocation(program, n)],
     ),
   );
@@ -120,8 +121,8 @@ export function createReflection(canvas: HTMLCanvasElement) {
       gl.uniform1f(at.uDepth, s.depth);
       gl.uniform1f(at.uRadius, s.radius);
       gl.uniform1f(at.uTip, s.tip);
-      gl.uniform1f(at.uTop, s.top);
       gl.uniform1f(at.uHeight, s.height);
+      gl.uniform1f(at.uGrain, s.grain);
       gl.uniform2f(at.uDent, s.x, s.y);
       gl.uniform2f(at.uTipPos, s.tipX, s.tipY);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

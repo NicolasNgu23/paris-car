@@ -11,6 +11,24 @@ const lowest = Math.min(...site.prices.map((p) => p.from));
 ---
 
 <section class="scene" aria-labelledby="titre" data-scene>
+  <div class="scene__intro grid" data-intro>
+    <h1 id="titre">
+      <span class="t-hero">Débosselage et&nbsp;carrosserie, <span class="scene__turn">on&nbsp;s’en&nbsp;occupe</span></span>
+      <span class="scene__what t-heading">Et aussi <a class="link" href="/grele/">grêle</a>, <a class="link" href="/rayures-pare-chocs/">rayures</a>, <a class="link" href="/pare-brise/">vitres</a>, <a class="link" href="/pneus/">pneus</a>, <a class="link" href="/entretien/">entretien</a> et&nbsp;<a class="link" href="/nettoyage/">nettoyage</a>, <span class="scene__where">à&nbsp;Boulogne&#8209;Billancourt</span></span>
+    </h1>
+    <div class="scene__cta">
+      <a class="btn" href="#photo"><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a>
+      <a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a>
+    </div>
+    <p class="scene__facts">
+      {/* Un libellé court, de la longueur de celui qui le remplace, sinon la ligne se recompose au chargement */}
+      <span class="status medium" data-status data-hours={site.hoursLabel}>{site.hoursShort}</span>
+      <a class="link" href="#prix">Prix <span class="scene__from">dès {lowest}&nbsp;€</span></a>
+      <a class="link" href="#venir">{site.address.street}</a>
+      <a class="link" href="#avis">{site.google.rating}/5 sur Google ({new Intl.NumberFormat('fr-FR').format(site.google.count)} avis)</a>
+    </p>
+  </div>
+
   <div class="scene__stage" data-stage>
     <div class="scene__panel" data-panel>
       <canvas class="scene__canvas" aria-hidden="true" data-canvas></canvas>
@@ -20,30 +38,12 @@ const lowest = Math.min(...site.prices.map((p) => p.from));
           <img class="scene__poster" src="/reflet-etroit.webp" alt="" width="780" height="1334" />
         </picture>
       </noscript>
-      <div class="scene__veil"></div>
-    </div>
-
-    <div class="scene__intro grid" data-intro>
-      <h1 id="titre">
-        <span class="t-hero">Débosselage et&nbsp;carrosserie, <span class="scene__turn">on&nbsp;s’en&nbsp;occupe</span></span>
-        <span class="scene__what t-heading">Et aussi <a class="link" href="/grele/">grêle</a>, <a class="link" href="/rayures-pare-chocs/">rayures</a>, <a class="link" href="/pare-brise/">vitres</a>, <a class="link" href="/pneus/">pneus</a>, <a class="link" href="/entretien/">entretien</a> et&nbsp;<a class="link" href="/nettoyage/">nettoyage</a>, à&nbsp;Boulogne&#8209;Billancourt</span>
-      </h1>
-      <div class="scene__cta">
-        <a class="btn" href="#photo"><Camera size={16} stroke-width={1.5} aria-hidden="true" />Envoyer une photo</a>
-        <a class="btn btn--quiet" href={site.phone.href}><Phone size={16} stroke-width={1.5} aria-hidden="true" />{site.phone.label}</a>
-      </div>
-      <p class="scene__facts">
-        {/* Un libellé court, de la longueur de celui qui le remplace, sinon la ligne se recompose au chargement */}
-        <span class="status medium" data-status data-hours={site.hoursLabel}>{site.hoursShort}</span>
-        <a class="link" href="#prix">Prix <span class="scene__from">dès {lowest}&nbsp;€</span></a>
-        <a class="link" href="#venir">{site.address.street}</a>
-        <a class="link" href="#avis">{site.google.rating}/5 sur Google ({new Intl.NumberFormat('fr-FR').format(site.google.count)} avis)</a>
-      </p>
     </div>
 
     <Push label="Appuyez sur la bosse" next={{ href: '#photo', label: 'Et la vôtre ?' }} />
 
     <div class="scene__steps grid">
+      <div class="scene__veil" data-veil></div>
       <h2 class="visually-hidden">Comment une bosse s’en va</h2>
       <ol>
         {steps.map((s, i) => (
@@ -58,21 +58,15 @@ const lowest = Math.min(...site.prices.map((p) => p.from));
 </section>
 
 <script is:inline>
-  // Avant le premier affichage, le panneau se cale sous le texte.
   // Si la scène n'a pas démarré au bout de 8 s, la version fixe et complète prend sa place.
-  (() => {
-    const stage = document.querySelector('[data-stage]');
-    const intro = document.querySelector('[data-intro]');
-    if (stage && intro) stage.style.setProperty('--cut', `${intro.offsetTop + intro.offsetHeight}px`);
-    setTimeout(() => { if (stage && !('live' in stage.dataset)) document.documentElement.classList.remove('motion'); }, 8000);
-  })();
+  setTimeout(() => { if (!('live' in document.querySelector('[data-stage]').dataset)) document.documentElement.classList.remove('motion'); }, 8000);
 </script>
 
 <style>
-  /* Version complète sans mouvement ni script, le panneau suit le texte puis les trois étapes */
+  /* Version complète sans mouvement ni script, le titre, la tôle puis les trois étapes */
   .scene { margin-top: calc(var(--header) * -1); }
-  .scene__stage { position: relative; display: flex; flex-direction: column; padding-top: var(--header); }
-  .scene__intro { order: -1; position: relative; z-index: 1; padding-block: 16px 20px; row-gap: 16px; }
+  .scene__intro { padding-block: calc(var(--header) + 16px) 20px; row-gap: 16px; }
+  .scene__stage { position: relative; }
   .scene__intro h1 { grid-column: 1 / -1; grid-row: span 2; display: grid; grid-template: subgrid / subgrid; font-weight: inherit; }
   /* Trois lignes au téléphone, deux au-delà. « on s'en occupe » a toujours la sienne. */
   .scene__intro .t-hero { grid-column: 1 / -1; font-size: min((100cqw - 32px) / 7.6, 3.25rem); }
@@ -107,12 +101,13 @@ const lowest = Math.min(...site.prices.map((p) => p.from));
   @media (max-width: 899px) {
     .scene__what { font-size: 1rem; line-height: 1.5rem; letter-spacing: -0.01em; text-wrap: wrap; } /* un rien plus serré et sans équilibrage, la police de repli coupe ainsi la ligne au même mot */
   }
+  @media (max-width: 374px) { .scene__where { display: block; } } /* la police de repli le faisait tenir sur la ligne d'avant, et tout descendait ensuite */
   /* L'horaire et le prix tiennent sur une ligne, l'adresse et la note sur la suivante. Plus étroit, le prix se réduit à son lien. */
   @media (max-width: 389px) { .scene__from { display: none; } }
   /* Sur les plus petits écrans, la bosse et son invitation passent avant l'adresse et les prix, qui reviennent plus bas */
   @media (max-width: 339px) { .scene__facts :is([href='#venir'], [href='#prix']) { display: none; } }
   @media (min-width: 900px) {
-    .scene__intro { padding-block: 32px 40px; row-gap: 32px; align-items: start; }
+    .scene__intro { padding-block: calc(var(--header) + 32px) 40px; row-gap: 32px; align-items: start; }
     /* La première ligne va d'une marge à l'autre, comme la tôle dessous. Dans une fenêtre basse, le titre se réduit pour lui laisser sa place. */
     .scene__intro .t-hero { font-size: min((100cqw - 2 * var(--margin)) / 13.3, 13svh, 9rem); }
     .scene__what { grid-column: 1 / span 4; }
@@ -126,10 +121,17 @@ const lowest = Math.min(...site.prices.map((p) => p.from));
     .scene__steps .t-title { max-width: 9em; }
   }
 
-  /* La cloche du mouvement, une scène collante que le défilement traverse. Trois phrases à lire, donc un écran et un peu plus d'un demi, pas davantage.
-     Les services attendent juste après. */
+  /* Le titre et la tôle défilent avec la page, comme n'importe quel contenu, même si le script n'est pas encore là ou si le téléphone est lent.
+     La tôle se colle en haut de l'écran le temps de trois phrases, puis les services arrivent. Un écran et un peu plus d'un demi, pas davantage. */
   :global(html.motion) .scene { height: calc(160svh + 400px); }
-  :global(html.motion) .scene__stage { display: block; position: sticky; top: 0; height: 100svh; min-height: 340px; overflow: clip; }
+  :global(html.motion) .scene__stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    height: 100svh;
+    min-height: 340px;
+    clip-path: inset(0 var(--margin) 0 round var(--radius) var(--radius) 0 0);
+  }
   :global(html.motion) .scene__panel {
     --from: calc(var(--margin) - var(--gutter) / 2);
     position: absolute;
@@ -137,24 +139,27 @@ const lowest = Math.min(...site.prices.map((p) => p.from));
     height: auto;
     margin: 0;
     border-radius: 0;
-    clip-path: inset(var(--cut, 54svh) var(--margin) 0 var(--margin) round var(--radius) var(--radius) 0 0);
   }
-  :global(html.motion) .scene__veil {
-    display: block;
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    /* Il s'arrête au-dessus du texte, la bosse reste en pleine lumière */
-    background: linear-gradient(0deg, rgb(2 20 43 / 0.96) 13rem, rgb(2 20 43 / 0.7) 20rem, transparent 29rem);
-    transition: opacity 250ms var(--ease-out);
-  }
-  :global(html.motion) .scene__stage[data-told] .scene__veil { opacity: 1; }
+  /* Le texte tient au bas de l'écran pendant que la tôle monte derrière lui */
   :global(html.motion) .scene__steps {
-    position: absolute;
-    inset: auto 0 calc(var(--bar) + 32px);
+    --under: calc(var(--bar) + 32px);
+    position: sticky;
+    bottom: var(--under);
+    align-self: end;
+    margin-bottom: var(--under);
     padding-top: 0;
     color: var(--light);
     pointer-events: none;
+  }
+  /* Le voile prend la hauteur du texte et s'arrête au-dessus de lui, la bosse reste en pleine lumière. Plus l'écran est bas, plus il finit vite. */
+  :global(html.motion) .scene__veil {
+    --fade: min(12.5rem, 24svh);
+    display: block;
+    position: absolute;
+    inset: calc(var(--fade) * -1) 0 calc(var(--under) * -1);
+    z-index: -1;
+    opacity: 0;
+    background: linear-gradient(0deg, rgb(2 20 43 / 0.96) calc(100% - var(--fade) - 3.5rem), rgb(2 20 43 / 0.7) calc(100% - var(--fade) * 0.72), transparent);
   }
   :global(html.motion) .scene__steps ol { display: grid; gap: 0; grid-template-columns: 1fr; }
   :global(html.motion) .scene__steps li {
@@ -169,10 +174,11 @@ const lowest = Math.min(...site.prices.map((p) => p.from));
   :global(html.motion) .scene__steps li[data-active] { opacity: 1; translate: 0 0; transition-duration: 250ms; transition-delay: 100ms; }
   :global(html.motion) .scene__steps .t-prose { color: rgb(255 255 255 / 0.82); }
   @media (min-width: 900px) {
-    :global(html.motion) .scene__steps { inset: auto 0 64px; }
+    :global(html.motion) .scene__steps { --under: 64px; }
     :global(html.motion) .scene__steps ol { grid-column: 1 / span 4; }
     :global(html.motion) .scene__steps .t-prose { font-size: 1.5rem; line-height: 2rem; letter-spacing: -0.01em; }
     :global(html.motion) .scene__veil {
+      inset: -100svh 0 calc(var(--under) * -1); /* toute la hauteur de la tôle, qui coupe ce qui dépasse */
       background: linear-gradient(90deg, rgb(2 20 43 / 0.95) 24%, rgb(2 20 43 / 0.72) 38%, transparent 58%);
     }
   }

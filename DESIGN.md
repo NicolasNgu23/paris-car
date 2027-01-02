@@ -128,13 +128,16 @@ Rayon de 16 px pour les surfaces, 8 px pour ce qu'elles contiennent et pour les 
 | En-tête et barre du bas | 250 ms |
 | Menu du téléphone et son voile, ouverture puis fermeture | 250 puis 200 ms |
 | Liste des services, ouverture puis fermeture | 200 puis 160 ms |
-| Étape de l'accueil, celle qui part puis celle qui arrive, et le voile derrière elles | 120 puis 250 ms |
+| Étape de l'accueil, celle qui part puis celle qui arrive | 120 puis 250 ms |
 | Question, ouverture puis fermeture | 250 puis 200 ms |
 | Cercle au marqueur, une fois par bosse | 500 ms |
 | Passage d'une page à l'autre | 400 ms |
 
 - Une seule séquence liée au défilement, sur l'accueil. Le défilement reste celui du navigateur. Lenis a été essayé puis retiré, il n'apportait rien.
-- Elle ne retient jamais le contenu. Trois phrases, un écran et un peu plus d'un demi de défilement, puis les services. Le titre s'en va comme dans une page ordinaire, poussé par le bord de la tôle, et la première phrase arrive avant qu'il ait disparu. Il y a toujours quelque chose à lire. Le bord et le titre suivent le doigt au pixel près, seule la bosse est lissée.
+- Elle ne retient jamais le contenu. Trois phrases, un écran et un peu plus d'un demi de défilement, puis les services. Le titre s'en va avec la page et la première phrase arrive avant qu'il ait disparu. Il y a toujours quelque chose à lire.
+- Le titre et la tôle défilent tout seuls, en CSS (`position: sticky`). Le script ne fait que peindre le reflet, élargir la tôle et choisir la phrase. Sans lui, ou en attendant qu'il arrive, la page défile quand même. Seule la bosse est lissée.
+- Une phrase ne change qu'une fois la page ralentie, moins de 700 px par seconde pendant 80 ms. Sur un grand coup de doigt, aucune ne clignote au passage.
+- Le voile suit le défilement sur 48 px, juste avant la première phrase, et il a la hauteur du texte. La première phrase parle de la bosse, elle ne la couvre jamais si l'écran le permet, et laisse toujours 120 px pour être lue.
 - À l'arrivée, les lignes sont droites, puis le choc les tord, et l'invitation à appuyer n'apparaît qu'ensuite. C'est la seule entrée de la page, rien d'autre ne bouge en même temps.
 - Le cercle se resserre quand on vise la bosse, un peu plus quand on appuie. Il ne disparaît jamais sous la souris.
 - D'une page à l'autre, une bande de lumière traverse l'écran, l'ancienne page devant elle, la nouvelle derrière. Les deux ne se superposent jamais. En revenant en arrière, elle repart dans l'autre sens.

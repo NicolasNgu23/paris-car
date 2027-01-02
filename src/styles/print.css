@@ -27,10 +27,10 @@
 
   /* L'accueil ouvre sur son titre, puis les trois étapes, à plat */
   .scene { height: auto !important; margin: 0 !important; }
-  .scene__stage { display: block !important; position: static !important; height: auto !important; min-height: 0 !important; padding: 0 !important; overflow: visible !important; }
-  .scene__intro { visibility: visible !important; transform: none !important; padding-block: 16px !important; }
+  .scene__stage { display: block !important; position: static !important; height: auto !important; min-height: 0 !important; clip-path: none !important; }
+  .scene__intro { padding-block: 16px !important; }
   .scene__what, .scene__facts { margin-top: 8px; }
-  .scene__steps { position: static !important; padding: 0 !important; color: #000 !important; }
+  .scene__steps { position: static !important; margin: 0 !important; padding: 0 !important; color: #000 !important; }
   .scene__steps ol { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 16px !important; }
   .scene__steps li { grid-area: auto !important; align-self: start !important; opacity: 1 !important; translate: none !important; }
   .scene__steps .t-prose { color: var(--muted) !important; }
